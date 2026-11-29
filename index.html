@@ -1,2619 +1,653 @@
-
 <!DOCTYPE html>
 <html lang="my">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Copy-Arts — မြန်မာဘာသာပြန် Manhwa</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Supabase JS v2 CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        /* =====================================================================
-           1. DESIGN TOKENS & BASE RESET (100% Pure CSS — Minimalist Dark UI)
-           ===================================================================== */
-        :root {
-            --bg: #0D0E12;
-            --surface: #161820;
-            --elevated: #1F222E;
-            --elevated-hover: #282C3A;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.15);
-            --accent: #F43F5E;
-            --accent-hover: #E11D48;
-            --accent-soft: rgba(244, 63, 94, 0.14);
-            --gold: #F59E0B;
-            --gold-soft: rgba(245, 158, 11, 0.14);
-            --gold-border: rgba(245, 158, 11, 0.36);
-            --host: #818CF8;
-            --host-soft: rgba(99, 102, 241, 0.16);
-            --host-border: rgba(99, 102, 241, 0.36);
-            --success: #10B981;
-            --success-soft: rgba(16, 185, 129, 0.14);
-            --text: #F8FAFC;
-            --text-sub: #94A3B8;
-            --text-muted: #64748B;
-            --radius-sm: 10px;
-            --radius-md: 14px;
-            --radius-lg: 20px;
-            --radius-full: 9999px;
-            --font: 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.58);
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html, body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: var(--font);
-            font-size: 15px;
-            line-height: 1.55;
-            min-height: 100vh;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        button, input, textarea, select {
-            font-family: inherit;
-            color: inherit;
-            outline: none;
-        }
-
-        button {
-            cursor: pointer;
-            border: none;
-            background: transparent;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        img, svg {
-            display: block;
-            max-width: 100%;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
-
-        /* =====================================================================
-           2. REUSABLE BADGES & BUTTONS
-           ===================================================================== */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 9px;
-            border-radius: var(--radius-full);
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-        .badge-vip { background: var(--gold-soft); color: #FCD34D; border: 1px solid var(--gold-border); }
-        .badge-free { background: rgba(255, 255, 255, 0.07); color: var(--text-sub); border: 1px solid var(--border); }
-        .badge-unlocked { background: var(--success-soft); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.32); }
-        .badge-host { background: var(--host-soft); color: #A5B4FC; border: 1px solid var(--host-border); }
-
-        .btn-primary {
-            height: 46px;
-            padding: 0 20px;
-            border-radius: var(--radius-md);
-            background: var(--accent);
-            color: #FFFFFF;
-            font-size: 14.5px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background-color 0.15s ease, transform 0.15s ease;
-        }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-primary:active { transform: scale(0.98); }
-        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .btn-gold {
-            height: 46px;
-            padding: 0 20px;
-            border-radius: var(--radius-md);
-            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-            color: #111827;
-            font-size: 14.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: filter 0.15s ease, transform 0.15s ease;
-        }
-        .btn-gold:hover { filter: brightness(1.06); }
-        .btn-gold:active { transform: scale(0.98); }
-
-        .btn-host {
-            height: 46px;
-            padding: 0 18px;
-            border-radius: var(--radius-md);
-            background: var(--host-soft);
-            border: 1px solid var(--host-border);
-            color: #C7D2FE;
-            font-size: 14px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-secondary {
-            height: 46px;
-            padding: 0 18px;
-            border-radius: var(--radius-md);
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            color: var(--text);
-            font-size: 14px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-        .btn-secondary:hover { background: var(--elevated); }
-
-        .btn-danger {
-            width: 100%;
-            height: 44px;
-            border-radius: 12px;
-            background: var(--accent-soft);
-            border: 1px solid rgba(244, 63, 94, 0.3);
-            color: #FDA4AF;
-            font-size: 14px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-sub);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .icon-btn:hover { background: var(--elevated); color: var(--text); }
-
-        .chip-btn {
-            height: 34px;
-            padding: 0 12px;
-            border-radius: 9px;
-            background: var(--elevated);
-            border: 1px solid var(--border);
-            color: var(--text-sub);
-            font-size: 12.5px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            white-space: nowrap;
-        }
-        .chip-btn:hover { color: var(--text); border-color: var(--border-strong); }
-        .chip-btn.gold { background: var(--gold-soft); border-color: var(--gold-border); color: #FCD34D; }
-        .chip-btn.host { background: var(--host-soft); border-color: var(--host-border); color: #C7D2FE; }
-        .chip-btn.danger { color: #FDA4AF; background: var(--accent-soft); border-color: rgba(244, 63, 94, 0.25); }
-
-        /* =====================================================================
-           3. REAL GOOGLE LOGIN GATE (NO DEMO/FAKE EMAIL INPUT, NO HOST BUTTON)
-           ===================================================================== */
-        #login-gate {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: var(--bg);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 20px;
-            overflow-y: auto;
-        }
-
-        .gate-glow {
-            position: fixed;
-            top: -120px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 440px;
-            height: 440px;
-            background: radial-gradient(circle, rgba(244, 63, 94, 0.18) 0%, rgba(244, 63, 94, 0.04) 48%, rgba(13, 14, 18, 0) 72%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .gate-card {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 376px;
-            background: rgba(22, 24, 32, 0.94);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 36px 26px 32px;
-            text-align: center;
-            box-shadow: var(--shadow-lg);
-            animation: fadeUp 0.3s ease-out;
-        }
-
-        .brand-trigger {
-            cursor: pointer;
-            user-select: none;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .brand-badge {
-            width: 58px;
-            height: 58px;
-            border-radius: 17px;
-            background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
-            color: #FFFFFF;
-            font-size: 27px;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 16px;
-            box-shadow: 0 10px 28px rgba(244, 63, 94, 0.34);
-        }
-
-        .gate-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-        .gate-subtitle { font-size: 13.5px; color: var(--text-sub); line-height: 1.65; margin-bottom: 26px; }
-
-        .google-btn {
-            width: 100%;
-            height: 50px;
-            border-radius: var(--radius-full);
-            background: #FFFFFF;
-            color: #111827;
-            font-size: 14.5px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 0 20px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-            transition: transform 0.15s ease, background-color 0.15s ease;
-        }
-        .google-btn:hover { background: #F1F5F9; }
-        .google-btn:active { transform: scale(0.98); }
-        .google-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-
-        .gate-note { margin-top: 18px; font-size: 12px; color: var(--text-muted); line-height: 1.55; }
-
-        /* =====================================================================
-           4. MAIN APP SHELL (HEADER, FILTERS, GRID)
-           ===================================================================== */
-        #app-shell { min-height: 100vh; display: flex; flex-direction: column; }
-
-        .top-header {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            height: 60px;
-            background: rgba(13, 14, 18, 0.88);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .header-inner {
-            max-width: 1080px;
-            height: 100%;
-            margin: 0 auto;
-            padding: 0 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .header-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 17px;
-            font-weight: 700;
-            user-select: none;
-        }
-
-        .brand-mini {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
-            color: #FFFFFF;
-            font-size: 15px;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .header-actions { display: flex; align-items: center; gap: 8px; }
-
-        .host-top-btn {
-            height: 34px;
-            padding: 0 12px;
-            border-radius: 10px;
-            background: var(--host-soft);
-            border: 1px solid var(--host-border);
-            color: #C7D2FE;
-            font-size: 12.5px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .avatar-wrap { position: relative; display: inline-flex; align-items: center; }
-
-        .avatar-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: var(--radius-full);
-            background: var(--elevated);
-            border: 1.5px solid var(--border-strong);
-            color: var(--text);
-            font-size: 14px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .avatar-btn.vip-ring { border: 2px solid var(--gold); box-shadow: 0 0 14px rgba(245, 158, 11, 0.35); }
-        .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-
-        .avatar-crown {
-            position: absolute;
-            top: -6px;
-            right: -4px;
-            font-size: 12px;
-            line-height: 1;
-            pointer-events: none;
-        }
-
-        .main-container {
-            flex: 1;
-            width: 100%;
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 18px 16px 48px;
-        }
-
-        /* Search & Filters */
-        .search-box { position: relative; margin-bottom: 14px; }
-        .search-icon {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            pointer-events: none;
-        }
-        .search-input {
-            width: 100%;
-            height: 46px;
-            padding: 0 16px 0 42px;
-            border-radius: var(--radius-md);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            font-size: 14px;
-        }
-        .search-input:focus { border-color: var(--accent); }
-        .search-input::placeholder { color: var(--text-muted); }
-
-        .filter-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 18px;
-        }
-
-        .pill-row {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-            flex: 1;
-        }
-
-        .pill-btn {
-            flex-shrink: 0;
-            padding: 7px 14px;
-            border-radius: var(--radius-full);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-sub);
-            font-size: 12.5px;
-            font-weight: 500;
-        }
-        .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; }
-
-        .status-select {
-            height: 36px;
-            padding: 0 12px;
-            border-radius: var(--radius-full);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            font-size: 12.5px;
-            color: var(--text-sub);
-        }
-
-        .section-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-            gap: 8px;
-        }
-        .section-title { font-size: 16px; font-weight: 700; }
-        .section-sub { font-size: 12px; color: var(--text-muted); }
-
-        /* Responsive Poster Grid (2-col mobile, 3-col tablet, 4-col desktop) */
-        .poster-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px 14px;
-        }
-        @media (min-width: 640px) {
-            .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; }
-        }
-        @media (min-width: 900px) {
-            .poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; }
-        }
-
-        .poster-card { display: flex; flex-direction: column; text-align: left; }
-
-        .poster-wrap {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 2 / 3;
-            border-radius: var(--radius-md);
-            overflow: hidden;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            margin-bottom: 9px;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-        .poster-card:hover .poster-wrap { transform: translateY(-3px); border-color: var(--border-strong); }
-        .poster-img { width: 100%; height: 100%; object-fit: cover; }
-
-        .poster-status-tag {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            padding: 2px 8px;
-            border-radius: 6px;
-            background: rgba(13, 14, 18, 0.8);
-            backdrop-filter: blur(6px);
-            font-size: 10.5px;
-            font-weight: 600;
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        .poster-title {
-            font-size: 14px;
-            font-weight: 600;
-            line-height: 1.4;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            margin-bottom: 2px;
-        }
-        .poster-meta { font-size: 12px; color: var(--text-muted); }
-
-        .empty-state {
-            text-align: center;
-            padding: 44px 20px;
-            border-radius: var(--radius-lg);
-            background: var(--surface);
-            border: 1px solid var(--border);
-        }
-        .empty-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-        .empty-desc { font-size: 13px; color: var(--text-muted); }
-
-        /* =====================================================================
-           5. MANHWA DETAIL OVERLAY
-           ===================================================================== */
-        .overlay-screen {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            background: var(--bg);
-            overflow-y: auto;
-            animation: fadeIn 0.2s ease-out;
-        }
-
-        .detail-hero {
-            position: relative;
-            overflow: hidden;
-            padding: 16px 16px 26px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .detail-backdrop {
-            position: absolute;
-            inset: -20px;
-            background-size: cover;
-            background-position: center;
-            filter: blur(32px) brightness(0.32);
-            transform: scale(1.1);
-            z-index: 0;
-        }
-
-        .detail-backdrop-fade {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(13, 14, 18, 0.35) 0%, rgba(13, 14, 18, 0.96) 100%);
-            z-index: 1;
-        }
-
-        .detail-hero-inner { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; }
-        .detail-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-        .detail-main { display: flex; gap: 18px; align-items: flex-start; }
-
-        .detail-poster {
-            width: 112px;
-            height: 164px;
-            border-radius: var(--radius-md);
-            object-fit: cover;
-            border: 1px solid var(--border-strong);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-            flex-shrink: 0;
-            background: var(--surface);
-        }
-
-        .detail-info { flex: 1; min-width: 0; }
-        .detail-title { font-size: 20px; font-weight: 700; line-height: 1.35; margin-bottom: 10px; }
-        .genre-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-        .genre-tag {
-            padding: 4px 10px;
-            border-radius: var(--radius-full);
-            background: rgba(255, 255, 255, 0.08);
-            font-size: 11.5px;
-            color: var(--text-sub);
-        }
-        .detail-desc { font-size: 13.5px; color: var(--text-sub); line-height: 1.65; }
-        .detail-actions { display: flex; gap: 10px; margin-top: 20px; }
-        .detail-actions .btn-primary { flex: 1; }
-
-        .detail-body { max-width: 780px; margin: 0 auto; padding: 22px 16px 48px; }
-        .chapter-list { display: flex; flex-direction: column; gap: 8px; }
-
-        .chapter-row {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: var(--radius-md);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            text-align: left;
-        }
-        .chapter-row:hover { background: var(--elevated); border-color: var(--border-strong); }
-        .chapter-row.vip-locked { border-color: rgba(245, 158, 11, 0.26); }
-        .chapter-name { font-size: 14px; font-weight: 600; color: var(--text); }
-        .chapter-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-        /* =====================================================================
-           6. VERTICAL WEBTOON READER (FULL-WIDTH STACKED IMAGES, ZERO GAP)
-           ===================================================================== */
-        #reader-screen {
-            position: fixed;
-            inset: 0;
-            z-index: 80;
-            background: #000000;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .reader-bar {
-            position: fixed;
-            left: 0;
-            right: 0;
-            z-index: 85;
-            background: rgba(13, 14, 18, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            transition: transform 0.22s ease, opacity 0.22s ease;
-        }
-
-        .reader-top {
-            top: 0;
-            height: 58px;
-            border-bottom: 1px solid var(--border);
-            padding: 0 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .reader-top.bar-hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-
-        .reader-bottom {
-            bottom: 0;
-            border-top: 1px solid var(--border);
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-        }
-        .reader-bottom.bar-hidden { transform: translateY(100%); opacity: 0; pointer-events: none; }
-
-        .reader-nav-inner {
-            max-width: 720px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .reader-title-wrap { min-width: 0; flex: 1; }
-        .reader-manhwa-name { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .reader-ch-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        .reader-pages {
-            max-width: 760px;
-            margin: 0 auto;
-            padding: 58px 0 84px;
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-            min-height: 100vh;
-        }
-
-        .reader-page-img {
-            width: 100%;
-            height: auto;
-            display: block;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-        }
-
-        .reader-nav-btn {
-            flex: 1;
-            height: 42px;
-            border-radius: 11px;
-            background: var(--elevated);
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-size: 13.5px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .reader-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-        .reader-nav-btn.primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
-
-        /* =====================================================================
-           7. MODALS & HOST PANEL
-           ===================================================================== */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 120;
-            background: rgba(0, 0, 0, 0.76);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-            overflow-y: auto;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 420px;
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            border-radius: 22px;
-            padding: 24px;
-            box-shadow: var(--shadow-lg);
-            animation: fadeUp 0.2s ease-out;
-        }
-
-        .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 8px; }
-        .modal-title { font-size: 17px; font-weight: 700; }
-
-        .form-group { margin-bottom: 14px; }
-        .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; }
-        .form-input, .form-textarea, .form-select {
-            width: 100%;
-            padding: 11px 14px;
-            border-radius: 12px;
-            background: var(--bg);
-            border: 1px solid var(--border-strong);
-            font-size: 14px;
-            color: var(--text);
-        }
-        .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
-        .form-textarea { min-height: 92px; resize: vertical; }
-
-        .vip-crown-circle {
-            width: 60px;
-            height: 60px;
-            border-radius: 20px;
-            background: var(--gold-soft);
-            border: 1px solid var(--gold-border);
-            font-size: 28px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 12px;
-        }
-
-        .vip-expiry-box {
-            padding: 12px 14px;
-            border-radius: 12px;
-            background: var(--gold-soft);
-            border: 1px solid var(--gold-border);
-            color: #FDE68A;
-            font-size: 12.5px;
-            margin-bottom: 14px;
-            text-align: center;
-            line-height: 1.6;
-        }
-
-        .account-profile {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 14px;
-            border-radius: var(--radius-md);
-            background: var(--bg);
-            border: 1px solid var(--border);
-            margin-bottom: 14px;
-        }
-
-        .account-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: var(--accent-soft);
-            color: var(--accent);
-            font-size: 18px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-        .account-avatar.vip-ring { border: 2px solid var(--gold); }
-        .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-        /* Host Panel */
-        #host-panel { position: fixed; inset: 0; z-index: 110; background: var(--bg); overflow-y: auto; }
-        .host-header {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            background: rgba(13, 14, 18, 0.94);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--border);
-        }
-        .host-header-inner { max-width: 820px; margin: 0 auto; padding: 14px 16px 0; }
-        .host-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
-        .host-tabs { display: flex; gap: 6px; }
-        .host-tab {
-            flex: 1;
-            padding: 10px 8px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--text-muted);
-            border-bottom: 2px solid transparent;
-        }
-        .host-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-        .host-body { max-width: 820px; margin: 0 auto; padding: 20px 16px 64px; }
-
-        .host-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 16px;
-            margin-bottom: 12px;
-        }
-        .host-item-row { display: flex; align-items: center; gap: 12px; }
-        .host-thumb { width: 48px; height: 68px; border-radius: 9px; object-fit: cover; background: var(--elevated); flex-shrink: 0; }
-        .host-item-meta { flex: 1; min-width: 0; }
-        .host-item-title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .host-item-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; word-break: break-word; }
-        .host-item-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-
-        .toggle-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            padding: 10px 0;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            margin: 12px 0;
-        }
-
-        .switch {
-            width: 46px;
-            height: 26px;
-            border-radius: 999px;
-            background: var(--elevated);
-            border: 1px solid var(--border-strong);
-            position: relative;
-            flex-shrink: 0;
-            transition: background-color 0.2s ease;
-        }
-        .switch.on-gold { background: var(--gold); border-color: var(--gold); }
-        .switch-knob {
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #FFFFFF;
-            transition: transform 0.2s ease;
-        }
-        .switch.on-gold .switch-knob { transform: translateX(20px); }
-
-        .page-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 11px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            margin-bottom: 8px;
-        }
-
-        /* Loading Overlay & Toast */
-        #loading-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 250;
-            background: rgba(13, 14, 18, 0.72);
-            backdrop-filter: blur(4px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-        }
-        .spinner {
-            width: 34px;
-            height: 34px;
-            border: 3px solid rgba(255, 255, 255, 0.14);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.75s linear infinite;
-        }
-
-        #toast {
-            position: fixed;
-            bottom: 28px;
-            left: 50%;
-            transform: translateX(-50%) translateY(16px);
-            z-index: 300;
-            padding: 10px 18px;
-            border-radius: var(--radius-full);
-            background: var(--elevated);
-            border: 1px solid var(--border-strong);
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 500;
-            box-shadow: var(--shadow-lg);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            white-space: nowrap;
-            max-width: 92vw;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copy-Arts</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f111a;
+      --card: #181b28;
+      --input: #11131d;
+      --border: #2a2e42;
+      --accent: #f43f5e;
+      --accent-hover: #e11d48;
+      --gold: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: 0.2s; }
+    input, textarea, select {
+      width: 100%; background: var(--input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 14px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+    /* Topbar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--accent);
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+    }
+    .btn-primary { background: var(--accent); color: #fff; padding: 10px 16px; font-size: 14px; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-gold { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-success { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .hidden { display: none !important; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge-host { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-admin { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-vip { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+
+    /* Manhwa Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 16px; }
+    .manhwa-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; cursor: pointer; transition: transform 0.15s;
+    }
+    .manhwa-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .cover-wrap { position: relative; aspect-ratio: 3/4; background: #11131d; }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rating-pill {
+      position: absolute; top: 8px; left: 8px; background: rgba(15, 17, 26, 0.85);
+      color: var(--gold); padding: 3px 7px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .card-body { padding: 10px; }
+    .card-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Host Panel Tabs */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); margin: 14px 0 18px; }
+    .tab-btn {
+      flex: 1; background: transparent; color: var(--muted); padding: 12px;
+      border-radius: 0; border-bottom: 2px solid transparent; font-size: 14px;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+    /* Lists */
+    .list-item {
+      display: flex; flex-direction: column; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; padding: 18px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    /* Reader */
+    .reader-pages img { width: 100%; display: block; margin-bottom: 4px; border-radius: 4px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    #toast.show { opacity: 1; }
+  </style>
 </head>
 <body>
 
-    <!-- ==================== 1. REAL GOOGLE LOGIN GATE ==================== -->
-    <section id="login-gate" aria-label="Google Login">
-        <div class="gate-glow"></div>
-        <div class="gate-card">
-            <!-- Secret 5-tap trigger on Brand Logo for Main Host -->
-            <div id="gate-brand-trigger" class="brand-trigger">
-                <div class="brand-badge">C</div>
-                <h1 class="gate-title" id="gate-site-name">Copy-Arts</h1>
-            </div>
-            <p class="gate-subtitle">မြန်မာဘာသာပြန် Manhwa များကို ဖတ်ရှုရန် သင့် Google (Gmail) အကောင့်ဖြင့် ဝင်ရောက်ပါ</p>
-
-            <button id="google-login-btn" class="google-btn" type="button">
-                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-                <span>Google (Gmail) ဖြင့် ဝင်မည်</span>
-            </button>
-
-            <p class="gate-note">တကယ့် Google အကောင့်ဖြင့်သာ ဝင်ရောက်နိုင်ပြီး VIP သက်တမ်းများကို Cloud တွင် အလိုအလျောက် ချိတ်ဆက်ပေးပါမည်။</p>
-        </div>
-    </section>
-
-    <!-- ==================== 2. MAIN APP SHELL ==================== -->
-    <div id="app-shell" class="hidden">
-        <header class="top-header">
-            <div class="header-inner">
-                <!-- Secret 5-tap trigger also works on Top Bar Logo -->
-                <button class="header-brand" id="header-brand-btn" type="button">
-                    <span class="brand-mini">C</span>
-                    <span id="header-site-name">Copy-Arts</span>
-                </button>
-
-                <div class="header-actions">
-                    <!-- Visible ONLY to Main Host or Sub-Host (Hidden from normal users) -->
-                    <button class="host-top-btn hidden" id="header-host-btn" type="button">
-                        <span>🛡️ Host Panel</span>
-                    </button>
-
-                    <div class="avatar-wrap">
-                        <button class="avatar-btn" id="header-avatar-btn" type="button" aria-label="အကောင့်">
-                            <span>U</span>
-                        </button>
-                        <span id="header-vip-crown" class="avatar-crown hidden" aria-hidden="true">👑</span>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <main class="main-container">
-            <!-- Search Bar -->
-            <div class="search-box">
-                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input id="search-input" class="search-input" type="text" placeholder="Manhwa နာမည် သို့မဟုတ် အမျိုးအစား ရှာရန်...">
-            </div>
-
-            <!-- Genre Pills + Status Filter -->
-            <div class="filter-bar">
-                <div class="pill-row" id="category-pills">
-                    <button class="pill-btn active" data-cat="အားလုံး" type="button">အားလုံး</button>
-                    <button class="pill-btn" data-cat="Action" type="button">Action</button>
-                    <button class="pill-btn" data-cat="Fantasy" type="button">Fantasy</button>
-                    <button class="pill-btn" data-cat="Romance" type="button">Romance</button>
-                    <button class="pill-btn" data-cat="Drama" type="button">Drama</button>
-                </div>
-                <select id="status-filter" class="status-select" aria-label="အခြေအနေ">
-                    <option value="ALL">အခြေအနေ: အားလုံး</option>
-                    <option value="Ongoing">Ongoing</option>
-                    <option value="Completed">Completed</option>
-                </select>
-            </div>
-
-            <!-- Manhwa Grid -->
-            <div class="section-head">
-                <h2 class="section-title" id="grid-title">Manhwa စာအုပ်များ</h2>
-                <span class="section-sub" id="grid-count">၀ ပုဒ်</span>
-            </div>
-            <div id="manhwa-grid" class="poster-grid"></div>
-        </main>
+  <!-- PUBLIC VIEW -->
+  <div id="publicView">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">C</div>
+        <span id="siteNameDisplay">Copy-Arts</span>
+      </div>
+      <div class="actions" id="navActions">
+        <button class="btn-primary btn-sm" onclick="loginGoogle()">Gmail ဖြင့်ဝင်မည်</button>
+      </div>
     </div>
 
-    <!-- ==================== 3. MANHWA DETAIL OVERLAY ==================== -->
-    <div id="detail-screen" class="overlay-screen hidden">
-        <div class="detail-hero">
-            <div id="detail-backdrop" class="detail-backdrop"></div>
-            <div class="detail-backdrop-fade"></div>
-            <div class="detail-hero-inner">
-                <div class="detail-topbar">
-                    <button class="icon-btn" id="detail-close-btn" type="button" aria-label="နောက်သို့">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
-                        </svg>
-                    </button>
-                </div>
-                <div class="detail-main">
-                    <img id="detail-poster" class="detail-poster" alt="Cover">
-                    <div class="detail-info">
-                        <h2 id="detail-title" class="detail-title"></h2>
-                        <div id="detail-genres" class="genre-tags"></div>
-                        <p id="detail-desc" class="detail-desc"></p>
-                    </div>
-                </div>
-                <div class="detail-actions">
-                    <button id="detail-read-btn" class="btn-primary" type="button">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="5 3 19 12 5 21 5 3"/>
-                        </svg>
-                        <span>အခန်း ၁ မှ စဖတ်မည်</span>
-                    </button>
-                </div>
-            </div>
+    <div class="container">
+      <div id="manhwaGrid" class="grid"></div>
+      <div id="emptyPublic" class="card hidden" style="text-align:center; color:var(--muted);">
+        Manhwa စာအုပ်များ မရှိသေးပါ။
+      </div>
+    </div>
+  </div>
+
+  <!-- HOST PANEL VIEW -->
+  <div id="hostView" class="hidden">
+    <div class="topbar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">H</div>
+          <span>Host Panel</span>
         </div>
-        <div class="detail-body">
-            <div class="section-head">
-                <h3 class="section-title">အခန်းများ</h3>
-                <span class="section-sub" id="detail-ch-count"></span>
-            </div>
-            <div id="detail-chapter-list" class="chapter-list"></div>
-        </div>
+        <div style="margin-top:6px;" id="hostRoleBadge"></div>
+      </div>
+      <button class="btn-outline" onclick="showPublic()">Website သို့ပြန်မည်</button>
     </div>
 
-    <!-- ==================== 4. VERTICAL WEBTOON READER ==================== -->
-    <div id="reader-screen" class="hidden">
-        <div id="reader-top-bar" class="reader-bar reader-top">
-            <button class="icon-btn" id="reader-close-btn" type="button" aria-label="ပိတ်မည်">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
-                </svg>
-            </button>
-            <div class="reader-title-wrap">
-                <div id="reader-manhwa-title" class="reader-manhwa-name"></div>
-                <div id="reader-chapter-title" class="reader-ch-name"></div>
-            </div>
-            <span id="reader-vip-indicator" class="badge badge-vip hidden">👑 VIP</span>
-        </div>
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('books', this)">စာအုပ်များ</button>
+        <button class="tab-btn" onclick="switchTab('users', this)">အသုံးပြုသူများ</button>
+        <button class="tab-btn" onclick="switchTab('settings', this)">ဆက်တင်</button>
+      </div>
 
-        <div id="reader-pages" class="reader-pages"></div>
+      <!-- TAB 1: BOOKS -->
+      <div id="tab-books">
+        <button class="btn-primary" style="width:100%; padding:13px; margin-bottom:14px;" onclick="openBookModal()">
+          + Manhwa အသစ်ထည့်မည်
+        </button>
+        <div id="hostBookList"></div>
+      </div>
 
-        <div id="reader-bottom-bar" class="reader-bar reader-bottom">
-            <div class="reader-nav-inner">
-                <button id="reader-prev-btn" class="reader-nav-btn" type="button">← ယခင်အခန်း</button>
-                <button id="reader-next-btn" class="reader-nav-btn primary" type="button">နောက်အခန်း →</button>
-            </div>
+      <!-- TAB 2: USERS -->
+      <div id="tab-users" class="hidden">
+        <div id="hostUserList"></div>
+      </div>
+
+      <!-- TAB 3: SETTINGS -->
+      <div id="tab-settings" class="hidden">
+        <div class="card">
+          <div class="form-group">
+            <label>Website နာမည်</label>
+            <input id="setSiteName" type="text" placeholder="Copy-Arts" />
+          </div>
+          <div class="form-group">
+            <label>Main Host PIN နံပါတ်</label>
+            <input id="setHostPin" type="text" placeholder="1828" />
+          </div>
+          <div class="form-group">
+            <label>VIP ဝယ်ယူရန် Telegram Username (@username)</label>
+            <input id="setTelegram" type="text" placeholder="@your_telegram_acc" />
+          </div>
+          <button class="btn-primary" style="width:100%; padding:13px;" onclick="saveSettings()">
+            ဆက်တင် သိမ်းဆည်းမည်
+          </button>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- ==================== 5. VIP LOCK / UPGRADE MODAL ==================== -->
-    <div id="vip-modal" class="modal-backdrop hidden">
-        <div class="modal-card" style="text-align:center;">
-            <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
-                <button class="icon-btn" id="vip-modal-close" type="button" aria-label="ပိတ်မည်">✕</button>
-            </div>
-            <div class="vip-crown-circle">👑</div>
-            <h3 class="modal-title" style="margin-bottom:8px;">VIP အပိုင်းဖြစ်ပါသည်</h3>
-            <p style="font-size:13.5px;color:var(--text-sub);line-height:1.65;margin-bottom:18px;">
-                ဤအပိုင်းသည် VIP အသုံးပြုသူများအတွက်သာ ဖြစ်ပါသည်။ ၁ လ မှ ၂ နှစ်အထိ VIP ဝယ်ယူရန် Host ထံ ဆက်သွယ်ပေးပါ။
-            </p>
-            <a id="vip-contact-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold" style="width:100%;">
-                <span>👑 VIP ဝယ်ယူရန် ဆက်သွယ်မည်</span>
-            </a>
-        </div>
+  <!-- MODAL: ADD / EDIT MANHWA -->
+  <div id="bookModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bookModalTitle">Manhwa အသစ်ထည့်မည်</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('bookModal')">✕</button>
+      </div>
+      <input type="hidden" id="editBookId" />
+      <div class="form-group">
+        <label>Manhwa နာမည်</label>
+        <input id="bookTitle" type="text" placeholder="ဥပမာ - Solo Leveling" />
+      </div>
+      <div class="form-group">
+        <label>Cover ပုံ Link (URL)</label>
+        <input id="bookCover" type="text" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label>Rating (⭐ 0.0 - 10.0) - Host/Admin သာ ပေးနိုင်သည်</label>
+        <input id="bookRating" type="number" step="0.1" min="0" max="10" value="5.0" />
+      </div>
+      <div class="form-group">
+        <label>အမျိုးအစား (Genre)</label>
+        <input id="bookGenre" type="text" placeholder="Action, Fantasy" />
+      </div>
+      <div class="form-group">
+        <label>အခြေအနေ</label>
+        <select id="bookStatus">
+          <option value="Ongoing">Ongoing</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>အကျဉ်းချုပ်</label>
+        <textarea id="bookDesc" rows="3"></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveBook()">သိမ်းဆည်းမည်</button>
     </div>
+  </div>
 
-    <!-- ==================== 6. USER PROFILE MODAL ==================== -->
-    <div id="account-modal" class="modal-backdrop hidden">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h3 class="modal-title">ကျွန်ုပ်၏ အကောင့်</h3>
-                <button class="icon-btn" id="account-close-btn" type="button" aria-label="ပိတ်မည်">✕</button>
-            </div>
-            <div class="account-profile">
-                <div class="account-avatar" id="account-avatar">U</div>
-                <div style="min-width:0;flex:1;">
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <span id="account-name" style="font-weight:700;font-size:15px;"></span>
-                        <span id="account-tier-badge" class="badge badge-free">Free</span>
-                    </div>
-                    <div id="account-email" style="font-size:12.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;margin-top:2px;"></div>
-                </div>
-            </div>
-
-            <div id="account-vip-expiry" class="vip-expiry-box hidden"></div>
-
-            <!-- Visible only to Main Host or Sub-Host -->
-            <button id="account-host-btn" class="btn-host hidden" style="width:100%;margin-bottom:10px;" type="button">
-                <span>🛡️ Host Panel ဖွင့်မည်</span>
-            </button>
-
-            <button id="account-vip-btn" class="btn-gold hidden" style="width:100%;margin-bottom:10px;" type="button">
-                <span>👑 VIP ဝယ်ယူရန် ဆက်သွယ်မည်</span>
-            </button>
-
-            <button id="signout-btn" class="btn-danger" type="button">
-                <span>ထွက်မည် (Sign Out)</span>
-            </button>
-        </div>
+  <!-- MODAL: ADD CHAPTER -->
+  <div id="chapterModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>အခန်းအသစ်ထည့်မည်</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('chapterModal')">✕</button>
+      </div>
+      <input type="hidden" id="chapManhwaId" />
+      <div class="form-group">
+        <label>အခန်းနံပါတ် (Chapter Number)</label>
+        <input id="chapNum" type="number" step="0.1" placeholder="1" />
+      </div>
+      <div class="form-group">
+        <label>အခန်းခေါင်းစဉ် (မထည့်လည်းရ)</label>
+        <input id="chapTitle" type="text" placeholder="Chapter 1" />
+      </div>
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input id="chapVip" type="checkbox" style="width:auto;" />
+          <span>VIP Lock ချမည် (VIP သမားများသာ ဖတ်နိုင်မည်)</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label>ပုံ Link များ (တစ်ကြောင်းလျှင် Link တစ်ခုစီထည့်ပါ)</label>
+        <textarea id="chapPages" rows="5" placeholder="https://.../page1.jpg&#10;https://.../page2.jpg"></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveChapter()">အခန်းသိမ်းမည်</button>
     </div>
+  </div>
 
-    <!-- ==================== 7. SECRET MAIN HOST PIN MODAL ==================== -->
-    <div id="pin-modal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-width:340px;">
-            <div class="modal-head">
-                <h3 class="modal-title">Main Host ဝင်ရန်</h3>
-                <button class="icon-btn" id="pin-close-btn" type="button" aria-label="ပိတ်မည်">✕</button>
-            </div>
-            <form id="pin-form">
-                <div class="form-group">
-                    <label class="form-label" for="pin-input">Main Host PIN နံပါတ် ရိုက်ထည့်ပါ</label>
-                    <input class="form-input" id="pin-input" type="password" inputmode="numeric" placeholder="••••" required>
-                </div>
-                <p id="pin-error" class="hidden" style="font-size:12.5px;color:#FDA4AF;margin-bottom:12px;">PIN နံပါတ် မှားယွင်းနေပါသည်။</p>
-                <button class="btn-primary" style="width:100%;" type="submit">အတည်ပြုမည်</button>
-            </form>
-        </div>
+  <!-- MODAL: MANHWA DETAIL & CHAPTERS -->
+  <div id="detailModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="detailTitle">Manhwa</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
+      </div>
+      <p id="detailMeta" style="font-size:13px; color:var(--gold); margin-bottom:8px;"></p>
+      <p id="detailDesc" style="font-size:13px; color:var(--muted); margin-bottom:14px;"></p>
+      <div id="detailChapters"></div>
     </div>
+  </div>
 
-    <!-- ==================== 8. HOST PANEL (SUPABASE ADMIN DASHBOARD) ==================== -->
-    <div id="host-panel" class="hidden">
-        <div class="host-header">
-            <div class="host-header-inner">
-                <div class="host-top-row">
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                        <span class="brand-mini" style="width:28px;height:28px;font-size:13px;">H</span>
-                        <span style="font-weight:700;font-size:16px;">Host Panel</span>
-                        <span id="host-role-badge" class="badge badge-vip">👑 Main Host</span>
-                    </div>
-                    <button class="chip-btn" id="host-close-btn" type="button">Website သို့ပြန်မည်</button>
-                </div>
-                <div class="host-tabs">
-                    <button class="host-tab active" data-htab="manhwas" type="button">စာအုပ်များ</button>
-                    <button class="host-tab" data-htab="users" type="button">အသုံးပြုသူများ</button>
-                    <button class="host-tab" data-htab="settings" type="button">ဆက်တင်</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="host-body">
-            <!-- Host Tab 1: Manhwas & Chapters -->
-            <div id="htab-manhwas">
-                <button id="host-add-manhwa-btn" class="btn-primary" style="width:100%;margin-bottom:18px;" type="button">
-                    + Manhwa အသစ်ထည့်မည်
-                </button>
-                <div id="host-manhwa-list"></div>
-            </div>
-
-            <!-- Host Tab 2: Users, VIP Duration (1M-2Y) & Sub-Host Management -->
-            <div id="htab-users" class="hidden">
-                <!-- Pre-grant VIP by Gmail -->
-                <form id="pregrant-vip-form" class="host-card" style="margin-bottom:14px;">
-                    <div style="font-size:14px;font-weight:700;margin-bottom:6px;">⭐ Gmail ဖြင့် VIP ပေးမည် / သက်တမ်းတိုးမည်</div>
-                    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-                        ၁ လ မှ ၂ နှစ်အထိ ရွေးချယ်သတ်မှတ်နိုင်ပြီး သက်တမ်းပြည့်ပါက အလိုအလျောက် ဖြုတ်ပေးပါမည်။
-                    </p>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
-                        <input id="pregrant-vip-email" class="form-input" type="email" placeholder="user@gmail.com" required>
-                        <div style="display:flex;gap:8px;">
-                            <select id="pregrant-vip-duration" class="form-select" style="flex:1;"></select>
-                            <button class="btn-gold" type="submit" style="height:44px;padding:0 16px;font-size:13.5px;flex-shrink:0;">+ VIP ပေးမည်</button>
-                        </div>
-                    </div>
-                </form>
-
-                <!-- Main Host Only: Pre-add Sub-Host by Gmail -->
-                <form id="pregrant-host-form" class="host-card hidden" style="margin-bottom:14px;border-color:var(--host-border);">
-                    <div style="font-size:14px;font-weight:700;color:#A5B4FC;margin-bottom:6px;">🛡️ Sub-Host အသစ် ခန့်အပ်မည် (Main Host သီးသန့်)</div>
-                    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-                        ထည့်သွင်းထားသော Gmail ဖြင့် ဝင်ရောက်သူသည် Host Panel ကို ဝင်ရောက်၍ စာအုပ်များနှင့် VIP များ စီမံနိုင်ပါမည်။
-                    </p>
-                    <div style="display:flex;gap:8px;">
-                        <input id="pregrant-host-email" class="form-input" type="email" placeholder="subhost@gmail.com" required style="flex:1;">
-                        <button class="btn-primary" type="submit" style="height:44px;padding:0 16px;font-size:13.5px;flex-shrink:0;background:#6366F1;">+ Host ပေးမည်</button>
-                    </div>
-                </form>
-
-                <div class="search-box" style="margin-bottom:14px;">
-                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                    <input id="host-user-search" class="search-input" style="height:44px;" type="text" placeholder="အသုံးပြုသူ နာမည် သို့မဟုတ် Gmail ရှာရန်...">
-                </div>
-
-                <div class="section-head">
-                    <h3 class="section-title">အသုံးပြုသူ စာရင်း (Cloud)</h3>
-                    <span class="section-sub" id="host-users-count"></span>
-                </div>
-                <div id="host-users-list"></div>
-            </div>
-
-            <!-- Host Tab 3: Settings (Main Host Only) -->
-            <div id="htab-settings" class="hidden">
-                <div id="subhost-settings-notice" class="empty-state hidden">
-                    <div class="empty-title">👑 Main Host သီးသန့် ဆက်တင်</div>
-                    <div class="empty-desc">Website ဆက်တင်များနှင့် Main Host PIN ပြောင်းလဲခြင်းကို Main Host တစ်ဦးတည်းသာ ပြုလုပ်နိုင်ပါသည်။</div>
-                </div>
-
-                <form id="host-settings-form" class="host-card">
-                    <div class="form-group">
-                        <label class="form-label" for="set-site-name">Website နာမည်</label>
-                        <input class="form-input" id="set-site-name" type="text" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="set-host-pin">Main Host PIN နံပါတ်</label>
-                        <input class="form-input" id="set-host-pin" type="text" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="set-contact-link">VIP ဝယ်ယူရန် ဆက်သွယ်ရမည့် Link (Telegram / Facebook)</label>
-                        <input class="form-input" id="set-contact-link" type="url" placeholder="https://t.me/yourusername">
-                    </div>
-                    <button class="btn-primary" style="width:100%;" type="submit">ဆက်တင် သိမ်းဆည်းမည်</button>
-                </form>
-            </div>
-        </div>
+  <!-- MODAL: READER -->
+  <div id="readerModal" class="modal-bg hidden">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 id="readerTitle">Chapter</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('readerModal')">ပိတ်မည်</button>
+      </div>
+      <div id="readerPages" class="reader-pages"></div>
     </div>
+  </div>
 
-    <!-- ==================== 9. MANHWA ADD/EDIT MODAL ==================== -->
-    <div id="manhwa-editor-modal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-width:460px;max-height:88vh;overflow-y:auto;">
-            <div class="modal-head">
-                <h3 class="modal-title" id="manhwa-editor-title">Manhwa အသစ်ထည့်မည်</h3>
-                <button class="icon-btn" id="manhwa-editor-close" type="button">✕</button>
-            </div>
-            <form id="manhwa-editor-form">
-                <input type="hidden" id="edit-manhwa-id">
-                <div class="form-group">
-                    <label class="form-label" for="edit-manhwa-title">Manhwa ခေါင်းစဉ်</label>
-                    <input class="form-input" id="edit-manhwa-title" type="text" placeholder="ဥပမာ - အရိပ်ဘုရင်" required>
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                    <div class="form-group">
-                        <label class="form-label" for="edit-manhwa-genre">အမျိုးအစား</label>
-                        <select class="form-select" id="edit-manhwa-genre">
-                            <option value="Action">Action</option>
-                            <option value="Fantasy">Fantasy</option>
-                            <option value="Romance">Romance</option>
-                            <option value="Drama">Drama</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="edit-manhwa-status">အခြေအနေ</label>
-                        <select class="form-select" id="edit-manhwa-status">
-                            <option value="Ongoing">Ongoing</option>
-                            <option value="Completed">Completed</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="edit-manhwa-cover">Cover Image URL (ImgBB / Direct Link)</label>
-                    <input class="form-input" id="edit-manhwa-cover" type="url" placeholder="https://i.ibb.co/..." required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="edit-manhwa-desc">ဇာတ်လမ်းအကျဉ်း</label>
-                    <textarea class="form-textarea" id="edit-manhwa-desc" placeholder="ဇာတ်လမ်းအကျဉ်း ရေးထည့်ပါ..."></textarea>
-                </div>
-                <button class="btn-primary" style="width:100%;" type="submit">Supabase တွင် သိမ်းဆည်းမည်</button>
-            </form>
+  <!-- MODAL: VIP LOCK -->
+  <div id="vipModal" class="modal-bg hidden">
+    <div class="modal" style="text-align:center;">
+      <div class="modal-header">
+        <h3>👑 VIP အခန်းဖြစ်ပါသည်</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('vipModal')">✕</button>
+      </div>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">
+        ဤအခန်းကို ဖတ်ရှုရန် VIP Member ဖြစ်ရန် လိုအပ်ပါသည်။ VIP ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။
+      </p>
+      <a id="vipTelegramBtn" href="#" target="_blank" class="btn-primary" style="display:inline-block; width:100%; padding:12px;">
+        Telegram ဖြင့် ဆက်သွယ်မည်
+      </a>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://yjgbuspbclrmjrahfbew.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_S7pIvVFrauyUPJzHZLZg-w_7t8ulzF4";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let siteSettings = { site_name: "Copy-Arts", host_pin: "1828", telegram_username: "" };
+    let allBooks = [];
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    async function init() {
+      await loadSettings();
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        await loadProfile();
+      }
+      renderNav();
+      await loadBooks();
+    }
+
+    async function loadSettings() {
+      const { data } = await sb.from("site_settings").select("*").eq("id", 1).single();
+      if (data) {
+        siteSettings = data;
+        document.title = data.site_name || "Copy-Arts";
+        document.getElementById("siteNameDisplay").textContent = data.site_name || "Copy-Arts";
+      }
+    }
+
+    async function loadProfile() {
+      const { data } = await sb.from("app_users").select("*").eq("id", currentUser.id).single();
+      currentProfile = data || { role: "user", vip_until: null };
+    }
+
+    function isStaff() {
+      return currentProfile && (currentProfile.role === "host" || currentProfile.role === "admin");
+    }
+
+    function isVipActive() {
+      if (isStaff()) return true;
+      if (!currentProfile?.vip_until) return false;
+      return new Date(currentProfile.vip_until) > new Date();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("navActions");
+      if (!currentUser) {
+        nav.innerHTML = `<button class="btn-primary btn-sm" onclick="loginGoogle()">Gmail ဖြင့်ဝင်မည်</button>`;
+        return;
+      }
+      let html = "";
+      if (isStaff()) {
+        html += `<button class="btn-gold btn-sm" onclick="showHost()">Host Panel</button>`;
+      }
+      html += `<button class="btn-outline btn-sm" onclick="logout()">ထွက်မည်</button>`;
+      nav.innerHTML = html;
+    }
+
+    async function loginGoogle() {
+      await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.href }
+      });
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function loadBooks() {
+      const { data } = await sb.from("manhwa_list").select("*").order("created_at", { ascending: false });
+      allBooks = data || [];
+      const grid = document.getElementById("manhwaGrid");
+      const empty = document.getElementById("emptyPublic");
+      if (!allBooks.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      grid.innerHTML = allBooks.map(b => `
+        <div class="manhwa-card" onclick="openDetail(${b.id})">
+          <div class="cover-wrap">
+            <img src="${b.cover_url || 'https://via.placeholder.com/300x400?text=No+Cover'}" alt="">
+            <div class="rating-pill">⭐ ${Number(b.rating ?? 5).toFixed(1)}</div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${b.title}</div>
+            <div class="card-meta">${b.status || 'Ongoing'}</div>
+          </div>
         </div>
-    </div>
+      `).join("");
+    }
 
-    <!-- ==================== 10. CHAPTER MANAGER MODAL ==================== -->
-    <div id="chapter-manager-modal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-width:520px;max-height:88vh;overflow-y:auto;">
-            <div class="modal-head">
-                <h3 class="modal-title" id="ch-mgr-title">အခန်းများ စီမံရန်</h3>
-                <button class="icon-btn" id="ch-mgr-close" type="button">✕</button>
+    async function openDetail(bookId) {
+      const book = allBooks.find(b => b.id === bookId);
+      if (!book) return;
+      document.getElementById("detailTitle").textContent = book.title;
+      document.getElementById("detailMeta").textContent = `⭐ ${Number(book.rating ?? 5).toFixed(1)} • ${book.genre || 'Manhwa'} • ${book.status || 'Ongoing'}`;
+      document.getElementById("detailDesc").textContent = book.description || "";
+      const { data: chapters } = await sb.from("manhwa_chapters").select("*").eq("manhwa_id", bookId).order("chapter_number", { ascending: true });
+      const list = document.getElementById("detailChapters");
+      if (!chapters?.length) {
+        list.innerHTML = `<p style="color:var(--muted); font-size:13px;">အခန်းများ မတင်ရသေးပါ။</p>`;
+      } else {
+        list.innerHTML = chapters.map(c => `
+          <div class="list-item" style="cursor:pointer;" onclick='openChapter(${JSON.stringify(c).replace(/'/g, "&#39;")})'>
+            <div class="row">
+              <strong>Chapter ${c.chapter_number} ${c.title ? '- ' + c.title : ''}</strong>
+              ${c.is_vip ? `<span class="badge badge-vip">👑 VIP</span>` : `<span style="font-size:12px; color:#4ade80;">Free</span>`}
             </div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
 
-            <form id="add-chapter-form" style="padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--border);margin-bottom:18px;">
-                <div style="display:grid;grid-template-columns:90px 1fr;gap:10px;">
-                    <div class="form-group">
-                        <label class="form-label" for="new-ch-num">အခန်းနံပါတ်</label>
-                        <input class="form-input" id="new-ch-num" type="number" step="0.1" placeholder="1" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="new-ch-title">အခန်း ခေါင်းစဉ်</label>
-                        <input class="form-input" id="new-ch-title" type="text" placeholder="ဥပမာ - အခန်း ၁" required>
-                    </div>
-                </div>
+    function openChapter(chap) {
+      if (chap.is_vip && !isVipActive()) {
+        const cleanUser = (siteSettings.telegram_username || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
+        const btn = document.getElementById("vipTelegramBtn");
+        btn.href = cleanUser ? `https://t.me/${cleanUser}` : "#";
+        btn.textContent = cleanUser ? `Telegram (@${cleanUser}) သို့ ဆက်သွယ်မည်` : "Telegram အကောင့် မထည့်ရသေးပါ";
+        document.getElementById("vipModal").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("readerTitle").textContent = `Chapter ${chap.chapter_number}`;
+      const pages = Array.isArray(chap.pages) ? chap.pages : [];
+      document.getElementById("readerPages").innerHTML = pages.length
+        ? pages.map(url => `<img src="${url}" loading="lazy" />`).join("")
+        : `<p style="color:var(--muted);">ပုံများ မရှိပါ။</p>`;
+      document.getElementById("readerModal").classList.remove("hidden");
+    }
 
-                <div class="toggle-row">
-                    <div>
-                        <div style="font-size:13.5px;font-weight:600;color:#FCD34D;">🔒 VIP Lock ခတ်မည်</div>
-                        <div style="font-size:11.5px;color:var(--text-muted);">ဖွင့်ထားပါက VIP User များသာ ဖတ်ရှုနိုင်မည်</div>
-                    </div>
-                    <button type="button" id="new-ch-vip-switch" class="switch" role="switch" aria-checked="false">
-                        <span class="switch-knob"></span>
-                    </button>
-                </div>
+    /* HOST PANEL */
+    function showHost() {
+      if (!isStaff()) return toast("ခွင့်ပြုချက်မရှိပါ");
+      document.getElementById("publicView").classList.add("hidden");
+      document.getElementById("hostView").classList.remove("hidden");
+      document.getElementById("hostRoleBadge").innerHTML = currentProfile.role === "host"
+        ? `<span class="badge badge-host">👑 Main Host</span>`
+        : `<span class="badge badge-admin">🛡️ Admin</span>`;
+      loadHostBooks();
+      loadHostUsers();
+      fillSettingsForm();
+    }
 
-                <div class="form-group">
-                    <label class="form-label" for="new-ch-pages">စာမျက်နှာ ပုံ Link များ (တစ်ကြောင်းလျှင် Link တစ်ခုစီ ထည့်ပါ)</label>
-                    <textarea class="form-textarea" id="new-ch-pages" placeholder="https://i.ibb.co/page1.jpg&#10;https://i.ibb.co/page2.jpg" required></textarea>
-                </div>
-                <button class="btn-primary" style="width:100%;height:42px;font-size:13.5px;" type="submit">+ အခန်းသစ် ထည့်မည်</button>
-            </form>
+    function showPublic() {
+      document.getElementById("hostView").classList.add("hidden");
+      document.getElementById("publicView").classList.remove("hidden");
+      loadBooks();
+    }
 
-            <div class="section-head">
-                <span class="section-title" style="font-size:14px;">ရှိပြီးသား အခန်းများ</span>
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["books", "users", "settings"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+    }
+
+    async function loadHostBooks() {
+      await loadBooks();
+      const wrap = document.getElementById("hostBookList");
+      if (!allBooks.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Manhwa မရှိသေးပါ။ အပေါ်က ခလုတ်ကိုနှိပ်ပြီး အသစ်ထည့်ပါ။</div>`;
+        return;
+      }
+      wrap.innerHTML = allBooks.map(b => `
+        <div class="list-item">
+          <div class="row">
+            <div>
+              <strong>${b.title}</strong>
+              <div style="font-size:12px; color:var(--gold); margin-top:2px;">⭐ ${Number(b.rating ?? 5).toFixed(1)} • ${b.status}</div>
             </div>
-            <div id="ch-mgr-list"></div>
+            <div class="actions">
+              <button class="btn-success btn-sm" onclick="openChapterModal(${b.id})">+ အခန်း</button>
+              <button class="btn-outline btn-sm" onclick="openBookModal(${b.id})">ပြင်</button>
+              <button class="btn-danger btn-sm" onclick="deleteBook(${b.id})">ဖျက်</button>
+            </div>
+          </div>
         </div>
-    </div>
+      `).join("");
+    }
 
-    <!-- ==================== 11. VIP DURATION GRANT MODAL ==================== -->
-    <div id="vip-grant-modal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-width:360px;">
-            <div class="modal-head">
-                <h3 class="modal-title">⭐ VIP သက်တမ်း သတ်မှတ်မည်</h3>
-                <button class="icon-btn" id="vip-grant-close" type="button">✕</button>
+    function openBookModal(bookId = null) {
+      const b = bookId ? allBooks.find(x => x.id === bookId) : null;
+      document.getElementById("bookModalTitle").textContent = b ? "Manhwa ပြင်ဆင်မည်" : "Manhwa အသစ်ထည့်မည်";
+      document.getElementById("editBookId").value = b ? b.id : "";
+      document.getElementById("bookTitle").value = b ? b.title : "";
+      document.getElementById("bookCover").value = b ? (b.cover_url || "") : "";
+      document.getElementById("bookRating").value = b ? (b.rating ?? 5.0) : 5.0;
+      document.getElementById("bookGenre").value = b ? (b.genre || "") : "";
+      document.getElementById("bookStatus").value = b ? (b.status || "Ongoing") : "Ongoing";
+      document.getElementById("bookDesc").value = b ? (b.description || "") : "";
+      document.getElementById("bookModal").classList.remove("hidden");
+    }
+
+    async function saveBook() {
+      const id = document.getElementById("editBookId").value;
+      const payload = {
+        title: document.getElementById("bookTitle").value.trim(),
+        cover_url: document.getElementById("bookCover").value.trim(),
+        rating: parseFloat(document.getElementById("bookRating").value) || 5.0,
+        genre: document.getElementById("bookGenre").value.trim(),
+        status: document.getElementById("bookStatus").value,
+        description: document.getElementById("bookDesc").value.trim()
+      };
+      if (!payload.title) return toast("Manhwa နာမည် ထည့်ပါ");
+      const { error } = id
+        ? await sb.from("manhwa_list").update(payload).eq("id", id)
+        : await sb.from("manhwa_list").insert(payload);
+      if (error) return toast("သိမ်း၍မရပါ: " + error.message);
+      closeModal("bookModal");
+      toast("သိမ်းဆည်းပြီးပါပြီ");
+      loadHostBooks();
+    }
+
+    async function deleteBook(id) {
+      if (!confirm("ဤ Manhwa ကို ဖျက်မှာသေချာပါသလား?")) return;
+      const { error } = await sb.from("manhwa_list").delete().eq("id", id);
+      if (error) return toast("ဖျက်၍မရပါ");
+      toast("ဖျက်ပြီးပါပြီ");
+      loadHostBooks();
+    }
+
+    function openChapterModal(manhwaId) {
+      document.getElementById("chapManhwaId").value = manhwaId;
+      document.getElementById("chapNum").value = "";
+      document.getElementById("chapTitle").value = "";
+      document.getElementById("chapVip").checked = false;
+      document.getElementById("chapPages").value = "";
+      document.getElementById("chapterModal").classList.remove("hidden");
+    }
+
+    async function saveChapter() {
+      const manhwa_id = document.getElementById("chapManhwaId").value;
+      const chapter_number = parseFloat(document.getElementById("chapNum").value);
+      const title = document.getElementById("chapTitle").value.trim();
+      const is_vip = document.getElementById("chapVip").checked;
+      const pages = document.getElementById("chapPages").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (isNaN(chapter_number)) return toast("အခန်းနံပါတ် ထည့်ပါ");
+      const { error } = await sb.from("manhwa_chapters").insert({ manhwa_id, chapter_number, title, is_vip, pages });
+      if (error) return toast("အခန်းသိမ်း၍မရပါ: " + error.message);
+      closeModal("chapterModal");
+      toast("အခန်းအသစ် ထည့်ပြီးပါပြီ");
+    }
+
+    async function loadHostUsers() {
+      const { data: users } = await sb.from("app_users").select("*").order("created_at", { ascending: false });
+      const wrap = document.getElementById("hostUserList");
+      if (!users?.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">အသုံးပြုသူ မရှိသေးပါ။</div>`;
+        return;
+      }
+      wrap.innerHTML = users.map(u => {
+        const vipText = u.vip_until && new Date(u.vip_until) > new Date()
+          ? `VIP: ${new Date(u.vip_until).toLocaleDateString()} ထိ`
+          : "Free User";
+        const roleBadge = u.role === "host"
+          ? `<span class="badge badge-host">👑 Host</span>`
+          : u.role === "admin"
+            ? `<span class="badge badge-admin">🛡️ Admin</span>`
+            : `<span class="badge" style="background:#262a3d; color:var(--muted);">User</span>`;
+
+        let adminBtn = "";
+        if (currentProfile.role === "host" && u.role !== "host") {
+          adminBtn = u.role === "admin"
+            ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user')">Admin ဖြုတ်</button>`
+            : `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin')">Admin ခန့်</button>`;
+        }
+
+        return `
+          <div class="list-item">
+            <div class="row">
+              <div>
+                <strong>${u.display_name || u.email}</strong> ${roleBadge}
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email} • ${vipText}</div>
+              </div>
             </div>
-            <p id="vip-grant-target" style="font-size:13px;color:var(--text-sub);margin-bottom:14px;"></p>
-            <form id="vip-grant-form">
-                <input type="hidden" id="vip-grant-email">
-                <div class="form-group">
-                    <label class="form-label" for="vip-grant-duration">သက်တမ်း ရွေးချယ်ပါ (၁ လ မှ ၂ နှစ်)</label>
-                    <select class="form-select" id="vip-grant-duration"></select>
-                </div>
-                <button class="btn-gold" style="width:100%;" type="submit">VIP အတည်ပြုမည်</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== 12. CUSTOM CONFIRM MODAL ==================== -->
-    <div id="confirm-modal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-width:340px;text-align:center;">
-            <h3 class="modal-title" id="confirm-title" style="margin-bottom:8px;">အတည်ပြုပါ</h3>
-            <p id="confirm-message" style="font-size:13.5px;color:var(--text-sub);margin-bottom:20px;"></p>
-            <div style="display:flex;gap:10px;">
-                <button id="confirm-cancel-btn" class="btn-secondary" style="flex:1;height:42px;" type="button">မလုပ်တော့ပါ</button>
-                <button id="confirm-ok-btn" class="btn-primary" style="flex:1;height:42px;" type="button">အတည်ပြုမည်</button>
+            <div class="actions">
+              <button class="btn-success btn-sm" onclick="giveVip('${u.id}', 30)">VIP 1လ</button>
+              <button class="btn-success btn-sm" onclick="giveVip('${u.id}', 90)">VIP 3လ</button>
+              <button class="btn-success btn-sm" onclick="giveVip('${u.id}', 365)">VIP 1နှစ်</button>
+              <button class="btn-outline btn-sm" onclick="giveVip('${u.id}', 0)">VIP ဖြုတ်</button>
+              ${adminBtn}
             </div>
-        </div>
-    </div>
-
-    <!-- Loading Overlay & Toast -->
-    <div id="loading-overlay" class="hidden">
-        <div class="spinner"></div>
-        <div id="loading-text" style="font-size:13px;color:var(--text-sub);">ချိတ်ဆက်နေပါသည်...</div>
-    </div>
-    <div id="toast" role="status" aria-live="polite"></div>
-
-    <!-- ==================== APPLICATION SCRIPT ==================== -->
-    <script>
-        /* =====================================================================
-           1. SUPABASE INITIALIZATION & CONSTANTS
-           ===================================================================== */
-        const SUPABASE_URL = 'https://yjgbuspbclrmjrahfbew.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_S7pIvVFrauyUPJzHZLZg-w_7t8ulzF4';
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        const FALLBACK_COVER = 'https://placehold.co/400x600/161820/94a3b8?text=Copy-Arts';
-        const DAY_MS = 24 * 60 * 60 * 1000;
-
-        const VIP_DURATIONS = [
-            { label: '၁ လ (၃၀ ရက်)', days: 30 },
-            { label: '၂ လ (၆၀ ရက်)', days: 60 },
-            { label: '၃ လ (၉၀ ရက်)', days: 90 },
-            { label: '၆ လ (၁၈၀ ရက်)', days: 180 },
-            { label: '၁ နှစ် (၃၆၅ ရက်)', days: 365 },
-            { label: '၁ နှစ်ခွဲ (၅၄၅ ရက်)', days: 545 },
-            { label: '၂ နှစ် (၇၃၀ ရက်)', days: 730 }
-        ];
-
-        const state = {
-            settings: {
-                id: 'main',
-                site_name: 'Copy-Arts',
-                host_pin: '1234',
-                contact_link: 'https://t.me/'
-            },
-            authUser: null,       // Supabase auth user
-            userProfile: null,    // Row from app_users
-            isMainHost: false,    // Unlocked via 5-tap + PIN
-            manhwas: [],          // Rows from manhwas
-            allUsers: [],         // Rows from app_users (for Host Panel)
-            activeCategory: 'အားလုံး',
-            activeStatus: 'ALL',
-            currentDetailId: null,
-            reader: { manhwaId: null, chapterId: null, barsVisible: true },
-            hostTab: 'manhwas',
-            editingChapterManhwaId: null,
-            newChapterIsVip: false
-        };
-
-        /* =====================================================================
-           2. HELPERS (UI, BURMESE DIGITS, ROLES, VIP EXPIRY)
-           ===================================================================== */
-        function normalizeEmail(email) {
-            return String(email || '').trim().toLowerCase();
-        }
-
-        function toBurmeseDigits(num) {
-            const map = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
-            return String(num).replace(/\d/g, d => map[Number(d)]);
-        }
-
-        function setLoading(show, text = 'လုပ်ဆောင်နေပါသည်...') {
-            document.getElementById('loading-text').textContent = text;
-            document.getElementById('loading-overlay').classList.toggle('hidden', !show);
-        }
-
-        let toastTimer = null;
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
-        }
-
-        let confirmCallback = null;
-        function openConfirm(title, message, onConfirm) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            confirmCallback = onConfirm;
-            document.getElementById('confirm-modal').classList.remove('hidden');
-        }
-        function closeConfirm() {
-            document.getElementById('confirm-modal').classList.add('hidden');
-            confirmCallback = null;
-        }
-
-        function isSubHost() {
-            return state.userProfile?.role === 'subhost';
-        }
-
-        function isAnyHost() {
-            return state.isMainHost || isSubHost();
-        }
-
-        function isVipActive(userRow) {
-            if (!userRow || !userRow.is_vip || !userRow.vip_until) return false;
-            return new Date(userRow.vip_until).getTime() > Date.now();
-        }
-
-        function canReadVip() {
-            if (isAnyHost()) return true;
-            return isVipActive(state.userProfile);
-        }
-
-        function getRemainingDays(isoDate) {
-            if (!isoDate) return 0;
-            const diff = new Date(isoDate).getTime() - Date.now();
-            if (diff <= 0) return 0;
-            return Math.max(1, Math.ceil(diff / DAY_MS));
-        }
-
-        function formatExpiryDate(isoDate) {
-            if (!isoDate) return '';
-            try {
-                return new Date(isoDate).toLocaleDateString('my-MM', {
-                    year: 'numeric', month: 'short', day: 'numeric'
-                });
-            } catch {
-                return new Date(isoDate).toLocaleDateString();
-            }
-        }
-
-        function populateDurationSelects() {
-            const html = VIP_DURATIONS.map(d => `<option value="${d.days}">${d.label}</option>`).join('');
-            document.getElementById('pregrant-vip-duration').innerHTML = html;
-            document.getElementById('vip-grant-duration').innerHTML = html;
-        }
-
-        /* =====================================================================
-           3. SUPABASE DATA OPERATIONS
-           ===================================================================== */
-        async function fetchSettings() {
-            try {
-                const { data, error } = await sb.from('app_settings').select('*').eq('id', 'main').maybeSingle();
-                if (!error && data) {
-                    state.settings = { ...state.settings, ...data };
-                }
-            } catch (err) {
-                console.warn('Settings load error:', err);
-            }
-            renderBranding();
-        }
-
-        async function fetchManhwas() {
-            try {
-                const { data, error } = await sb.from('manhwas').select('*').order('created_at', { ascending: false });
-                if (error) throw error;
-                state.manhwas = (data || []).map(m => ({
-                    ...m,
-                    chapters: Array.isArray(m.chapters) ? m.chapters : []
-                }));
-                renderManhwaGrid();
-                if (!document.getElementById('host-panel').classList.contains('hidden') && state.hostTab === 'manhwas') {
-                    renderHostManhwas();
-                }
-            } catch (err) {
-                console.error('Fetch manhwas error:', err);
-                showToast('Manhwa စာရင်း ရယူရာတွင် အမှားဖြစ်နေပါသည်');
-            }
-        }
-
-        // Sync logged-in Google user into app_users (preserving role/vip) & auto-expire VIP if needed
-        async function syncCurrentUserProfile(authUser) {
-            if (!authUser || !authUser.email) return null;
-            const email = normalizeEmail(authUser.email);
-            const name = authUser.user_metadata?.full_name || authUser.user_metadata?.name || email.split('@')[0];
-
-            try {
-                const { data: existing, error: selErr } = await sb
-                    .from('app_users')
-                    .select('*')
-                    .eq('email', email)
-                    .maybeSingle();
-
-                if (selErr) throw selErr;
-
-                if (existing) {
-                    let row = existing;
-                    // Auto-expire VIP if vip_until is in the past
-                    if (row.is_vip && row.vip_until && new Date(row.vip_until).getTime() <= Date.now()) {
-                        const { data: updated } = await sb
-                            .from('app_users')
-                            .update({ is_vip: false, vip_until: null, name })
-                            .eq('email', email)
-                            .select()
-                            .single();
-                        row = updated || { ...row, is_vip: false, vip_until: null, name };
-                        showToast('သင့် VIP သက်တမ်း ကုန်ဆုံးသွားပါပြီ');
-                    } else if (row.name !== name) {
-                        const { data: updated } = await sb
-                            .from('app_users')
-                            .update({ name })
-                            .eq('email', email)
-                            .select()
-                            .single();
-                        if (updated) row = updated;
-                    }
-                    state.userProfile = row;
-                    return row;
-                } else {
-                    const { data: inserted, error: insErr } = await sb
-                        .from('app_users')
-                        .insert({
-                            email,
-                            name,
-                            role: 'user',
-                            is_vip: false,
-                            vip_until: null
-                        })
-                        .select()
-                        .single();
-                    if (insErr) throw insErr;
-                    state.userProfile = inserted;
-                    return inserted;
-                }
-            } catch (err) {
-                console.error('User sync error:', err);
-                showToast('အကောင့်အချက်အလက် ချိတ်ဆက်မှု မအောင်မြင်ပါ');
-                return null;
-            }
-        }
-
-        async function fetchAllUsersForHost() {
-            try {
-                const { data, error } = await sb.from('app_users').select('*').order('created_at', { ascending: false });
-                if (error) throw error;
-                const list = data || [];
-                const now = Date.now();
-
-                // Auto-expire any expired VIP users in DB
-                for (const u of list) {
-                    if (u.is_vip && u.vip_until && new Date(u.vip_until).getTime() <= now) {
-                        u.is_vip = false;
-                        u.vip_until = null;
-                        await sb.from('app_users').update({ is_vip: false, vip_until: null }).eq('email', u.email);
-                    }
-                }
-                state.allUsers = list;
-                renderHostUsers();
-            } catch (err) {
-                console.error('Fetch users error:', err);
-                showToast('အသုံးပြုသူ စာရင်း ရယူ၍မရပါ');
-            }
-        }
-
-        /* =====================================================================
-           4. AUTHENTICATION & SECRET 5-TAP MAIN HOST ACCESS
-           ===================================================================== */
-        let secretTapCount = 0;
-        let secretTapTimer = null;
-
-        function handleSecretLogoTap() {
-            secretTapCount += 1;
-            clearTimeout(secretTapTimer);
-            if (secretTapCount >= 5) {
-                secretTapCount = 0;
-                openPinModal();
-                return;
-            }
-            secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
-        }
-
-        function updateGateVisibility() {
-            const unlocked = Boolean(state.authUser) || state.isMainHost;
-            document.getElementById('login-gate').classList.toggle('hidden', unlocked);
-            document.getElementById('app-shell').classList.toggle('hidden', !unlocked);
-            if (unlocked) {
-                renderBranding();
-                renderManhwaGrid();
-            } else {
-                ['detail-screen', 'reader-screen', 'account-modal', 'vip-modal', 'host-panel'].forEach(id => {
-                    document.getElementById(id).classList.add('hidden');
-                });
-            }
-        }
-
-        async function handleGoogleSignIn() {
-            const btn = document.getElementById('google-login-btn');
-            btn.disabled = true;
-            setLoading(true, 'Google အကောင့်ဖြင့် ချိတ်ဆက်နေပါသည်...');
-            try {
-                const { error } = await sb.auth.signInWithOAuth({
-                    provider: 'google',
-                    options: {
-                        redirectTo: window.location.origin + window.location.pathname
-                    }
-                });
-                if (error) throw error;
-            } catch (err) {
-                console.error('Google OAuth error:', err);
-                showToast('Google Login ဝင်၍မရပါ: ' + (err.message || 'Error'));
-                btn.disabled = false;
-                setLoading(false);
-            }
-        }
-
-        async function handleSignOut() {
-            document.getElementById('account-modal').classList.add('hidden');
-            setLoading(true, 'ထွက်နေပါသည်...');
-            try {
-                await sb.auth.signOut();
-            } catch (err) {
-                console.warn(err);
-            }
-            state.authUser = null;
-            state.userProfile = null;
-            state.isMainHost = false;
-            setLoading(false);
-            updateGateVisibility();
-            showToast('အကောင့်မှ ထွက်လိုက်ပါပြီ');
-        }
-
-        /* =====================================================================
-           5. RENDERING (BRANDING, MANHWA GRID, DETAIL, READER)
-           ===================================================================== */
-        function renderBranding() {
-            const name = state.settings.site_name || 'Copy-Arts';
-            document.title = `${name} — မြန်မာဘာသာပြန် Manhwa`;
-            document.getElementById('gate-site-name').textContent = name;
-            document.getElementById('header-site-name').textContent = name;
-
-            // Show Host Panel button ONLY for Main Host or Sub-Host
-            document.getElementById('header-host-btn').classList.toggle('hidden', !isAnyHost());
-
-            // Avatar & VIP Crown
-            const avatarBtn = document.getElementById('header-avatar-btn');
-            const crown = document.getElementById('header-vip-crown');
-            const vip = canReadVip();
-            const photo = state.authUser?.user_metadata?.avatar_url || '';
-            const displayName = state.userProfile?.name || (state.isMainHost ? 'Main Host' : 'U');
-
-            if (photo) {
-                avatarBtn.innerHTML = `<img src="${photo}" alt="Avatar">`;
-            } else {
-                avatarBtn.innerHTML = `<span>${displayName.charAt(0).toUpperCase()}</span>`;
-            }
-            avatarBtn.classList.toggle('vip-ring', vip);
-            crown.classList.toggle('hidden', !vip);
-        }
-
-        function renderManhwaGrid() {
-            const grid = document.getElementById('manhwa-grid');
-            const query = document.getElementById('search-input').value.trim().toLowerCase();
-
-            const filtered = state.manhwas.filter(m => {
-                const matchCat = state.activeCategory === 'အားလုံး' || m.genre === state.activeCategory;
-                const matchStatus = state.activeStatus === 'ALL' || (m.status || 'Ongoing') === state.activeStatus;
-                const matchQuery = !query ||
-                    (m.title || '').toLowerCase().includes(query) ||
-                    (m.genre || '').toLowerCase().includes(query) ||
-                    (m.description || '').toLowerCase().includes(query);
-                return matchCat && matchStatus && matchQuery;
-            });
-
-            document.getElementById('grid-title').textContent =
-                state.activeCategory === 'အားလုံး' ? 'Manhwa စာအုပ်များ' : `${state.activeCategory} စာအုပ်များ`;
-            document.getElementById('grid-count').textContent = `${toBurmeseDigits(filtered.length)} ပုဒ်`;
-
-            grid.innerHTML = '';
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="empty-state" style="grid-column:1 / -1;">
-                        <div class="empty-title">Manhwa စာအုပ် မရှိသေးပါ</div>
-                        <div class="empty-desc">အခြားစာလုံးဖြင့် ရှာဖွေကြည့်ပါ သို့မဟုတ် Host မှ စာအုပ်အသစ်တင်ပေးသည်ကို စောင့်ဆိုင်းပါ။</div>
-                    </div>
-                `;
-                return;
-            }
-
-            filtered.forEach(m => {
-                const chs = Array.isArray(m.chapters) ? m.chapters : [];
-                const latest = chs.length > 0 ? chs[chs.length - 1].title : 'အခန်းမရှိသေးပါ';
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'poster-card';
-                card.innerHTML = `
-                    <div class="poster-wrap">
-                        <img class="poster-img" src="${m.cover || FALLBACK_COVER}" alt="${m.title}" onerror="this.src='${FALLBACK_COVER}'">
-                        <span class="poster-status-tag">${m.status || 'Ongoing'}</span>
-                    </div>
-                    <div class="poster-title">${m.title}</div>
-                    <div class="poster-meta">${m.genre || 'Action'} • ${latest}</div>
-                `;
-                card.addEventListener('click', () => openDetail(m.id));
-                grid.appendChild(card);
-            });
-        }
-
-        function openVipModal() {
-            const linkEl = document.getElementById('vip-contact-link');
-            const url = (state.settings.contact_link || '').trim();
-            if (url) {
-                linkEl.href = url;
-                linkEl.classList.remove('hidden');
-            } else {
-                linkEl.classList.add('hidden');
-            }
-            document.getElementById('vip-modal').classList.remove('hidden');
-        }
-
-        function openDetail(manhwaId) {
-            const m = state.manhwas.find(item => item.id === manhwaId);
-            if (!m) return;
-            state.currentDetailId = manhwaId;
-
-            const cover = m.cover || FALLBACK_COVER;
-            document.getElementById('detail-backdrop').style.backgroundImage = `url("${cover}")`;
-            const posterEl = document.getElementById('detail-poster');
-            posterEl.src = cover;
-            posterEl.onerror = () => { posterEl.src = FALLBACK_COVER; };
-
-            document.getElementById('detail-title').textContent = m.title;
-            document.getElementById('detail-desc').textContent = m.description || 'ဇာတ်လမ်းအကျဉ်း မရှိသေးပါ။';
-            const chs = Array.isArray(m.chapters) ? m.chapters : [];
-            document.getElementById('detail-genres').innerHTML = `
-                <span class="genre-tag">${m.genre || 'Action'}</span>
-                <span class="genre-tag">${m.status || 'Ongoing'}</span>
-                <span class="genre-tag">${toBurmeseDigits(chs.length)} အခန်း</span>
-            `;
-            document.getElementById('detail-ch-count').textContent = `စုစုပေါင်း ${toBurmeseDigits(chs.length)} ခန်း`;
-
-            const listEl = document.getElementById('detail-chapter-list');
-            listEl.innerHTML = '';
-            const userCanVip = canReadVip();
-
-            if (chs.length === 0) {
-                listEl.innerHTML = `<div class="empty-state"><div class="empty-title">အခန်းမရှိသေးပါ</div></div>`;
-            } else {
-                [...chs].reverse().forEach(ch => {
-                    const locked = Boolean(ch.isVip) && !userCanVip;
-                    const row = document.createElement('button');
-                    row.type = 'button';
-                    row.className = locked ? 'chapter-row vip-locked' : 'chapter-row';
-
-                    let rightBadge = `<span style="color:var(--text-muted);font-size:13px;">ဖတ်မည် →</span>`;
-                    if (ch.isVip) {
-                        rightBadge = userCanVip
-                            ? `<span class="badge badge-unlocked">🔓 VIP</span>`
-                            : `<span class="badge badge-vip">🔒 VIP</span>`;
-                    }
-
-                    row.innerHTML = `
-                        <div style="min-width:0;flex:1;">
-                            <div class="chapter-name">${ch.title}</div>
-                            <div class="chapter-meta">${toBurmeseDigits((ch.pages || []).length)} စာမျက်နှာ</div>
-                        </div>
-                        ${rightBadge}
-                    `;
-                    row.addEventListener('click', () => tryOpenChapter(m.id, ch.id));
-                    listEl.appendChild(row);
-                });
-            }
-
-            document.getElementById('detail-screen').classList.remove('hidden');
-            document.getElementById('detail-screen').scrollTop = 0;
-        }
-
-        async function tryOpenChapter(manhwaId, chapterId) {
-            // Re-verify VIP expiry before opening VIP chapter
-            if (state.authUser && !isAnyHost()) {
-                await syncCurrentUserProfile(state.authUser);
-                renderBranding();
-            }
-
-            const m = state.manhwas.find(item => item.id === manhwaId);
-            if (!m || !m.chapters || m.chapters.length === 0) {
-                showToast('ဖတ်ရှုရန် အခန်းမရှိသေးပါ');
-                return;
-            }
-            const ch = m.chapters.find(c => c.id === chapterId) || m.chapters[0];
-
-            if (ch.isVip && !canReadVip()) {
-                openVipModal();
-                return;
-            }
-
-            openReader(m.id, ch.id);
-        }
-
-        function openReader(manhwaId, chapterId) {
-            const m = state.manhwas.find(item => item.id === manhwaId);
-            if (!m || !m.chapters || m.chapters.length === 0) return;
-
-            const idx = m.chapters.findIndex(c => c.id === chapterId);
-            const ch = idx >= 0 ? m.chapters[idx] : m.chapters[0];
-            const actualIdx = m.chapters.indexOf(ch);
-
-            state.reader = { manhwaId: m.id, chapterId: ch.id, barsVisible: true };
-
-            document.getElementById('reader-manhwa-title').textContent = m.title;
-            document.getElementById('reader-chapter-title').textContent = ch.title;
-            document.getElementById('reader-vip-indicator').classList.toggle('hidden', !ch.isVip);
-            document.getElementById('reader-top-bar').classList.remove('bar-hidden');
-            document.getElementById('reader-bottom-bar').classList.remove('bar-hidden');
-
-            const pagesWrap = document.getElementById('reader-pages');
-            pagesWrap.innerHTML = '';
-            const pages = Array.isArray(ch.pages) ? ch.pages : [];
-
-            if (pages.length === 0) {
-                pagesWrap.innerHTML = `<div class="empty-state" style="margin:24px;"><div class="empty-title">စာမျက်နှာပုံ မရှိသေးပါ</div></div>`;
-            } else {
-                pages.forEach((url, i) => {
-                    const img = document.createElement('img');
-                    img.className = 'reader-page-img';
-                    img.src = url;
-                    img.loading = 'lazy';
-                    img.alt = `${ch.title} - Page ${i + 1}`;
-                    img.onerror = () => { img.src = 'https://placehold.co/720x1000/161820/94a3b8?text=Image+Load+Error'; };
-                    pagesWrap.appendChild(img);
-                });
-            }
-
-            const prevBtn = document.getElementById('reader-prev-btn');
-            const nextBtn = document.getElementById('reader-next-btn');
-            const prevCh = actualIdx > 0 ? m.chapters[actualIdx - 1] : null;
-            const nextCh = actualIdx < m.chapters.length - 1 ? m.chapters[actualIdx + 1] : null;
-
-            prevBtn.disabled = !prevCh;
-            nextBtn.disabled = !nextCh;
-            nextBtn.textContent = nextCh && nextCh.isVip && !canReadVip()
-                ? '🔒 နောက်အခန်း (VIP)'
-                : 'နောက်အခန်း →';
-
-            prevBtn.onclick = () => prevCh && tryOpenChapter(m.id, prevCh.id);
-            nextBtn.onclick = () => nextCh && tryOpenChapter(m.id, nextCh.id);
-
-            const screen = document.getElementById('reader-screen');
-            screen.classList.remove('hidden');
-            screen.scrollTop = 0;
-        }
-
-        /* =====================================================================
-           6. USER PROFILE MODAL
-           ===================================================================== */
-        async function openAccountModal() {
-            if (state.authUser) {
-                await syncCurrentUserProfile(state.authUser);
-                renderBranding();
-            }
-
-            const name = state.userProfile?.name || (state.isMainHost ? 'Main Host' : 'Guest');
-            const email = state.userProfile?.email || (state.isMainHost ? 'Main Host (PIN)' : '');
-            const photo = state.authUser?.user_metadata?.avatar_url || '';
-            const avatarEl = document.getElementById('account-avatar');
-
-            if (photo) {
-                avatarEl.innerHTML = `<img src="${photo}" alt="${name}">`;
-            } else {
-                avatarEl.textContent = name.charAt(0).toUpperCase();
-            }
-            avatarEl.classList.toggle('vip-ring', canReadVip());
-
-            document.getElementById('account-name').textContent = name;
-            document.getElementById('account-email').textContent = email;
-
-            const badge = document.getElementById('account-tier-badge');
-            const expBox = document.getElementById('account-vip-expiry');
-
-            if (state.isMainHost) {
-                badge.className = 'badge badge-vip';
-                badge.textContent = '👑 Main Host';
-                expBox.classList.add('hidden');
-            } else if (isSubHost()) {
-                badge.className = 'badge badge-host';
-                badge.textContent = '🛡️ Sub-Host';
-                expBox.classList.add('hidden');
-            } else if (isVipActive(state.userProfile)) {
-                badge.className = 'badge badge-vip';
-                badge.textContent = '⭐ VIP';
-                const daysLeft = getRemainingDays(state.userProfile.vip_until);
-                expBox.innerHTML = `⭐ <strong>VIP ကျန်ရက်: ${toBurmeseDigits(daysLeft)} ရက်</strong><br>ကုန်ဆုံးမည့်ရက် — ${formatExpiryDate(state.userProfile.vip_until)}`;
-                expBox.classList.remove('hidden');
-            } else {
-                badge.className = 'badge badge-free';
-                badge.textContent = 'Free';
-                expBox.classList.add('hidden');
-            }
-
-            document.getElementById('account-host-btn').classList.toggle('hidden', !isAnyHost());
-            document.getElementById('account-vip-btn').classList.toggle('hidden', canReadVip());
-            document.getElementById('account-modal').classList.remove('hidden');
-        }
-
-        /* =====================================================================
-           7. HOST PANEL (MANHWAS, CHAPTERS, USERS/VIP/SUBHOST, SETTINGS)
-           ===================================================================== */
-        function openPinModal() {
-            document.getElementById('pin-input').value = '';
-            document.getElementById('pin-error').classList.add('hidden');
-            document.getElementById('pin-modal').classList.remove('hidden');
-            document.getElementById('pin-input').focus();
-        }
-
-        function openHostPanel() {
-            if (!isAnyHost()) return;
-            const roleBadge = document.getElementById('host-role-badge');
-            if (state.isMainHost) {
-                roleBadge.className = 'badge badge-vip';
-                roleBadge.textContent = '👑 Main Host';
-            } else {
-                roleBadge.className = 'badge badge-host';
-                roleBadge.textContent = '🛡️ Sub-Host';
-            }
-            switchHostTab('manhwas');
-            document.getElementById('host-panel').classList.remove('hidden');
-        }
-
-        function switchHostTab(tab) {
-            state.hostTab = tab;
-            ['manhwas', 'users', 'settings'].forEach(t => {
-                document.getElementById(`htab-${t}`).classList.toggle('hidden', t !== tab);
-            });
-            document.querySelectorAll('.host-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.htab === tab);
-            });
-            if (tab === 'manhwas') renderHostManhwas();
-            if (tab === 'users') fetchAllUsersForHost();
-            if (tab === 'settings') populateHostSettings();
-        }
-
-        function renderHostManhwas() {
-            const wrap = document.getElementById('host-manhwa-list');
-            wrap.innerHTML = '';
-
-            if (state.manhwas.length === 0) {
-                wrap.innerHTML = `<div class="empty-state"><div class="empty-title">Manhwa မရှိသေးပါ</div><div class="empty-desc">အပေါ်က ခလုတ်ကိုနှိပ်ပြီး အသစ်ထည့်ပါ။</div></div>`;
-                return;
-            }
-
-            state.manhwas.forEach(m => {
-                const chs = Array.isArray(m.chapters) ? m.chapters : [];
-                const vipCount = chs.filter(c => c.isVip).length;
-                const card = document.createElement('div');
-                card.className = 'host-card';
-                card.innerHTML = `
-                    <div class="host-item-row">
-                        <img class="host-thumb" src="${m.cover || FALLBACK_COVER}" alt="${m.title}" onerror="this.src='${FALLBACK_COVER}'">
-                        <div class="host-item-meta">
-                            <div class="host-item-title">${m.title}</div>
-                            <div class="host-item-sub">
-                                ${m.genre || 'Action'} • ${m.status || 'Ongoing'} • ${toBurmeseDigits(chs.length)} ခန်း ${vipCount > 0 ? `(🔒 VIP ${toBurmeseDigits(vipCount)} ခန်း)` : ''}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="host-item-actions">
-                        <button type="button" class="chip-btn gold" data-act="chapters">📚 အခန်းများ & VIP Lock</button>
-                        <button type="button" class="chip-btn" data-act="edit">✏️ ပြင်မည်</button>
-                        <button type="button" class="chip-btn danger" data-act="del">🗑️ ဖျက်မည်</button>
-                    </div>
-                `;
-                card.querySelector('[data-act="chapters"]').onclick = () => openChapterManager(m.id);
-                card.querySelector('[data-act="edit"]').onclick = () => openManhwaEditor(m.id);
-                card.querySelector('[data-act="del"]').onclick = () => {
-                    openConfirm('Manhwa ဖျက်မည်လား?', `"${m.title}" နှင့် အခန်းများအားလုံးကို Supabase မှ ဖျက်လိုက်ပါမည်။`, async () => {
-                        setLoading(true, 'ဖျက်နေပါသည်...');
-                        const { error } = await sb.from('manhwas').delete().eq('id', m.id);
-                        setLoading(false);
-                        if (error) {
-                            showToast('ဖျက်ရာတွင် အမှားဖြစ်နေပါသည်');
-                        } else {
-                            await fetchManhwas();
-                            showToast('Manhwa ဖျက်ပြီးပါပြီ');
-                        }
-                    });
-                };
-                wrap.appendChild(card);
-            });
-        }
-
-        function openManhwaEditor(manhwaId = null) {
-            const m = manhwaId ? state.manhwas.find(item => item.id === manhwaId) : null;
-            document.getElementById('manhwa-editor-title').textContent = m ? 'Manhwa ပြင်ဆင်မည်' : 'Manhwa အသစ်ထည့်မည်';
-            document.getElementById('edit-manhwa-id').value = m ? m.id : '';
-            document.getElementById('edit-manhwa-title').value = m ? m.title : '';
-            document.getElementById('edit-manhwa-genre').value = m ? (m.genre || 'Action') : 'Action';
-            document.getElementById('edit-manhwa-status').value = m ? (m.status || 'Ongoing') : 'Ongoing';
-            document.getElementById('edit-manhwa-cover').value = m ? (m.cover || '') : '';
-            document.getElementById('edit-manhwa-desc').value = m ? (m.description || '') : '';
-            document.getElementById('manhwa-editor-modal').classList.remove('hidden');
-        }
-
-        function openChapterManager(manhwaId) {
-            const m = state.manhwas.find(item => item.id === manhwaId);
-            if (!m) return;
-            state.editingChapterManhwaId = manhwaId;
-            state.newChapterIsVip = false;
-            const sw = document.getElementById('new-ch-vip-switch');
-            sw.classList.remove('on-gold');
-            sw.setAttribute('aria-checked', 'false');
-
-            const nextNum = (m.chapters || []).length + 1;
-            document.getElementById('ch-mgr-title').textContent = `${m.title} — အခန်းများ`;
-            document.getElementById('new-ch-num').value = nextNum;
-            document.getElementById('new-ch-title').value = `အခန်း ${toBurmeseDigits(nextNum)}`;
-            document.getElementById('new-ch-pages').value = '';
-            renderChapterManagerList();
-            document.getElementById('chapter-manager-modal').classList.remove('hidden');
-        }
-
-        function renderChapterManagerList() {
-            const m = state.manhwas.find(item => item.id === state.editingChapterManhwaId);
-            const wrap = document.getElementById('ch-mgr-list');
-            wrap.innerHTML = '';
-            const chs = m && Array.isArray(m.chapters) ? m.chapters : [];
-
-            if (chs.length === 0) {
-                wrap.innerHTML = `<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px;">အခန်းမရှိသေးပါ</p>`;
-                return;
-            }
-
-            [...chs].reverse().forEach(ch => {
-                const row = document.createElement('div');
-                row.className = 'page-item';
-                row.innerHTML = `
-                    <div style="flex:1;min-width:0;">
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            <span style="font-size:13.5px;font-weight:600;">${ch.title}</span>
-                            ${ch.isVip ? '<span class="badge badge-vip">🔒 VIP</span>' : '<span class="badge badge-free">Free</span>'}
-                        </div>
-                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${toBurmeseDigits((ch.pages || []).length)} စာမျက်နှာ</div>
-                    </div>
-                    <button type="button" class="chip-btn ${ch.isVip ? 'gold' : ''}" data-act="toggle-vip">
-                        ${ch.isVip ? '🔓 Free ဖွင့်မည်' : '🔒 VIP Lock'}
-                    </button>
-                    <button type="button" class="chip-btn danger" data-act="del" style="padding:0 9px;">✕</button>
-                `;
-
-                row.querySelector('[data-act="toggle-vip"]').onclick = async () => {
-                    const updatedChapters = m.chapters.map(c => c.id === ch.id ? { ...c, isVip: !c.isVip } : c);
-                    setLoading(true, 'သိမ်းဆည်းနေပါသည်...');
-                    const { error } = await sb.from('manhwas').update({ chapters: updatedChapters }).eq('id', m.id);
-                    setLoading(false);
-                    if (error) {
-                        showToast('ပြောင်းလဲရာတွင် အမှားဖြစ်နေပါသည်');
-                    } else {
-                        m.chapters = updatedChapters;
-                        renderChapterManagerList();
-                        renderHostManhwas();
-                        showToast(!ch.isVip ? '🔒 VIP Lock ခတ်ပြီးပါပြီ' : '🔓 Free ပြန်ဖွင့်ပြီးပါပြီ');
-                    }
-                };
-
-                row.querySelector('[data-act="del"]').onclick = () => {
-                    openConfirm('အခန်းဖျက်မည်လား?', `"${ch.title}" ကို ဖျက်လိုက်ပါမည်။`, async () => {
-                        const updatedChapters = m.chapters.filter(c => c.id !== ch.id);
-                        setLoading(true, 'ဖျက်နေပါသည်...');
-                        const { error } = await sb.from('manhwas').update({ chapters: updatedChapters }).eq('id', m.id);
-                        setLoading(false);
-                        if (error) {
-                            showToast('ဖျက်ရာတွင် အမှားဖြစ်နေပါသည်');
-                        } else {
-                            m.chapters = updatedChapters;
-                            renderChapterManagerList();
-                            renderHostManhwas();
-                            renderManhwaGrid();
-                            showToast('အခန်းဖျက်ပြီးပါပြီ');
-                        }
-                    });
-                };
-                wrap.appendChild(row);
-            });
-        }
-
-        /* --- Users, VIP & Sub-Host Management --- */
-        async function grantOrExtendVip(email, days) {
-            const norm = normalizeEmail(email);
-            if (!norm) return;
-            setLoading(true, 'VIP သက်တမ်း သတ်မှတ်နေပါသည်...');
-            try {
-                const { data: existing } = await sb.from('app_users').select('*').eq('email', norm).maybeSingle();
-                const currentExp = existing?.vip_until ? new Date(existing.vip_until).getTime() : 0;
-                const baseTime = currentExp > Date.now() ? currentExp : Date.now();
-                const newUntil = new Date(baseTime + Number(days) * DAY_MS).toISOString();
-
-                const payload = existing
-                    ? { is_vip: true, vip_until: newUntil }
-                    : { email: norm, name: norm.split('@')[0], role: 'user', is_vip: true, vip_until: newUntil };
-
-                const { error } = existing
-                    ? await sb.from('app_users').update(payload).eq('email', norm)
-                    : await sb.from('app_users').insert(payload);
-
-                if (error) throw error;
-                await fetchAllUsersForHost();
-                if (state.userProfile && state.userProfile.email === norm) {
-                    await syncCurrentUserProfile(state.authUser);
-                    renderBranding();
-                }
-                showToast(`${norm} ကို ⭐ VIP (${toBurmeseDigits(days)} ရက်) ပေးပြီးပါပြီ`);
-            } catch (err) {
-                console.error(err);
-                showToast('VIP ပေးရာတွင် အမှားဖြစ်နေပါသည်');
-            }
-            setLoading(false);
-        }
-
-        async function revokeVip(email) {
-            const norm = normalizeEmail(email);
-            setLoading(true, 'VIP ဖြုတ်နေပါသည်...');
-            const { error } = await sb.from('app_users').update({ is_vip: false, vip_until: null }).eq('email', norm);
-            setLoading(false);
-            if (error) {
-                showToast('VIP ဖြုတ်ရာတွင် အမှားဖြစ်နေပါသည်');
-            } else {
-                await fetchAllUsersForHost();
-                if (state.userProfile && state.userProfile.email === norm) {
-                    await syncCurrentUserProfile(state.authUser);
-                    renderBranding();
-                }
-                showToast(`${norm} မှ VIP ဖြုတ်လိုက်ပါပြီ`);
-            }
-        }
-
-        async function toggleSubHostRole(email, currentlySubHost) {
-            if (!state.isMainHost) {
-                showToast('Main Host တစ်ဦးတည်းသာ Host ရာထူး ပေး/ဖြုတ် နိုင်ပါသည်');
-                return;
-            }
-            const norm = normalizeEmail(email);
-            const nextRole = currentlySubHost ? 'user' : 'subhost';
-            setLoading(true, 'ရာထူး ပြောင်းလဲနေပါသည်...');
-            try {
-                const { data: existing } = await sb.from('app_users').select('*').eq('email', norm).maybeSingle();
-                const { error } = existing
-                    ? await sb.from('app_users').update({ role: nextRole }).eq('email', norm)
-                    : await sb.from('app_users').insert({ email: norm, name: norm.split('@')[0], role: nextRole, is_vip: false, vip_until: null });
-                if (error) throw error;
-                await fetchAllUsersForHost();
-                showToast(nextRole === 'subhost' ? `${norm} ကို 🛡️ Sub-Host ပေးပြီးပါပြီ` : `${norm} မှ Sub-Host ဖြုတ်လိုက်ပါပြီ`);
-            } catch (err) {
-                console.error(err);
-                showToast('ရာထူးပြောင်းရာတွင် အမှားဖြစ်နေပါသည်');
-            }
-            setLoading(false);
-        }
-
-        function openVipGrantModal(email, name) {
-            document.getElementById('vip-grant-email').value = email;
-            document.getElementById('vip-grant-target').textContent = `${name || 'User'} (${email})`;
-            document.getElementById('vip-grant-duration').value = '30';
-            document.getElementById('vip-grant-modal').classList.remove('hidden');
-        }
-
-        function renderHostUsers() {
-            document.getElementById('pregrant-host-form').classList.toggle('hidden', !state.isMainHost);
-            const wrap = document.getElementById('host-users-list');
-            const q = (document.getElementById('host-user-search')?.value || '').trim().toLowerCase();
-
-            const list = state.allUsers.filter(u =>
-                !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)
-            );
-            document.getElementById('host-users-count').textContent = `${toBurmeseDigits(list.length)} ဦး`;
-            wrap.innerHTML = '';
-
-            if (list.length === 0) {
-                wrap.innerHTML = `<div class="empty-state"><div class="empty-title">အသုံးပြုသူ မရှိသေးပါ</div></div>`;
-                return;
-            }
-
-            list.forEach(u => {
-                const activeVip = isVipActive(u);
-                const sub = u.role === 'subhost';
-                const card = document.createElement('div');
-                card.className = 'host-card';
-
-                let badges = '';
-                if (sub) badges += `<span class="badge badge-host">🛡️ Sub-Host</span>`;
-                if (activeVip) {
-                    const daysLeft = getRemainingDays(u.vip_until);
-                    badges += `<span class="badge badge-vip">⭐ VIP • ${toBurmeseDigits(daysLeft)} ရက်ကျန်</span>`;
-                }
-                if (!sub && !activeVip) badges = `<span class="badge badge-free">Free</span>`;
-
-                const expText = activeVip ? ` • ကုန်ဆုံး: ${formatExpiryDate(u.vip_until)}` : '';
-
-                card.innerHTML = `
-                    <div class="host-item-row">
-                        <div class="account-avatar ${activeVip || sub ? 'vip-ring' : ''}" style="width:42px;height:42px;font-size:15px;">
-                            ${(u.name || u.email || 'U').charAt(0).toUpperCase()}
-                        </div>
-                        <div class="host-item-meta">
-                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                <span class="host-item-title">${u.name || 'User'}</span>
-                                ${badges}
-                            </div>
-                            <div class="host-item-sub">${u.email}${expText}</div>
-                        </div>
-                    </div>
-                    <div class="host-item-actions">
-                        <button type="button" class="chip-btn gold" data-act="grant-vip">
-                            ${activeVip ? '⭐ သက်တမ်းတိုးမည်' : '⭐ VIP ပေးမည်'}
-                        </button>
-                        ${activeVip ? '<button type="button" class="chip-btn danger" data-act="revoke-vip">VIP ဖြုတ်မည်</button>' : ''}
-                        ${state.isMainHost ? `<button type="button" class="chip-btn ${sub ? 'danger' : 'host'}" data-act="toggle-host">${sub ? 'Host ဖြုတ်မည်' : '🛡️ Host ပေးမည်'}</button>` : ''}
-                    </div>
-                `;
-
-                card.querySelector('[data-act="grant-vip"]').onclick = () => openVipGrantModal(u.email, u.name);
-                const rev = card.querySelector('[data-act="revoke-vip"]');
-                if (rev) rev.onclick = () => revokeVip(u.email);
-                const hBtn = card.querySelector('[data-act="toggle-host"]');
-                if (hBtn) hBtn.onclick = () => toggleSubHostRole(u.email, sub);
-
-                wrap.appendChild(card);
-            });
-        }
-
-        function populateHostSettings() {
-            const isMain = state.isMainHost;
-            document.getElementById('subhost-settings-notice').classList.toggle('hidden', isMain);
-            document.getElementById('host-settings-form').classList.toggle('hidden', !isMain);
-            if (!isMain) return;
-
-            document.getElementById('set-site-name').value = state.settings.site_name || 'Copy-Arts';
-            document.getElementById('set-host-pin').value = state.settings.host_pin || '1234';
-            document.getElementById('set-contact-link').value = state.settings.contact_link || '';
-        }
-
-        /* =====================================================================
-           8. EVENT LISTENERS & BOOTSTRAP
-           ===================================================================== */
-        function bindEvents() {
-            // Google Login & Secret 5-tap triggers
-            document.getElementById('google-login-btn').addEventListener('click', handleGoogleSignIn);
-            document.getElementById('gate-brand-trigger').addEventListener('click', handleSecretLogoTap);
-            document.getElementById('header-brand-btn').addEventListener('click', handleSecretLogoTap);
-
-            // Header actions
-            document.getElementById('header-host-btn').addEventListener('click', () => {
-                if (isAnyHost()) openHostPanel();
-            });
-            document.getElementById('header-avatar-btn').addEventListener('click', openAccountModal);
-
-            // Search & Filters
-            document.getElementById('search-input').addEventListener('input', renderManhwaGrid);
-            document.getElementById('status-filter').addEventListener('change', (e) => {
-                state.activeStatus = e.target.value;
-                renderManhwaGrid();
-            });
-            document.querySelectorAll('#category-pills .pill-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.activeCategory = btn.dataset.cat;
-                    document.querySelectorAll('#category-pills .pill-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    renderManhwaGrid();
-                });
-            });
-
-            // Detail & Reader
-            document.getElementById('detail-close-btn').addEventListener('click', () => {
-                document.getElementById('detail-screen').classList.add('hidden');
-            });
-            document.getElementById('detail-read-btn').addEventListener('click', () => {
-                const m = state.manhwas.find(item => item.id === state.currentDetailId);
-                if (!m || !m.chapters || m.chapters.length === 0) return showToast('ဖတ်ရှုရန် အခန်းမရှိသေးပါ');
-                tryOpenChapter(m.id, m.chapters[0].id);
-            });
-
-            document.getElementById('reader-close-btn').addEventListener('click', () => {
-                document.getElementById('reader-screen').classList.add('hidden');
-                if (state.currentDetailId) openDetail(state.currentDetailId);
-            });
-            document.getElementById('reader-pages').addEventListener('click', () => {
-                state.reader.barsVisible = !state.reader.barsVisible;
-                document.getElementById('reader-top-bar').classList.toggle('bar-hidden', !state.reader.barsVisible);
-                document.getElementById('reader-bottom-bar').classList.toggle('bar-hidden', !state.reader.barsVisible);
-            });
-
-            // VIP & Account Modals
-            document.getElementById('vip-modal-close').addEventListener('click', () => {
-                document.getElementById('vip-modal').classList.add('hidden');
-            });
-            document.getElementById('account-close-btn').addEventListener('click', () => {
-                document.getElementById('account-modal').classList.add('hidden');
-            });
-            document.getElementById('account-host-btn').addEventListener('click', () => {
-                document.getElementById('account-modal').classList.add('hidden');
-                if (isAnyHost()) openHostPanel();
-            });
-            document.getElementById('account-vip-btn').addEventListener('click', () => {
-                document.getElementById('account-modal').classList.add('hidden');
-                openVipModal();
-            });
-            document.getElementById('signout-btn').addEventListener('click', handleSignOut);
-
-            // Secret Main Host PIN
-            document.getElementById('pin-close-btn').addEventListener('click', () => {
-                document.getElementById('pin-modal').classList.add('hidden');
-            });
-            document.getElementById('pin-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const entered = document.getElementById('pin-input').value.trim();
-                const currentPin = String(state.settings.host_pin || '1234');
-                if (entered === currentPin) {
-                    state.isMainHost = true;
-                    document.getElementById('pin-modal').classList.add('hidden');
-                    updateGateVisibility();
-                    openHostPanel();
-                    showToast('👑 Main Host Panel ဝင်ရောက်ပြီးပါပြီ');
-                } else {
-                    document.getElementById('pin-error').classList.remove('hidden');
-                }
-            });
-
-            // Host Panel
-            document.getElementById('host-close-btn').addEventListener('click', () => {
-                document.getElementById('host-panel').classList.add('hidden');
-                renderManhwaGrid();
-                if (state.currentDetailId && !document.getElementById('detail-screen').classList.contains('hidden')) {
-                    openDetail(state.currentDetailId);
-                }
-            });
-            document.querySelectorAll('.host-tab').forEach(btn => {
-                btn.addEventListener('click', () => switchHostTab(btn.dataset.htab));
-            });
-            document.getElementById('host-add-manhwa-btn').addEventListener('click', () => openManhwaEditor(null));
-            document.getElementById('host-user-search').addEventListener('input', renderHostUsers);
-
-            // Pre-grant VIP Form
-            document.getElementById('pregrant-vip-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const email = document.getElementById('pregrant-vip-email').value;
-                const days = Number(document.getElementById('pregrant-vip-duration').value || 30);
-                await grantOrExtendVip(email, days);
-                document.getElementById('pregrant-vip-email').value = '';
-            });
-
-            // Pre-add Sub-Host Form (Main Host Only)
-            document.getElementById('pregrant-host-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const email = document.getElementById('pregrant-host-email').value;
-                await toggleSubHostRole(email, false);
-                document.getElementById('pregrant-host-email').value = '';
-            });
-
-            // VIP Grant Modal
-            document.getElementById('vip-grant-close').addEventListener('click', () => {
-                document.getElementById('vip-grant-modal').classList.add('hidden');
-            });
-            document.getElementById('vip-grant-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const email = document.getElementById('vip-grant-email').value;
-                const days = Number(document.getElementById('vip-grant-duration').value || 30);
-                document.getElementById('vip-grant-modal').classList.add('hidden');
-                await grantOrExtendVip(email, days);
-            });
-
-            // Manhwa Editor Form
-            document.getElementById('manhwa-editor-close').addEventListener('click', () => {
-                document.getElementById('manhwa-editor-modal').classList.add('hidden');
-            });
-            document.getElementById('manhwa-editor-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const id = document.getElementById('edit-manhwa-id').value;
-                const payload = {
-                    title: document.getElementById('edit-manhwa-title').value.trim(),
-                    genre: document.getElementById('edit-manhwa-genre').value,
-                    status: document.getElementById('edit-manhwa-status').value,
-                    cover: document.getElementById('edit-manhwa-cover').value.trim(),
-                    description: document.getElementById('edit-manhwa-desc').value.trim()
-                };
-
-                setLoading(true, 'Supabase တွင် သိမ်းဆည်းနေပါသည်...');
-                let err = null;
-                if (id) {
-                    const res = await sb.from('manhwas').update(payload).eq('id', id);
-                    err = res.error;
-                } else {
-                    const res = await sb.from('manhwas').insert({
-                        id: 'm-' + Date.now(),
-                        ...payload,
-                        chapters: []
-                    });
-                    err = res.error;
-                }
-                setLoading(false);
-
-                if (err) {
-                    console.error(err);
-                    showToast('သိမ်းဆည်းရာတွင် အမှားဖြစ်နေပါသည်');
-                } else {
-                    document.getElementById('manhwa-editor-modal').classList.add('hidden');
-                    await fetchManhwas();
-                    showToast(id ? 'Manhwa ပြင်ဆင်ပြီးပါပြီ' : 'Manhwa အသစ်ထည့်ပြီးပါပြီ');
-                }
-            });
-
-            // Chapter Manager Form
-            document.getElementById('ch-mgr-close').addEventListener('click', () => {
-                document.getElementById('chapter-manager-modal').classList.add('hidden');
-            });
-            document.getElementById('new-ch-vip-switch').addEventListener('click', () => {
-                state.newChapterIsVip = !state.newChapterIsVip;
-                const sw = document.getElementById('new-ch-vip-switch');
-                sw.classList.toggle('on-gold', state.newChapterIsVip);
-                sw.setAttribute('aria-checked', String(state.newChapterIsVip));
-            });
-            document.getElementById('add-chapter-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const m = state.manhwas.find(item => item.id === state.editingChapterManhwaId);
-                if (!m) return;
-
-                const num = Number(document.getElementById('new-ch-num').value || 1);
-                const title = document.getElementById('new-ch-title').value.trim();
-                const rawPages = document.getElementById('new-ch-pages').value
-                    .split('\n')
-                    .map(s => s.trim())
-                    .filter(Boolean);
-
-                if (!title || rawPages.length === 0) {
-                    showToast('အခန်းခေါင်းစဉ်နှင့် ပုံ Link များ ထည့်သွင်းပါ');
-                    return;
-                }
-
-                const newChapter = {
-                    id: 'ch-' + Date.now(),
-                    num,
-                    title,
-                    isVip: state.newChapterIsVip,
-                    pages: rawPages
-                };
-
-                const updatedChapters = [...(m.chapters || []), newChapter];
-                setLoading(true, 'အခန်းသစ် သိမ်းဆည်းနေပါသည်...');
-                const { error } = await sb.from('manhwas').update({ chapters: updatedChapters }).eq('id', m.id);
-                setLoading(false);
-
-                if (error) {
-                    console.error(error);
-                    showToast('အခန်းထည့်ရာတွင် အမှားဖြစ်နေပါသည်');
-                } else {
-                    m.chapters = updatedChapters;
-                    state.newChapterIsVip = false;
-                    document.getElementById('new-ch-vip-switch').classList.remove('on-gold');
-                    const nextNum = m.chapters.length + 1;
-                    document.getElementById('new-ch-num').value = nextNum;
-                    document.getElementById('new-ch-title').value = `အခန်း ${toBurmeseDigits(nextNum)}`;
-                    document.getElementById('new-ch-pages').value = '';
-                    renderChapterManagerList();
-                    renderHostManhwas();
-                    renderManhwaGrid();
-                    showToast(`${title} ထည့်သွင်းပြီးပါပြီ`);
-                }
-            });
-
-            // Host Settings Form (Main Host Only)
-            document.getElementById('host-settings-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                if (!state.isMainHost) return;
-                const payload = {
-                    id: 'main',
-                    site_name: document.getElementById('set-site-name').value.trim() || 'Copy-Arts',
-                    host_pin: document.getElementById('set-host-pin').value.trim() || '1234',
-                    contact_link: document.getElementById('set-contact-link').value.trim()
-                };
-
-                setLoading(true, 'ဆက်တင် သိမ်းဆည်းနေပါသည်...');
-                const { error } = await sb.from('app_settings').upsert(payload, { onConflict: 'id' });
-                setLoading(false);
-
-                if (error) {
-                    console.error(error);
-                    showToast('ဆက်တင် သိမ်းဆည်း၍မရပါ');
-                } else {
-                    state.settings = payload;
-                    renderBranding();
-                    showToast('ဆက်တင်များ သိမ်းဆည်းပြီးပါပြီ');
-                }
-            });
-
-            // Confirm Modal
-            document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
-            document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-                if (typeof confirmCallback === 'function') confirmCallback();
-                closeConfirm();
-            });
-        }
-
-        async function bootstrap() {
-            populateDurationSelects();
-            bindEvents();
-            setLoading(true, 'ချိတ်ဆက်နေပါသည်...');
-
-            await fetchSettings();
-            await fetchManhwas();
-
-            // Check existing Supabase session
-            const { data: { session } } = await sb.auth.getSession();
-            if (session?.user) {
-                state.authUser = session.user;
-                await syncCurrentUserProfile(session.user);
-            }
-
-            setLoading(false);
-            updateGateVisibility();
-
-            // Listen for Google OAuth sign-in / sign-out changes
-            sb.auth.onAuthStateChange(async (event, session) => {
-                if (session?.user) {
-                    state.authUser = session.user;
-                    await syncCurrentUserProfile(session.user);
-                    updateGateVisibility();
-                } else if (event === 'SIGNED_OUT') {
-                    state.authUser = null;
-                    state.userProfile = null;
-                    updateGateVisibility();
-                }
-            });
-        }
-
-        bootstrap();
-    </script>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function giveVip(userId, days) {
+      const vip_until = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
+      const { error } = await sb.from("app_users").update({ vip_until }).eq("id", userId);
+      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
+      toast(days > 0 ? `VIP ${days} ရက် ပေးပြီးပါပြီ` : "VIP ဖြုတ်ပြီးပါပြီ");
+      loadHostUsers();
+    }
+
+    async function setRole(userId, role) {
+      const { error } = await sb.from("app_users").update({ role }).eq("id", userId);
+      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
+      toast(role === "admin" ? "Admin ခန့်ပြီးပါပြီ" : "Admin ဖြုတ်ပြီးပါပြီ");
+      loadHostUsers();
+    }
+
+    function fillSettingsForm() {
+      document.getElementById("setSiteName").value = siteSettings.site_name || "Copy-Arts";
+      document.getElementById("setHostPin").value = siteSettings.host_pin || "1828";
+      document.getElementById("setTelegram").value = siteSettings.telegram_username || "";
+    }
+
+    async function saveSettings() {
+      const rawTg = document.getElementById("setTelegram").value.trim().replace(/^https?:\/\/t\.me\//i, "");
+      const telegram_username = rawTg ? (rawTg.startsWith("@") ? rawTg : "@" + rawTg) : "";
+      const payload = {
+        id: 1,
+        site_name: document.getElementById("setSiteName").value.trim() || "Copy-Arts",
+        host_pin: document.getElementById("setHostPin").value.trim() || "1828",
+        telegram_username,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from("site_settings").upsert(payload);
+      if (error) return toast("ဆက်တင် သိမ်းဆည်း၍မရပါ: " + error.message);
+      siteSettings = payload;
+      document.getElementById("siteNameDisplay").textContent = payload.site_name;
+      document.getElementById("setTelegram").value = telegram_username;
+      toast("ဆက်တင် သိမ်းဆည်းပြီးပါပြီ");
+    }
+
+    init();
+  </script>
 </body>
 </html>
-```
