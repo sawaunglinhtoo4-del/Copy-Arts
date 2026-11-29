@@ -326,13 +326,26 @@
 
     async function init() {
       await loadSettings();
+      await loadBooks();
+
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (session?.user) {
+          currentUser = session.user;
+          await loadProfile();
+          renderNav();
+        } else {
+          currentUser = null;
+          currentProfile = null;
+          renderNav();
+        }
+      });
+
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
         currentUser = session.user;
         await loadProfile();
       }
       renderNav();
-      await loadBooks();
     }
 
     async function loadSettings() {
@@ -376,7 +389,7 @@
     async function loginGoogle() {
       await sb.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.href }
+        options: { redirectTo: window.location.origin + window.location.pathname }
       });
     }
 
