@@ -179,10 +179,6 @@
             <input id="setSiteName" type="text" placeholder="Copy-Arts" />
           </div>
           <div class="form-group">
-            <label>Main Host PIN နံပါတ်</label>
-            <input id="setHostPin" type="text" placeholder="1828" />
-          </div>
-          <div class="form-group">
             <label>VIP ဝယ်ယူရန် Telegram Username (@username)</label>
             <input id="setTelegram" type="text" placeholder="@your_telegram_acc" />
           </div>
@@ -308,11 +304,12 @@
   <script>
     const SUPABASE_URL = "https://yjgbuspbclrmjrahfbew.supabase.co";
     const SUPABASE_KEY = "sb_publishable_S7pIvVFrauyUPJzHZLZg-w_7t8ulzF4";
+    const MAIN_HOST_EMAIL = "sawaunglinhtoo4@gmail.com";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
     let currentProfile = null;
-    let siteSettings = { site_name: "Copy-Arts", host_pin: "1828", telegram_username: "" };
+    let siteSettings = { site_name: "Copy-Arts", telegram_username: "" };
     let allBooks = [];
 
     function toast(msg) {
@@ -358,12 +355,33 @@
     }
 
     async function loadProfile() {
+      const isMainHost = (currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL;
       const { data } = await sb.from("app_users").select("*").eq("id", currentUser.id).single();
-      currentProfile = data || { role: "user", vip_until: null };
+
+      if (data) {
+        currentProfile = data;
+        if (isMainHost && currentProfile.role !== "host") {
+          currentProfile.role = "host";
+          await sb.from("app_users").update({ role: "host" }).eq("id", currentUser.id);
+        }
+      } else {
+        currentProfile = {
+          id: currentUser.id,
+          email: currentUser.email,
+          display_name: currentUser.user_metadata?.full_name || currentUser.email,
+          role: isMainHost ? "host" : "user",
+          vip_until: null
+        };
+      }
     }
 
     function isStaff() {
+      if ((currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL) return true;
       return currentProfile && (currentProfile.role === "host" || currentProfile.role === "admin");
+    }
+
+    function isMainHostUser() {
+      return (currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL || currentProfile?.role === "host";
     }
 
     function isVipActive() {
@@ -380,7 +398,7 @@
       }
       let html = "";
       if (isStaff()) {
-        html += `<button class="btn-gold btn-sm" onclick="showHost()">Host Panel</button>`;
+        html += `<button class="btn-gold btn-sm" onclick="showHost()">👑 Host Panel</button>`;
       }
       html += `<button class="btn-outline btn-sm" onclick="logout()">ထွက်မည်</button>`;
       nav.innerHTML = html;
@@ -468,7 +486,7 @@
       if (!isStaff()) return toast("ခွင့်ပြုချက်မရှိပါ");
       document.getElementById("publicView").classList.add("hidden");
       document.getElementById("hostView").classList.remove("hidden");
-      document.getElementById("hostRoleBadge").innerHTML = currentProfile.role === "host"
+      document.getElementById("hostRoleBadge").innerHTML = isMainHostUser()
         ? `<span class="badge badge-host">👑 Main Host</span>`
         : `<span class="badge badge-admin">🛡️ Admin</span>`;
       loadHostBooks();
@@ -595,7 +613,7 @@
             : `<span class="badge" style="background:#262a3d; color:var(--muted);">User</span>`;
 
         let adminBtn = "";
-        if (currentProfile.role === "host" && u.role !== "host") {
+        if (isMainHostUser() && u.role !== "host") {
           adminBtn = u.role === "admin"
             ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user')">Admin ဖြုတ်</button>`
             : `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin')">Admin ခန့်</button>`;
@@ -638,7 +656,6 @@
 
     function fillSettingsForm() {
       document.getElementById("setSiteName").value = siteSettings.site_name || "Copy-Arts";
-      document.getElementById("setHostPin").value = siteSettings.host_pin || "1828";
       document.getElementById("setTelegram").value = siteSettings.telegram_username || "";
     }
 
@@ -648,7 +665,6 @@
       const payload = {
         id: 1,
         site_name: document.getElementById("setSiteName").value.trim() || "Copy-Arts",
-        host_pin: document.getElementById("setHostPin").value.trim() || "1828",
         telegram_username,
         updated_at: new Date().toISOString()
       };
