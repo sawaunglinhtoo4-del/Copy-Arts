@@ -7,18 +7,22 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0d14;
-      --card: #151824;
-      --input: #10131d;
-      --border: #252a3d;
-      --accent: #f43f5e;
-      --accent-hover: #e11d48;
+      --bg: #080d14;
+      --card: #111824;
+      --input: #0d131d;
+      --border: #1e2d3d;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --xmas-green: #16a34a;
       --gold: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+    body {
+      background: radial-gradient(circle at top, #131c2e 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh; padding-bottom: 60px;
+    }
     a { color: inherit; text-decoration: none; }
     button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: 0.2s; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -29,35 +33,78 @@
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     input[type="file"] { padding: 10px; cursor: pointer; }
 
+    /* CHRISTMAS SNOWFALL LAYER */
+    #snowContainer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden;
+    }
+    .snowflake {
+      position: absolute; top: -15px; color: #fff; user-select: none;
+      opacity: 0.75; will-change: transform;
+      animation-name: snowfall; animation-timing-function: linear; animation-iteration-count: infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-10px) translateX(0px) rotate(0deg); }
+      50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
+      100% { transform: translateY(105vh) translateX(-12px) rotate(360deg); }
+    }
+
+    /* CHRISTMAS FAIRY LIGHTS UNDER TOPBAR */
+    .xmas-lights {
+      display: flex; justify-content: space-around; align-items: flex-start;
+      height: 14px; overflow: hidden; pointer-events: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(to bottom, rgba(225,29,72,0.08), transparent);
+    }
+    .xmas-bulb {
+      width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      margin-top: -2px; animation: twinkle 1.8s infinite ease-in-out alternate;
+    }
+    .xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+    .xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.45s; }
+    .xmas-bulb:nth-child(4n+3) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: 0.9s; }
+    .xmas-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.35s; }
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
     /* Topbar */
+    .topbar-wrap {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 17, 28, 0.92); backdrop-filter: blur(10px);
+    }
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: rgba(15, 18, 28, 0.92);
-      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 20;
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .menu-btn {
       width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
       color: var(--text); font-size: 19px; display: grid; place-items: center;
     }
     .brand { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; cursor: pointer; }
+    .brand-icon-wrap { position: relative; flex-shrink: 0; }
+    .santa-hat {
+      position: absolute; top: -11px; left: -6px; font-size: 17px;
+      transform: rotate(-18deg); pointer-events: none; z-index: 3;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+    }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 9px; overflow: hidden;
-      background: linear-gradient(135deg, #f43f5e, #fb7185);
-      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
-      display: grid; place-items: center; font-weight: 900; color: #fff; flex-shrink: 0;
+      background: linear-gradient(135deg, #e11d48, #16a34a);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+      display: grid; place-items: center; font-weight: 900; color: #fff;
     }
     .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .btn-primary {
-      background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff;
-      padding: 10px 16px; font-size: 14px; box-shadow: 0 4px 14px rgba(244, 63, 94, 0.25);
+      background: linear-gradient(135deg, #e11d48, #be123c); color: #fff;
+      padding: 10px 16px; font-size: 14px; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);
     }
     .btn-primary:hover { filter: brightness(1.08); }
     .btn-vip-top {
-      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+      background: linear-gradient(135deg, #dc2626, #f59e0b); color: #fff;
       padding: 7px 13px; font-size: 12.5px; border-radius: 9px; font-weight: 700;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); flex-shrink: 0;
     }
@@ -69,6 +116,15 @@
 
     .container { max-width: 960px; margin: 0 auto; padding: 14px 16px; }
     .hidden { display: none !important; }
+
+    /* CHRISTMAS GREETING STRIP */
+    .xmas-strip {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 8px 12px; margin-bottom: 14px; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(225,29,72,0.16), rgba(22,163,74,0.18), rgba(245,158,11,0.16));
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 12.5px; font-weight: 700; color: #fef08a; text-align: center;
+    }
 
     /* SIDE DRAWER MENU */
     .drawer-bg {
@@ -95,7 +151,7 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .drawer-item:hover, .drawer-item.active {
-      background: rgba(244, 63, 94, 0.14); color: #fda4af;
+      background: rgba(225, 29, 72, 0.16); color: #fda4af;
     }
     .drawer-divider { height: 1px; background: var(--border); margin: 8px 0; }
     .drawer-user-box {
@@ -107,8 +163,9 @@
     /* HERO BANNER */
     .hero-banner {
       position: relative; border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--border); margin-bottom: 16px;
+      border: 1px solid rgba(245, 158, 11, 0.35); margin-bottom: 16px;
       min-height: 210px; display: flex; align-items: flex-end; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     .hero-bg {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -116,7 +173,7 @@
     }
     .hero-gradient {
       position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(11,13,20,0.96) 10%, rgba(11,13,20,0.4) 65%, rgba(11,13,20,0.2) 100%);
+      background: linear-gradient(to top, rgba(8,13,20,0.96) 10%, rgba(8,13,20,0.4) 65%, rgba(225,29,72,0.18) 100%);
     }
     .hero-content {
       position: relative; z-index: 2; display: flex; gap: 14px; align-items: flex-end;
@@ -124,13 +181,13 @@
     }
     .hero-poster {
       width: 100px; height: 142px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
-      border: 2px solid rgba(255,255,255,0.18); box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      border: 2px solid rgba(250, 204, 21, 0.45); box-shadow: 0 8px 20px rgba(0,0,0,0.5);
     }
     .hero-info { flex: 1; min-width: 0; }
     .hero-tag {
-      display: inline-block; background: rgba(244, 63, 94, 0.22); color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.4); font-size: 11px; font-weight: 700;
-      padding: 2px 8px; border-radius: 99px; margin-bottom: 6px;
+      display: inline-block; background: rgba(22, 163, 74, 0.28); color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.45); font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 99px; margin-bottom: 6px;
     }
     .hero-title {
       font-size: 18px; font-weight: 800; line-height: 1.25; margin-bottom: 5px;
@@ -149,7 +206,7 @@
     }
     .detail-hero-grad {
       position: absolute; inset: 0;
-      background: linear-gradient(to top, var(--bg) 0%, rgba(11,13,20,0.55) 60%, rgba(11,13,20,0.3) 100%);
+      background: linear-gradient(to top, var(--bg) 0%, rgba(8,13,20,0.55) 60%, rgba(8,13,20,0.3) 100%);
     }
     .detail-hero-inner {
       position: relative; z-index: 2; max-width: 960px; margin: 0 auto;
@@ -175,7 +232,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 14px 15px; margin-bottom: 9px; cursor: pointer; transition: 0.15s;
     }
-    .chapter-card:hover { border-color: var(--accent); background: #1a1e2e; }
+    .chapter-card:hover { border-color: var(--accent); background: #162030; }
 
     /* SEARCH & FILTER */
     .search-wrap { position: relative; margin-bottom: 12px; }
@@ -197,8 +254,8 @@
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
     }
     .filter-pill.active {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-      box-shadow: 0 3px 10px rgba(244, 63, 94, 0.3);
+      background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; border-color: #f43f5e;
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.35);
     }
 
     .section-head {
@@ -224,24 +281,24 @@
       overflow: hidden; cursor: pointer; transition: transform 0.18s, border-color 0.18s;
       display: flex; flex-direction: column;
     }
-    .manhwa-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .cover-wrap { position: relative; aspect-ratio: 3/4.1; background: #10131d; overflow: hidden; }
+    .manhwa-card:hover { transform: translateY(-3px); border-color: #f43f5e; }
+    .cover-wrap { position: relative; aspect-ratio: 3/4.1; background: #0d131d; overflow: hidden; }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
     .manhwa-card:hover .cover-wrap img { transform: scale(1.04); }
     .cover-shade {
       position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(11,13,20,0.85) 0%, transparent 45%);
+      background: linear-gradient(to top, rgba(8,13,20,0.85) 0%, transparent 45%);
     }
     .rating-pill {
-      position: absolute; top: 8px; left: 8px; background: rgba(11, 13, 20, 0.82);
+      position: absolute; top: 8px; left: 8px; background: rgba(8, 13, 20, 0.82);
       backdrop-filter: blur(4px); color: var(--gold); padding: 3px 7px; border-radius: 8px;
-      font-size: 11px; font-weight: 800; border: 1px solid rgba(245,158,11,0.3);
+      font-size: 11px; font-weight: 800; border: 1px solid rgba(245,158,11,0.35);
     }
     .status-pill {
       position: absolute; top: 8px; right: 8px; padding: 3px 7px; border-radius: 8px;
       font-size: 10px; font-weight: 700; backdrop-filter: blur(4px);
     }
-    .status-ongoing { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .status-ongoing { background: rgba(22, 163, 74, 0.28); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
     .status-completed { background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
     .card-body { padding: 10px 11px 12px; }
     .card-title {
@@ -302,7 +359,7 @@
     .reader-bar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 90;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: rgba(15, 17, 26, 0.88);
+      padding: 12px 14px; background: rgba(11, 17, 28, 0.88);
       backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,0.08);
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
@@ -317,7 +374,7 @@
     }
     .reader-footer {
       max-width: 820px; margin: 0 auto; padding: 24px 16px 48px;
-      background: #0b0d14; text-align: center;
+      background: #080d14; text-align: center;
       display: flex; flex-direction: column; gap: 10px;
     }
 
@@ -333,22 +390,35 @@
 </head>
 <body>
 
+  <!-- SNOWFALL OVERLAY -->
+  <div id="snowContainer"></div>
+
   <!-- PUBLIC VIEW -->
   <div id="publicView">
-    <div class="topbar">
-      <div class="topbar-left">
-        <button class="menu-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
-        <div class="brand" onclick="switchPublicPage('home')">
-          <div class="brand-icon" id="brandLogoBox">C</div>
-          <span id="siteNameDisplay">Copy-Arts</span>
+    <div class="topbar-wrap">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+          <div class="brand" onclick="switchPublicPage('home')">
+            <div class="brand-icon-wrap">
+              <span class="santa-hat">🎅</span>
+              <div class="brand-icon" id="brandLogoBox">C</div>
+            </div>
+            <span id="siteNameDisplay">Copy-Arts</span>
+          </div>
         </div>
+        <button class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
       </div>
-      <button class="btn-vip-top" onclick="openVipContactModal()">👑 VIP ဝင်ရန်</button>
+      <div class="xmas-lights" id="xmasLights"></div>
     </div>
 
     <div class="container">
       <!-- HOME ONLY ELEMENTS -->
       <div id="homeExtra">
+        <div class="xmas-strip">
+          <span>🎄 Merry Christmas! ပျော်ရွှင်ဖွယ် ခရစ္စမတ်ရာသီလေး ဖြစ်ပါစေ ❄️</span>
+        </div>
+
         <div id="heroBanner" class="hero-banner hidden"></div>
 
         <div class="search-wrap">
@@ -357,7 +427,7 @@
         </div>
 
         <div class="filter-row">
-          <button class="filter-pill active" onclick="setFilter('all', this)">🔥 အားလုံး</button>
+          <button class="filter-pill active" onclick="setFilter('all', this)">🎄 အားလုံး</button>
           <button class="filter-pill" onclick="setFilter('top', this)">⭐ Rating အမြင့်ဆုံး</button>
           <button class="filter-pill" onclick="setFilter('Ongoing', this)">🟢 Ongoing</button>
           <button class="filter-pill" onclick="setFilter('Completed', this)">🔵 Completed</button>
@@ -366,7 +436,7 @@
 
       <!-- SECTION HEADER -->
       <div class="section-head">
-        <h2 id="sectionTitle">📚 နောက်ဆုံးတင်ထားသော Manhwa များ</h2>
+        <h2 id="sectionTitle">🎁 နောက်ဆုံးတင်ထားသော Manhwa များ</h2>
         <span id="bookCount" class="section-count"></span>
       </div>
 
@@ -379,12 +449,14 @@
 
   <!-- FULL-PAGE MANHWA DETAIL VIEW -->
   <div id="detailView" class="hidden">
-    <div class="topbar">
-      <div class="topbar-left">
-        <button class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
-        <strong id="detailTopTitle" style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Manhwa</strong>
+    <div class="topbar-wrap">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
+          <strong id="detailTopTitle" style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Manhwa</strong>
+        </div>
+        <button class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
       </div>
-      <button class="btn-vip-top" onclick="openVipContactModal()">👑 VIP ဝင်ရန်</button>
     </div>
 
     <div class="detail-hero">
@@ -423,7 +495,7 @@
   <div id="sideDrawer" class="drawer-bg hidden" onclick="if(event.target === this) closeTopUi()">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <strong id="drawerSiteName" style="font-size:16px;">Copy-Arts</strong>
+        <strong id="drawerSiteName" style="font-size:16px;">🎄 Copy-Arts</strong>
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
 
@@ -432,7 +504,10 @@
       </button>
       <button id="menuBookmarkBtn" class="drawer-item" onclick="selectDrawerPage('bookmarks')">
         <span>🔖 Bookmark</span>
-        <span id="drawerBookmarkCount" class="badge" style="background:rgba(244,63,94,0.2); color:#fda4af;">0</span>
+        <span id="drawerBookmarkCount" class="badge" style="background:rgba(225,29,72,0.22); color:#fda4af;">0</span>
+      </button>
+      <button id="menuSnowBtn" class="drawer-item" onclick="toggleSnow()">
+        <span>❄️ နှင်းကျတာ ပိတ်မည်</span>
       </button>
 
       <div class="drawer-divider"></div>
@@ -443,15 +518,17 @@
 
   <!-- HOST PANEL VIEW -->
   <div id="hostView" class="hidden">
-    <div class="topbar">
-      <div>
-        <div class="brand">
-          <div class="brand-icon">H</div>
-          <span>Host Panel</span>
+    <div class="topbar-wrap">
+      <div class="topbar">
+        <div>
+          <div class="brand">
+            <div class="brand-icon">H</div>
+            <span>Host Panel</span>
+          </div>
+          <div style="margin-top:6px;" id="hostRoleBadge"></div>
         </div>
-        <div style="margin-top:6px;" id="hostRoleBadge"></div>
+        <button class="btn-outline" onclick="closeTopUi()">Website သို့ပြန်မည်</button>
       </div>
-      <button class="btn-outline" onclick="closeTopUi()">Website သို့ပြန်မည်</button>
     </div>
 
     <div class="container">
@@ -625,7 +702,7 @@
   <div id="vipModal" class="modal-bg hidden">
     <div class="modal" style="text-align:center;">
       <div class="modal-header">
-        <h3 id="vipModalTitle">👑 VIP ဝင်ရန်</h3>
+        <h3 id="vipModalTitle">🎄 VIP ဝင်ရန်</h3>
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <p id="vipModalDesc" style="font-size:14px; color:var(--muted); margin-bottom:16px;">
@@ -645,6 +722,7 @@
     const MAIN_HOST_EMAIL = "sawaunglinhtoo4@gmail.com";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const uiStack = [];
     let currentUser = null;
     let currentProfile = null;
     let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "" };
@@ -655,6 +733,48 @@
     let activeDetailBookId = null;
     let activeManageBookId = null;
     let lastReaderScroll = 0;
+    let snowEnabled = localStorage.getItem("copy_arts_snow") !== "off";
+
+    /* CHRISTMAS LIGHTS & SNOWFALL INIT */
+    (function initChristmasDecor() {
+      const lights = document.getElementById("xmasLights");
+      if (lights) {
+        let html = "";
+        for (let i = 0; i < 16; i++) html += `<span class="xmas-bulb"></span>`;
+        lights.innerHTML = html;
+      }
+
+      const snowBox = document.getElementById("snowContainer");
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("span");
+        el.className = "snowflake";
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (9 + Math.random() * 10) + "px";
+        el.style.animationDuration = (6 + Math.random() * 9) + "s";
+        el.style.animationDelay = (-Math.random() * 12) + "s";
+        el.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+        snowBox.appendChild(el);
+      }
+      updateSnowVisibility();
+    })();
+
+    function toggleSnow() {
+      snowEnabled = !snowEnabled;
+      localStorage.setItem("copy_arts_snow", snowEnabled ? "on" : "off");
+      updateSnowVisibility();
+      toast(snowEnabled ? "❄️ နှင်းကျတာ ဖွင့်ပြီးပါပြီ" : "နှင်းကျတာ ပိတ်ပြီးပါပြီ");
+    }
+
+    function updateSnowVisibility() {
+      const inReader = uiStack.includes("readerView");
+      document.getElementById("snowContainer").classList.toggle("hidden", !snowEnabled || inReader);
+      const btn = document.getElementById("menuSnowBtn");
+      if (btn) {
+        btn.innerHTML = snowEnabled ? `<span>❄️ နှင်းကျတာ ပိတ်မည်</span>` : `<span>❄️ နှင်းကျတာ ဖွင့်မည်</span>`;
+      }
+    }
 
     /* BOOKMARK STORAGE */
     function getBookmarks() {
@@ -733,8 +853,6 @@
     })();
 
     /* PHONE BACK BUTTON STACK MANAGEMENT */
-    const uiStack = [];
-
     function pushUi(id) {
       if (uiStack[uiStack.length - 1] === id) return;
       uiStack.push(id);
@@ -781,6 +899,7 @@
         document.getElementById(id).classList.toggle("hidden", !uiStack.includes(id));
       });
       document.body.style.overflow = uiStack.includes("readerView") ? "hidden" : "";
+      updateSnowVisibility();
     }
 
     function openDrawer() {
@@ -804,7 +923,7 @@
         document.getElementById("sectionTitle").textContent = "🔖 သိမ်းဆည်းထားသော Manhwa များ";
       } else {
         const titles = {
-          all: "📚 နောက်ဆုံးတင်ထားသော Manhwa များ",
+          all: "🎁 နောက်ဆုံးတင်ထားသော Manhwa များ",
           top: "⭐ Rating အမြင့်ဆုံး Manhwa များ",
           Ongoing: "🟢 Ongoing Manhwa များ",
           Completed: "🔵 Completed Manhwa များ"
@@ -829,7 +948,7 @@
           ? "သင်သည် Host / Admin ဖြစ်သောကြောင့် အခန်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။"
           : `သင်၏ VIP သက်တမ်းသည် ${new Date(currentProfile.vip_until).toLocaleDateString()} အထိ ရှိပါသည်။ သက်တမ်းတိုးလိုပါက Telegram သို့ ဆက်သွယ်ပါ။`;
       } else {
-        titleEl.textContent = "👑 VIP ဝင်ရန်";
+        titleEl.textContent = "🎄 VIP ဝင်ရန်";
         descEl.textContent = "VIP Member ဝယ်ယူပြီး အပိုင်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။";
       }
 
@@ -929,7 +1048,7 @@
         const name = data.site_name || "Copy-Arts";
         document.title = name;
         document.getElementById("siteNameDisplay").textContent = name;
-        document.getElementById("drawerSiteName").textContent = name;
+        document.getElementById("drawerSiteName").textContent = "🎄 " + name;
         renderBrandLogo();
       }
     }
@@ -974,7 +1093,7 @@
       const area = document.getElementById("drawerAuthArea");
       if (!currentUser) {
         area.innerHTML = `
-          <button id="gmailLoginBtn" type="button" class="drawer-item" onclick="loginGoogle()" style="background:rgba(244,63,94,0.16); color:#fda4af; border:1px solid rgba(244,63,94,0.35);">
+          <button id="gmailLoginBtn" type="button" class="drawer-item" onclick="loginGoogle()" style="background:rgba(225,29,72,0.16); color:#fda4af; border:1px solid rgba(225,29,72,0.35);">
             <span>📧 Gmail ဖြင့်ဝင်ရန်</span>
           </button>
         `;
@@ -1041,7 +1160,7 @@
         <div class="hero-content">
           <img class="hero-poster" src="${cover}" alt="">
           <div class="hero-info">
-            <span class="hero-tag">🔥 Featured • ⭐ ${Number(featured.rating ?? 5).toFixed(1)}</span>
+            <span class="hero-tag">🎄 Featured • ⭐ ${Number(featured.rating ?? 5).toFixed(1)}</span>
             <div class="hero-title">${featured.title}</div>
             <div class="hero-meta">${featured.genre || 'Manhwa'} • ${featured.status || 'Ongoing'}</div>
             <button class="btn-primary btn-sm">အခုဖတ်မည် →</button>
@@ -1055,7 +1174,7 @@
       document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const titles = {
-        all: "📚 နောက်ဆုံးတင်ထားသော Manhwa များ",
+        all: "🎁 နောက်ဆုံးတင်ထားသော Manhwa များ",
         top: "⭐ Rating အမြင့်ဆုံး Manhwa များ",
         Ongoing: "🟢 Ongoing Manhwa များ",
         Completed: "🔵 Completed Manhwa များ"
@@ -1132,7 +1251,7 @@
       const isComp = (book.status || "Ongoing") === "Completed";
       document.getElementById("detailBadges").innerHTML = `
         <span class="badge badge-host">⭐ ${Number(book.rating ?? 5).toFixed(1)}</span>
-        <span class="badge ${isComp ? 'badge-admin' : ''}" style="${isComp ? '' : 'background:rgba(34,197,94,0.18); color:#86efac; border:1px solid rgba(34,197,94,0.35);'}">${book.status || 'Ongoing'}</span>
+        <span class="badge ${isComp ? 'badge-admin' : ''}" style="${isComp ? '' : 'background:rgba(22,163,74,0.22); color:#86efac; border:1px solid rgba(34,197,94,0.4);'}">${book.status || 'Ongoing'}</span>
       `;
 
       const genres = (book.genre || "").split(",").map(g => g.trim()).filter(Boolean);
@@ -1596,7 +1715,7 @@
         if (error) throw error;
         siteSettings = payload;
         document.getElementById("siteNameDisplay").textContent = payload.site_name;
-        document.getElementById("drawerSiteName").textContent = payload.site_name;
+        document.getElementById("drawerSiteName").textContent = "🎄 " + payload.site_name;
         document.getElementById("setTelegram").value = telegram_username;
         renderBrandLogo();
         toast("ဆက်တင် သိမ်းဆည်းပြီးပါပြီ");
