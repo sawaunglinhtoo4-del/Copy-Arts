@@ -32,25 +32,35 @@
     /* Topbar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; background: rgba(15, 18, 28, 0.9);
+      padding: 12px 14px; background: rgba(15, 18, 28, 0.92);
       backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .menu-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--text); font-size: 19px; display: grid; place-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; cursor: pointer; }
     .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px; overflow: hidden;
+      width: 34px; height: 34px; border-radius: 9px; overflow: hidden;
       background: linear-gradient(135deg, #f43f5e, #fb7185);
       box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
       display: grid; place-items: center; font-weight: 900; color: #fff; flex-shrink: 0;
     }
-    .brand-icon img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
     .btn-primary {
       background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff;
       padding: 10px 16px; font-size: 14px; box-shadow: 0 4px 14px rgba(244, 63, 94, 0.25);
     }
     .btn-primary:hover { filter: brightness(1.08); }
+    .btn-vip-top {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+      padding: 7px 13px; font-size: 12.5px; border-radius: 9px; font-weight: 700;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
     .btn-outline { background: rgba(255,255,255,0.03); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
     .btn-gold { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.4); }
@@ -59,6 +69,40 @@
 
     .container { max-width: 960px; margin: 0 auto; padding: 14px 16px; }
     .hidden { display: none !important; }
+
+    /* SIDE DRAWER MENU */
+    .drawer-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      z-index: 60; display: flex;
+    }
+    .drawer-panel {
+      width: 270px; max-width: 82vw; height: 100%;
+      background: var(--card); border-right: 1px solid var(--border);
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 8px;
+      animation: slideIn 0.2s ease-out;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .drawer-item {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      background: transparent; color: var(--text); font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-item:hover, .drawer-item.active {
+      background: rgba(244, 63, 94, 0.14); color: #fda4af;
+    }
+    .drawer-divider { height: 1px; background: var(--border); margin: 8px 0; }
+    .drawer-user-box {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-size: 12.5px; color: var(--muted);
+    }
+    .drawer-user-box strong { color: var(--text); display: block; margin-bottom: 3px; word-break: break-all; }
 
     /* HERO BANNER */
     .hero-banner {
@@ -253,31 +297,32 @@
   <!-- PUBLIC VIEW -->
   <div id="publicView">
     <div class="topbar">
-      <div class="brand">
-        <div class="brand-icon" id="brandLogoBox">C</div>
-        <span id="siteNameDisplay">Copy-Arts</span>
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+        <div class="brand" onclick="switchPublicPage('home')">
+          <div class="brand-icon" id="brandLogoBox">C</div>
+          <span id="siteNameDisplay">Copy-Arts</span>
+        </div>
       </div>
-      <div class="actions" id="navActions">
-        <button class="btn-primary btn-sm" onclick="loginGoogle()">Gmail ဖြင့်ဝင်မည်</button>
-      </div>
+      <button class="btn-vip-top" onclick="openVipContactModal()">👑 VIP ဝင်ရန်</button>
     </div>
 
     <div class="container">
-      <!-- HERO FEATURED BANNER -->
-      <div id="heroBanner" class="hero-banner hidden"></div>
+      <!-- HOME ONLY ELEMENTS -->
+      <div id="homeExtra">
+        <div id="heroBanner" class="hero-banner hidden"></div>
 
-      <!-- SEARCH BAR -->
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input id="searchInput" type="text" placeholder="Manhwa နာမည် သို့မဟုတ် Genre ရှာရန်..." oninput="renderFilteredBooks()" />
-      </div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="text" placeholder="Manhwa နာမည် သို့မဟုတ် Genre ရှာရန်..." oninput="renderFilteredBooks()" />
+        </div>
 
-      <!-- FILTER PILLS -->
-      <div class="filter-row">
-        <button class="filter-pill active" onclick="setFilter('all', this)">🔥 အားလုံး</button>
-        <button class="filter-pill" onclick="setFilter('top', this)">⭐ Rating အမြင့်ဆုံး</button>
-        <button class="filter-pill" onclick="setFilter('Ongoing', this)">🟢 Ongoing</button>
-        <button class="filter-pill" onclick="setFilter('Completed', this)">🔵 Completed</button>
+        <div class="filter-row">
+          <button class="filter-pill active" onclick="setFilter('all', this)">🔥 အားလုံး</button>
+          <button class="filter-pill" onclick="setFilter('top', this)">⭐ Rating အမြင့်ဆုံး</button>
+          <button class="filter-pill" onclick="setFilter('Ongoing', this)">🟢 Ongoing</button>
+          <button class="filter-pill" onclick="setFilter('Completed', this)">🔵 Completed</button>
+        </div>
       </div>
 
       <!-- SECTION HEADER -->
@@ -290,6 +335,28 @@
       <div id="emptyPublic" class="card hidden" style="text-align:center; color:var(--muted);">
         Manhwa စာအုပ်များ မရှိသေးပါ။
       </div>
+    </div>
+  </div>
+
+  <!-- SIDE DRAWER MENU -->
+  <div id="sideDrawer" class="drawer-bg hidden" onclick="if(event.target === this) closeTopUi()">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <strong id="drawerSiteName" style="font-size:16px;">Copy-Arts</strong>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
+      </div>
+
+      <button id="menuHomeBtn" class="drawer-item active" onclick="selectDrawerPage('home')">
+        <span>🏠 Home</span>
+      </button>
+      <button id="menuBookmarkBtn" class="drawer-item" onclick="selectDrawerPage('bookmarks')">
+        <span>🔖 Bookmark</span>
+        <span id="drawerBookmarkCount" class="badge" style="background:rgba(244,63,94,0.2); color:#fda4af;">0</span>
+      </button>
+
+      <div class="drawer-divider"></div>
+
+      <div id="drawerAuthArea"></div>
     </div>
   </div>
 
@@ -428,7 +495,7 @@
     </div>
   </div>
 
-  <!-- MODAL: MANAGE CHAPTERS (EASY LOCK / UNLOCK) -->
+  <!-- MODAL: MANAGE CHAPTERS -->
   <div id="manageChaptersModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-header">
@@ -481,20 +548,23 @@
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <p id="detailMeta" style="font-size:13px; color:var(--gold); margin-bottom:8px;"></p>
-      <p id="detailDesc" style="font-size:13px; color:var(--muted); margin-bottom:14px;"></p>
+      <p id="detailDesc" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></p>
+      <button id="detailBookmarkBtn" class="btn-outline" style="width:100%; padding:10px; margin-bottom:14px;" onclick="toggleCurrentBookmark()">
+        🔖 Bookmark သိမ်းမည်
+      </button>
       <div id="detailChapters"></div>
     </div>
   </div>
 
-  <!-- MODAL: VIP LOCK -->
+  <!-- MODAL: VIP CONTACT / LOCK -->
   <div id="vipModal" class="modal-bg hidden">
     <div class="modal" style="text-align:center;">
       <div class="modal-header">
-        <h3>👑 VIP အခန်းဖြစ်ပါသည်</h3>
+        <h3 id="vipModalTitle">👑 VIP ဝင်ရန်</h3>
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
-      <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">
-        ဤအခန်းကို ဖတ်ရှုရန် VIP Member ဖြစ်ရန် လိုအပ်ပါသည်။ VIP ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။
+      <p id="vipModalDesc" style="font-size:14px; color:var(--muted); margin-bottom:16px;">
+        VIP Member ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။
       </p>
       <a id="vipTelegramBtn" href="#" target="_blank" class="btn-primary" style="display:inline-block; width:100%; padding:12px;">
         Telegram ဖြင့် ဆက်သွယ်မည်
@@ -514,10 +584,61 @@
     let currentProfile = null;
     let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "" };
     let allBooks = [];
+    let currentPageMode = "home"; // "home" or "bookmarks"
     let currentFilter = "all";
     let currentBookChapters = [];
+    let activeDetailBookId = null;
     let activeManageBookId = null;
     let lastReaderScroll = 0;
+
+    /* BOOKMARK STORAGE */
+    function getBookmarks() {
+      try {
+        return JSON.parse(localStorage.getItem("copy_arts_bookmarks") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBookmarks(ids) {
+      localStorage.setItem("copy_arts_bookmarks", JSON.stringify(ids));
+      updateBookmarkBadge();
+    }
+
+    function isBookmarked(bookId) {
+      return getBookmarks().includes(Number(bookId));
+    }
+
+    function updateBookmarkBadge() {
+      document.getElementById("drawerBookmarkCount").textContent = getBookmarks().length;
+    }
+
+    function toggleCurrentBookmark() {
+      if (!activeDetailBookId) return;
+      const id = Number(activeDetailBookId);
+      let list = getBookmarks();
+      if (list.includes(id)) {
+        list = list.filter(x => x !== id);
+        toast("Bookmark မှ ဖြုတ်ပြီးပါပြီ");
+      } else {
+        list.push(id);
+        toast("🔖 Bookmark သိမ်းဆည်းပြီးပါပြီ");
+      }
+      saveBookmarks(list);
+      updateDetailBookmarkBtn();
+      if (currentPageMode === "bookmarks") renderFilteredBooks();
+    }
+
+    function updateDetailBookmarkBtn() {
+      const btn = document.getElementById("detailBookmarkBtn");
+      if (isBookmarked(activeDetailBookId)) {
+        btn.className = "btn-gold";
+        btn.textContent = "✅ Bookmark သိမ်းပြီး (ဖြုတ်မည်)";
+      } else {
+        btn.className = "btn-outline";
+        btn.textContent = "🔖 Bookmark သိမ်းမည်";
+      }
+    }
 
     /* AUTO-HIDE TOP BAR ON SCROLL DOWN */
     document.getElementById("readerView").addEventListener("scroll", function () {
@@ -566,6 +687,7 @@
       const steps = uiStack.length;
       uiStack.length = 0;
       applyUiVisibility();
+      switchPublicPage("home");
       if (steps > 0) {
         history.go(-steps);
       }
@@ -584,13 +706,68 @@
       document.getElementById("publicView").classList.toggle("hidden", hasHost);
 
       const overlayIds = [
-        "readerView", "detailModal", "vipModal",
+        "sideDrawer", "readerView", "detailModal", "vipModal",
         "bookModal", "manageChaptersModal", "chapterModal"
       ];
       overlayIds.forEach(id => {
         document.getElementById(id).classList.toggle("hidden", !uiStack.includes(id));
       });
       document.body.style.overflow = uiStack.includes("readerView") ? "hidden" : "";
+    }
+
+    function openDrawer() {
+      updateBookmarkBadge();
+      renderDrawerAuth();
+      pushUi("sideDrawer");
+    }
+
+    function selectDrawerPage(mode) {
+      closeTopUi();
+      switchPublicPage(mode);
+    }
+
+    function switchPublicPage(mode) {
+      currentPageMode = mode;
+      document.getElementById("homeExtra").classList.toggle("hidden", mode !== "home");
+      document.getElementById("menuHomeBtn").classList.toggle("active", mode === "home");
+      document.getElementById("menuBookmarkBtn").classList.toggle("active", mode === "bookmarks");
+
+      if (mode === "bookmarks") {
+        document.getElementById("sectionTitle").textContent = "🔖 သိမ်းဆည်းထားသော Manhwa များ";
+      } else {
+        const titles = {
+          all: "📚 နောက်ဆုံးတင်ထားသော Manhwa များ",
+          top: "⭐ Rating အမြင့်ဆုံး Manhwa များ",
+          Ongoing: "🟢 Ongoing Manhwa များ",
+          Completed: "🔵 Completed Manhwa များ"
+        };
+        document.getElementById("sectionTitle").textContent = titles[currentFilter] || titles.all;
+      }
+      renderFilteredBooks();
+    }
+
+    function openVipContactModal(isLockedChapter = false) {
+      const cleanUser = (siteSettings.telegram_username || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
+      const titleEl = document.getElementById("vipModalTitle");
+      const descEl = document.getElementById("vipModalDesc");
+      const btn = document.getElementById("vipTelegramBtn");
+
+      if (isLockedChapter) {
+        titleEl.textContent = "👑 VIP အခန်းဖြစ်ပါသည်";
+        descEl.textContent = "ဤအခန်းကို ဖတ်ရှုရန် VIP Member ဖြစ်ရန် လိုအပ်ပါသည်။ VIP ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။";
+      } else if (isVipActive() && currentUser) {
+        titleEl.textContent = "👑 VIP Member ဖြစ်ပြီးပါပြီ";
+        descEl.textContent = isStaff()
+          ? "သင်သည် Host / Admin ဖြစ်သောကြောင့် အခန်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။"
+          : `သင်၏ VIP သက်တမ်းသည် ${new Date(currentProfile.vip_until).toLocaleDateString()} အထိ ရှိပါသည်။ သက်တမ်းတိုးလိုပါက Telegram သို့ ဆက်သွယ်ပါ။`;
+      } else {
+        titleEl.textContent = "👑 VIP ဝင်ရန်";
+        descEl.textContent = "VIP Member ဝယ်ယူပြီး အပိုင်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။";
+      }
+
+      btn.href = cleanUser ? `https://t.me/${cleanUser}` : "#";
+      btn.textContent = cleanUser ? `Telegram (@${cleanUser}) သို့ ဆက်သွယ်မည်` : "Telegram အကောင့် မထည့်ရသေးပါ";
+      pushUi("vipModal");
     }
 
     function toggleReaderBar() {
@@ -653,6 +830,7 @@
     }
 
     async function init() {
+      updateBookmarkBadge();
       await loadSettings();
       await loadBooks();
 
@@ -660,11 +838,11 @@
         if (session?.user) {
           currentUser = session.user;
           await loadProfile();
-          renderNav();
+          renderDrawerAuth();
         } else {
           currentUser = null;
           currentProfile = null;
-          renderNav();
+          renderDrawerAuth();
         }
       });
 
@@ -673,15 +851,17 @@
         currentUser = session.user;
         await loadProfile();
       }
-      renderNav();
+      renderDrawerAuth();
     }
 
     async function loadSettings() {
       const { data } = await sb.from("site_settings").select("*").eq("id", 1).single();
       if (data) {
         siteSettings = data;
-        document.title = data.site_name || "Copy-Arts";
-        document.getElementById("siteNameDisplay").textContent = data.site_name || "Copy-Arts";
+        const name = data.site_name || "Copy-Arts";
+        document.title = name;
+        document.getElementById("siteNameDisplay").textContent = name;
+        document.getElementById("drawerSiteName").textContent = name;
         renderBrandLogo();
       }
     }
@@ -722,18 +902,41 @@
       return new Date(currentProfile.vip_until) > new Date();
     }
 
-    function renderNav() {
-      const nav = document.getElementById("navActions");
+    function renderDrawerAuth() {
+      const area = document.getElementById("drawerAuthArea");
       if (!currentUser) {
-        nav.innerHTML = `<button class="btn-primary btn-sm" onclick="loginGoogle()">Gmail ဖြင့်ဝင်မည်</button>`;
+        area.innerHTML = `
+          <button class="drawer-item" onclick="loginGoogle()" style="background:rgba(244,63,94,0.14); color:#fda4af;">
+            <span>📧 Gmail ဖြင့်ဝင်ရန်</span>
+          </button>
+        `;
         return;
       }
-      let html = "";
+
+      let html = `
+        <div class="drawer-user-box" style="margin-bottom:8px;">
+          <strong>${currentProfile?.display_name || currentUser.email}</strong>
+          <span>${currentUser.email}</span>
+        </div>
+      `;
       if (isStaff()) {
-        html += `<button class="btn-gold btn-sm" onclick="showHost()">👑 Host Panel</button>`;
+        html += `
+          <button class="drawer-item" onclick="openHostFromDrawer()" style="background:rgba(245,158,11,0.14); color:var(--gold); margin-bottom:6px;">
+            <span>👑 Host Panel</span>
+          </button>
+        `;
       }
-      html += `<button class="btn-outline btn-sm" onclick="logout()">ထွက်မည်</button>`;
-      nav.innerHTML = html;
+      html += `
+        <button class="drawer-item" onclick="logout()" style="color:#f87171;">
+          <span>🚪 အကောင့်မှ ထွက်မည်</span>
+        </button>
+      `;
+      area.innerHTML = html;
+    }
+
+    function openHostFromDrawer() {
+      closeTopUi();
+      setTimeout(() => showHost(), 60);
     }
 
     async function loginGoogle() {
@@ -795,20 +998,24 @@
     }
 
     function renderFilteredBooks() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       let list = [...allBooks];
 
-      if (currentFilter === "Ongoing" || currentFilter === "Completed") {
-        list = list.filter(b => (b.status || "Ongoing") === currentFilter);
-      } else if (currentFilter === "top") {
-        list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-      }
-
-      if (q) {
-        list = list.filter(b =>
-          (b.title || "").toLowerCase().includes(q) ||
-          (b.genre || "").toLowerCase().includes(q)
-        );
+      if (currentPageMode === "bookmarks") {
+        const savedIds = getBookmarks();
+        list = list.filter(b => savedIds.includes(Number(b.id)));
+      } else {
+        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        if (currentFilter === "Ongoing" || currentFilter === "Completed") {
+          list = list.filter(b => (b.status || "Ongoing") === currentFilter);
+        } else if (currentFilter === "top") {
+          list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+        }
+        if (q) {
+          list = list.filter(b =>
+            (b.title || "").toLowerCase().includes(q) ||
+            (b.genre || "").toLowerCase().includes(q)
+          );
+        }
       }
 
       document.getElementById("bookCount").textContent = `${list.length} အုပ်`;
@@ -818,7 +1025,9 @@
       if (!list.length) {
         grid.innerHTML = "";
         empty.classList.remove("hidden");
-        empty.textContent = q ? `"${q}" နှင့်ကိုက်ညီသော Manhwa မတွေ့ပါ။` : "Manhwa စာအုပ်များ မရှိသေးပါ။";
+        empty.innerHTML = currentPageMode === "bookmarks"
+          ? `Bookmark သိမ်းထားသော Manhwa မရှိသေးပါ။<br><button class="btn-primary btn-sm" style="margin-top:12px;" onclick="switchPublicPage('home')">Home သို့ပြန်သွားမည်</button>`
+          : "Manhwa စာအုပ်များ မရှိသေးပါ။";
         return;
       }
       empty.classList.add("hidden");
@@ -844,9 +1053,12 @@
     async function openDetail(bookId) {
       const book = allBooks.find(b => b.id === bookId);
       if (!book) return;
+      activeDetailBookId = bookId;
       document.getElementById("detailTitle").textContent = book.title;
       document.getElementById("detailMeta").textContent = `⭐ ${Number(book.rating ?? 5).toFixed(1)} • ${book.genre || 'Manhwa'} • ${book.status || 'Ongoing'}`;
       document.getElementById("detailDesc").textContent = book.description || "";
+      updateDetailBookmarkBtn();
+
       const { data: chapters } = await sb.from("manhwa_chapters").select("*").eq("manhwa_id", bookId).order("chapter_number", { ascending: true });
       currentBookChapters = chapters || [];
       const list = document.getElementById("detailChapters");
@@ -869,11 +1081,7 @@
       const chap = currentBookChapters[idx];
       if (!chap) return;
       if (chap.is_vip && !isVipActive()) {
-        const cleanUser = (siteSettings.telegram_username || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
-        const btn = document.getElementById("vipTelegramBtn");
-        btn.href = cleanUser ? `https://t.me/${cleanUser}` : "#";
-        btn.textContent = cleanUser ? `Telegram (@${cleanUser}) သို့ ဆက်သွယ်မည်` : "Telegram အကောင့် မထည့်ရသေးပါ";
-        pushUi("vipModal");
+        openVipContactModal(true);
         return;
       }
 
@@ -966,7 +1174,7 @@
       `).join("");
     }
 
-    /* MANAGE CHAPTERS (ONE-TAP LOCK / UNLOCK) */
+    /* MANAGE CHAPTERS */
     async function openManageChapters(bookId) {
       activeManageBookId = bookId;
       const book = allBooks.find(b => b.id === bookId);
@@ -1281,6 +1489,7 @@
         if (error) throw error;
         siteSettings = payload;
         document.getElementById("siteNameDisplay").textContent = payload.site_name;
+        document.getElementById("drawerSiteName").textContent = payload.site_name;
         document.getElementById("setTelegram").value = telegram_username;
         renderBrandLogo();
         toast("ဆက်တင် သိမ်းဆည်းပြီးပါပြီ");
