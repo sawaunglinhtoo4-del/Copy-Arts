@@ -939,31 +939,10 @@
       setTimeout(() => showHost(), 60);
     }
 
-    async function loginGoogle() {
-      const btn = document.getElementById("gmailLoginBtn");
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<span>⏳ Google သို့ ချိတ်ဆက်နေသည်...</span>`;
-      }
-      toast("Google အကောင့်သို့ ချိတ်ဆက်နေသည်...");
-
-      try {
-        const redirectUrl = window.location.origin + window.location.pathname;
-        const { data, error } = await sb.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo: redirectUrl }
-        });
-        if (error) throw error;
-        if (data?.url) {
-          window.location.href = data.url;
-        }
-      } catch (err) {
-        toast("Login မဝင်နိုင်ပါ: " + (err.message || "အင်တာနက်/VPN စစ်ဆေးပါ"));
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = `<span>📧 Gmail ဖြင့်ဝင်ရန်</span>`;
-        }
-      }
+    /* FAST DIRECT GOOGLE OAUTH REDIRECT */
+    function loginGoogle() {
+      const redirectUrl = encodeURIComponent(window.location.origin + window.location.pathname);
+      window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectUrl}`;
     }
 
     async function logout() {
