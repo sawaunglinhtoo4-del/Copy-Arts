@@ -562,6 +562,15 @@
       }
     }
 
+    function goHome() {
+      const steps = uiStack.length;
+      uiStack.length = 0;
+      applyUiVisibility();
+      if (steps > 0) {
+        history.go(-steps);
+      }
+    }
+
     window.addEventListener("popstate", () => {
       if (uiStack.length > 0) {
         uiStack.pop();
@@ -875,21 +884,35 @@
         ? pages.map(url => `<img src="${url}" loading="lazy" />`).join("")
         : `<p style="color:var(--muted); font-size:14px; padding:80px 16px; text-align:center;">ပုံများ မရှိပါ။</p>`;
 
+      const prevChap = currentBookChapters[idx - 1];
       const nextChap = currentBookChapters[idx + 1];
       const footer = document.getElementById("readerFooter");
-      if (nextChap) {
-        footer.innerHTML = `
-          <button class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="openChapterByIndex(${idx + 1}, true)">
-            Next Chapter (Chapter ${nextChap.chapter_number}) →
-          </button>
-          <button class="btn-outline" style="width:100%; padding:11px;" onclick="closeTopUi()">အခန်းစာရင်းသို့ ပြန်မည်</button>
+
+      let navHtml = "";
+      if (prevChap && nextChap) {
+        navHtml = `
+          <div class="btn-grid-2">
+            <button class="btn-outline" style="padding:13px; font-size:14px;" onclick="openChapterByIndex(${idx - 1}, true)">← Prev Chapter</button>
+            <button class="btn-primary" style="padding:13px; font-size:14px;" onclick="openChapterByIndex(${idx + 1}, true)">Next Chapter →</button>
+          </div>
+        `;
+      } else if (prevChap) {
+        navHtml = `
+          <p style="color:var(--muted); font-size:13px; margin-bottom:2px;">နောက်ဆုံးအခန်း ဖြစ်ပါသည်</p>
+          <button class="btn-outline" style="width:100%; padding:13px; font-size:14px;" onclick="openChapterByIndex(${idx - 1}, true)">← Prev Chapter (Chapter ${prevChap.chapter_number})</button>
+        `;
+      } else if (nextChap) {
+        navHtml = `
+          <button class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="openChapterByIndex(${idx + 1}, true)">Next Chapter (Chapter ${nextChap.chapter_number}) →</button>
         `;
       } else {
-        footer.innerHTML = `
-          <p style="color:var(--muted); font-size:13px; margin-bottom:6px;">နောက်ဆုံးအခန်း ဖြစ်ပါသည်</p>
-          <button class="btn-outline" style="width:100%; padding:12px;" onclick="closeTopUi()">အခန်းစာရင်းသို့ ပြန်မည်</button>
-        `;
+        navHtml = `<p style="color:var(--muted); font-size:13px; margin-bottom:2px;">နောက်ဆုံးအခန်း ဖြစ်ပါသည်</p>`;
       }
+
+      footer.innerHTML = `
+        ${navHtml}
+        <button class="btn-outline" style="width:100%; padding:12px;" onclick="goHome()">🏠 Home သို့ပြန်သွားမည်</button>
+      `;
 
       const rv = document.getElementById("readerView");
       lastReaderScroll = 0;
