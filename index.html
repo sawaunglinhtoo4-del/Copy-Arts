@@ -584,7 +584,7 @@
     let currentProfile = null;
     let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "" };
     let allBooks = [];
-    let currentPageMode = "home"; // "home" or "bookmarks"
+    let currentPageMode = "home";
     let currentFilter = "all";
     let currentBookChapters = [];
     let activeDetailBookId = null;
@@ -778,7 +778,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+      setTimeout(() => t.classList.remove("show"), 3000);
     }
 
     async function uploadImageFile(file, folder) {
@@ -906,7 +906,7 @@
       const area = document.getElementById("drawerAuthArea");
       if (!currentUser) {
         area.innerHTML = `
-          <button class="drawer-item" onclick="loginGoogle()" style="background:rgba(244,63,94,0.14); color:#fda4af;">
+          <button id="gmailLoginBtn" type="button" class="drawer-item" onclick="loginGoogle()" style="background:rgba(244,63,94,0.16); color:#fda4af; border:1px solid rgba(244,63,94,0.35);">
             <span>📧 Gmail ဖြင့်ဝင်ရန်</span>
           </button>
         `;
@@ -921,13 +921,13 @@
       `;
       if (isStaff()) {
         html += `
-          <button class="drawer-item" onclick="openHostFromDrawer()" style="background:rgba(245,158,11,0.14); color:var(--gold); margin-bottom:6px;">
+          <button type="button" class="drawer-item" onclick="openHostFromDrawer()" style="background:rgba(245,158,11,0.14); color:var(--gold); margin-bottom:6px;">
             <span>👑 Host Panel</span>
           </button>
         `;
       }
       html += `
-        <button class="drawer-item" onclick="logout()" style="color:#f87171;">
+        <button type="button" class="drawer-item" onclick="logout()" style="color:#f87171;">
           <span>🚪 အကောင့်မှ ထွက်မည်</span>
         </button>
       `;
@@ -940,10 +940,30 @@
     }
 
     async function loginGoogle() {
-      await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin + window.location.pathname }
-      });
+      const btn = document.getElementById("gmailLoginBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>⏳ Google သို့ ချိတ်ဆက်နေသည်...</span>`;
+      }
+      toast("Google အကောင့်သို့ ချိတ်ဆက်နေသည်...");
+
+      try {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { data, error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: redirectUrl }
+        });
+        if (error) throw error;
+        if (data?.url) {
+          window.location.href = data.url;
+        }
+      } catch (err) {
+        toast("Login မဝင်နိုင်ပါ: " + (err.message || "အင်တာနက်/VPN စစ်ဆေးပါ"));
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<span>📧 Gmail ဖြင့်ဝင်ရန်</span>`;
+        }
+      }
     }
 
     async function logout() {
