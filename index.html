@@ -38,10 +38,13 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px; overflow: hidden;
       background: linear-gradient(135deg, #f43f5e, #fb7185);
       box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
-      display: grid; place-items: center; font-weight: 900; color: #fff;
+      display: grid; place-items: center; font-weight: 900; color: #fff; flex-shrink: 0;
+    }
+    .brand-icon img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .btn-primary {
       background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff;
@@ -184,6 +187,10 @@
       width: 110px; height: 150px; object-fit: cover; border-radius: 10px;
       border: 1px solid var(--border); margin-top: 8px; display: block;
     }
+    .logo-preview {
+      width: 64px; height: 64px; object-fit: cover; border-radius: 14px;
+      border: 1px solid var(--border); margin-top: 8px; display: block;
+    }
 
     /* Lists */
     .list-item {
@@ -247,7 +254,7 @@
   <div id="publicView">
     <div class="topbar">
       <div class="brand">
-        <div class="brand-icon">C</div>
+        <div class="brand-icon" id="brandLogoBox">C</div>
         <span id="siteNameDisplay">Copy-Arts</span>
       </div>
       <div class="actions" id="navActions">
@@ -353,10 +360,15 @@
             <input id="setSiteName" type="text" placeholder="Copy-Arts" />
           </div>
           <div class="form-group">
+            <label>Website Logo ပုံ (Gallery မှ ရွေးပါ)</label>
+            <input id="setLogoFile" type="file" accept="image/*" onchange="previewLogo(event)" />
+            <img id="logoPreview" class="logo-preview hidden" alt="Logo Preview" />
+          </div>
+          <div class="form-group">
             <label>VIP ဝယ်ယူရန် Telegram Username (@username)</label>
             <input id="setTelegram" type="text" placeholder="@your_telegram_acc" />
           </div>
-          <button class="btn-primary" style="width:100%; padding:13px;" onclick="saveSettings()">
+          <button id="saveSettingsBtn" class="btn-primary" style="width:100%; padding:13px;" onclick="saveSettings()">
             ဆက်တင် သိမ်းဆည်းမည်
           </button>
         </div>
@@ -500,7 +512,7 @@
 
     let currentUser = null;
     let currentProfile = null;
-    let siteSettings = { site_name: "Copy-Arts", telegram_username: "" };
+    let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "" };
     let allBooks = [];
     let currentFilter = "all";
     let currentBookChapters = [];
@@ -604,6 +616,26 @@
       }
     }
 
+    function previewLogo(event) {
+      const file = event.target.files[0];
+      const img = document.getElementById("logoPreview");
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        img.classList.remove("hidden");
+      }
+    }
+
+    function renderBrandLogo() {
+      const box = document.getElementById("brandLogoBox");
+      if (siteSettings.logo_url) {
+        box.style.background = "transparent";
+        box.innerHTML = `<img src="${siteSettings.logo_url}" alt="Logo" />`;
+      } else {
+        box.style.background = "";
+        box.textContent = (siteSettings.site_name || "C").charAt(0).toUpperCase();
+      }
+    }
+
     function updateFileCount() {
       const files = document.getElementById("chapPagesFiles").files;
       document.getElementById("chapFileCount").textContent = files.length
@@ -641,6 +673,7 @@
         siteSettings = data;
         document.title = data.site_name || "Copy-Arts";
         document.getElementById("siteNameDisplay").textContent = data.site_name || "Copy-Arts";
+        renderBrandLogo();
       }
     }
 
@@ -1189,23 +1222,51 @@
     function fillSettingsForm() {
       document.getElementById("setSiteName").value = siteSettings.site_name || "Copy-Arts";
       document.getElementById("setTelegram").value = siteSettings.telegram_username || "";
+      document.getElementById("setLogoFile").value = "";
+      const lp = document.getElementById("logoPreview");
+      if (siteSettings.logo_url) {
+        lp.src = siteSettings.logo_url;
+        lp.classList.remove("hidden");
+      } else {
+        lp.classList.add("hidden");
+      }
     }
 
     async function saveSettings() {
-      const rawTg = document.getElementById("setTelegram").value.trim().replace(/^https?:\/\/t\.me\//i, "");
-      const telegram_username = rawTg ? (rawTg.startsWith("@") ? rawTg : "@" + rawTg) : "";
-      const payload = {
-        id: 1,
-        site_name: document.getElementById("setSiteName").value.trim() || "Copy-Arts",
-        telegram_username,
-        updated_at: new Date().toISOString()
-      };
-      const { error } = await sb.from("site_settings").upsert(payload);
-      if (error) return toast("ဆက်တင် သိမ်းဆည်း၍မရပါ: " + error.message);
-      siteSettings = payload;
-      document.getElementById("siteNameDisplay").textContent = payload.site_name;
-      document.getElementById("setTelegram").value = telegram_username;
-      toast("ဆက်တင် သိမ်းဆည်းပြီးပါပြီ");
+      const btn = document.getElementById("saveSettingsBtn");
+      btn.disabled = true;
+      btn.textContent = "သိမ်းဆည်းနေသည်...";
+
+      try {
+        let logo_url = siteSettings.logo_url || "";
+        const logoFile = document.getElementById("setLogoFile").files[0];
+        if (logoFile) {
+          btn.textContent = "Logo ပုံ တင်နေသည်...";
+          logo_url = await uploadImageFile(logoFile, "logo");
+        }
+
+        const rawTg = document.getElementById("setTelegram").value.trim().replace(/^https?:\/\/t\.me\//i, "");
+        const telegram_username = rawTg ? (rawTg.startsWith("@") ? rawTg : "@" + rawTg) : "";
+        const payload = {
+          id: 1,
+          site_name: document.getElementById("setSiteName").value.trim() || "Copy-Arts",
+          telegram_username,
+          logo_url,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sb.from("site_settings").upsert(payload);
+        if (error) throw error;
+        siteSettings = payload;
+        document.getElementById("siteNameDisplay").textContent = payload.site_name;
+        document.getElementById("setTelegram").value = telegram_username;
+        renderBrandLogo();
+        toast("ဆက်တင် သိမ်းဆည်းပြီးပါပြီ");
+      } catch (err) {
+        toast("ဆက်တင် သိမ်းဆည်း၍မရပါ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ဆက်တင် သိမ်းဆည်းမည်";
+      }
     }
 
     init();
