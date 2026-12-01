@@ -85,6 +85,7 @@
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .cover-preview {
       width: 110px; height: 150px; object-fit: cover; border-radius: 10px;
@@ -110,14 +111,33 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
-    /* Reader */
-    .reader-pages img { width: 100%; display: block; margin-bottom: 4px; border-radius: 4px; }
+    /* FULLSCREEN SEAMLESS READER */
+    #readerView {
+      position: fixed; inset: 0; background: #000; z-index: 80;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .reader-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; background: rgba(15, 17, 26, 0.88);
+      backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .reader-bar.hide-bar { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+    .reader-pages {
+      width: 100%; max-width: 820px; margin: 0 auto;
+      padding: 0; font-size: 0; line-height: 0; background: #000;
+    }
+    .reader-pages img {
+      width: 100%; height: auto; display: block;
+      margin: 0; padding: 0; border: none; border-radius: 0;
+    }
 
     /* Toast */
     #toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #1e293b; color: #fff; border: 1px solid var(--border);
-      padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 100;
+      padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 120;
       opacity: 0; pointer-events: none; transition: opacity 0.25s;
     }
     #toast.show { opacity: 1; }
@@ -155,7 +175,7 @@
         </div>
         <div style="margin-top:6px;" id="hostRoleBadge"></div>
       </div>
-      <button class="btn-outline" onclick="showPublic()">Website သို့ပြန်မည်</button>
+      <button class="btn-outline" onclick="closeTopUi()">Website သို့ပြန်မည်</button>
     </div>
 
     <div class="container">
@@ -175,6 +195,33 @@
 
       <!-- TAB 2: USERS -->
       <div id="tab-users" class="hidden">
+        <!-- GMAIL DIRECT ASSIGN CARD -->
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် VIP / Admin ပေးရန်</h3>
+          <div class="form-group">
+            <label>အသုံးပြုသူ Gmail</label>
+            <input id="targetGmail" type="email" placeholder="example@gmail.com" />
+          </div>
+
+          <div class="form-group">
+            <label>VIP သက်တမ်း ရွေးချယ်ရန် (၁ လ မှ ၂ နှစ်အထိ)</label>
+            <select id="vipMonthsSelect"></select>
+          </div>
+          <div class="btn-grid-2" style="margin-bottom:14px;">
+            <button class="btn-success" style="padding:11px;" onclick="handleVipByGmail(true)">👑 VIP ပေးမည်</button>
+            <button class="btn-outline" style="padding:11px;" onclick="handleVipByGmail(false)">VIP ဖြုတ်မည်</button>
+          </div>
+
+          <div id="adminAssignSection" style="border-top:1px solid var(--border); padding-top:14px;">
+            <label style="display:block; font-size:13px; color:var(--muted); margin-bottom:8px;">Admin ခန့်အပ်ရန် (ရက်အကန့်အသတ်မရှိ)</label>
+            <div class="btn-grid-2">
+              <button class="btn-gold" style="padding:11px;" onclick="handleAdminByGmail(true)">🛡️ Admin ခန့်မည်</button>
+              <button class="btn-danger" style="padding:11px;" onclick="handleAdminByGmail(false)">Admin ဖြုတ်မည်</button>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:13px; color:var(--muted); margin: 14px 0 10px;">အသုံးပြုသူ စာရင်းများ</h4>
         <div id="hostUserList"></div>
       </div>
 
@@ -197,12 +244,22 @@
     </div>
   </div>
 
+  <!-- FULLSCREEN READER VIEW -->
+  <div id="readerView" class="hidden">
+    <div id="readerBar" class="reader-bar">
+      <button class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
+      <strong id="readerTitle" style="font-size:14px;">Chapter</strong>
+      <div style="width:70px;"></div>
+    </div>
+    <div id="readerPages" class="reader-pages" onclick="toggleReaderBar()"></div>
+  </div>
+
   <!-- MODAL: ADD / EDIT MANHWA -->
   <div id="bookModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-header">
         <h3 id="bookModalTitle">Manhwa အသစ်ထည့်မည်</h3>
-        <button class="btn-outline btn-sm" onclick="closeModal('bookModal')">✕</button>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <input type="hidden" id="editBookId" />
       <input type="hidden" id="bookCoverUrl" />
@@ -238,12 +295,26 @@
     </div>
   </div>
 
+  <!-- MODAL: MANAGE CHAPTERS (EASY LOCK / UNLOCK) -->
+  <div id="manageChaptersModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="manageChapTitle">အခန်းများ စီမံရန်</h3>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
+      </div>
+      <button class="btn-primary" style="width:100%; padding:10px; margin-bottom:12px;" onclick="openChapterModal(activeManageBookId)">
+        + အခန်းအသစ်ထည့်မည်
+      </button>
+      <div id="manageChapList"></div>
+    </div>
+  </div>
+
   <!-- MODAL: ADD CHAPTER -->
   <div id="chapterModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-header">
         <h3>အခန်းအသစ်ထည့်မည်</h3>
-        <button class="btn-outline btn-sm" onclick="closeModal('chapterModal')">✕</button>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <input type="hidden" id="chapManhwaId" />
       <div class="form-group">
@@ -274,22 +345,11 @@
     <div class="modal">
       <div class="modal-header">
         <h3 id="detailTitle">Manhwa</h3>
-        <button class="btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <p id="detailMeta" style="font-size:13px; color:var(--gold); margin-bottom:8px;"></p>
       <p id="detailDesc" style="font-size:13px; color:var(--muted); margin-bottom:14px;"></p>
       <div id="detailChapters"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: READER -->
-  <div id="readerModal" class="modal-bg hidden">
-    <div class="modal" style="max-width:700px;">
-      <div class="modal-header">
-        <h3 id="readerTitle">Chapter</h3>
-        <button class="btn-outline btn-sm" onclick="closeModal('readerModal')">ပိတ်မည်</button>
-      </div>
-      <div id="readerPages" class="reader-pages"></div>
     </div>
   </div>
 
@@ -298,7 +358,7 @@
     <div class="modal" style="text-align:center;">
       <div class="modal-header">
         <h3>👑 VIP အခန်းဖြစ်ပါသည်</h3>
-        <button class="btn-outline btn-sm" onclick="closeModal('vipModal')">✕</button>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">
         ဤအခန်းကို ဖတ်ရှုရန် VIP Member ဖြစ်ရန် လိုအပ်ပါသည်။ VIP ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။
@@ -321,6 +381,64 @@
     let currentProfile = null;
     let siteSettings = { site_name: "Copy-Arts", telegram_username: "" };
     let allBooks = [];
+    let activeManageBookId = null;
+
+    /* POPULATE VIP MONTHS (1 TO 24 MONTHS) */
+    (function populateVipMonths() {
+      const sel = document.getElementById("vipMonthsSelect");
+      for (let m = 1; m <= 24; m++) {
+        let label = `${m} လ`;
+        if (m === 12) label = "၁ နှစ် (12 လ)";
+        else if (m === 24) label = "၂ နှစ် (24 လ)";
+        else if (m > 12) label = `၁ နှစ် ${m - 12} လ (${m} လ)`;
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      }
+    })();
+
+    /* PHONE BACK BUTTON STACK MANAGEMENT */
+    const uiStack = [];
+
+    function pushUi(id) {
+      if (uiStack[uiStack.length - 1] === id) return;
+      uiStack.push(id);
+      history.pushState({ uiId: id }, "");
+      applyUiVisibility();
+    }
+
+    function closeTopUi() {
+      if (uiStack.length > 0) {
+        history.back();
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      if (uiStack.length > 0) {
+        uiStack.pop();
+        applyUiVisibility();
+      }
+    });
+
+    function applyUiVisibility() {
+      const hasHost = uiStack.includes("hostView");
+      document.getElementById("hostView").classList.toggle("hidden", !hasHost);
+      document.getElementById("publicView").classList.toggle("hidden", hasHost);
+
+      const overlayIds = [
+        "readerView", "detailModal", "vipModal",
+        "bookModal", "manageChaptersModal", "chapterModal"
+      ];
+      overlayIds.forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", !uiStack.includes(id));
+      });
+      document.body.style.overflow = uiStack.includes("readerView") ? "hidden" : "";
+    }
+
+    function toggleReaderBar() {
+      document.getElementById("readerBar").classList.toggle("hide-bar");
+    }
 
     function toast(msg) {
       const t = document.getElementById("toast");
@@ -328,8 +446,6 @@
       t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 2600);
     }
-
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     async function uploadImageFile(file, folder) {
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
@@ -494,12 +610,12 @@
           <div class="list-item" style="cursor:pointer;" onclick='openChapter(${JSON.stringify(c).replace(/'/g, "&#39;")})'>
             <div class="row">
               <strong>Chapter ${c.chapter_number} ${c.title ? '- ' + c.title : ''}</strong>
-              ${c.is_vip ? `<span class="badge badge-vip">👑 VIP</span>` : `<span style="font-size:12px; color:#4ade80;">Free</span>`}
+              ${c.is_vip ? `<span class="badge badge-vip">🔒 VIP</span>` : `<span style="font-size:12px; color:#4ade80;">Free</span>`}
             </div>
           </div>
         `).join("");
       }
-      document.getElementById("detailModal").classList.remove("hidden");
+      pushUi("detailModal");
     }
 
     function openChapter(chap) {
@@ -508,34 +624,31 @@
         const btn = document.getElementById("vipTelegramBtn");
         btn.href = cleanUser ? `https://t.me/${cleanUser}` : "#";
         btn.textContent = cleanUser ? `Telegram (@${cleanUser}) သို့ ဆက်သွယ်မည်` : "Telegram အကောင့် မထည့်ရသေးပါ";
-        document.getElementById("vipModal").classList.remove("hidden");
+        pushUi("vipModal");
         return;
       }
       document.getElementById("readerTitle").textContent = `Chapter ${chap.chapter_number}`;
+      document.getElementById("readerBar").classList.remove("hide-bar");
       const pages = Array.isArray(chap.pages) ? chap.pages : [];
       document.getElementById("readerPages").innerHTML = pages.length
         ? pages.map(url => `<img src="${url}" loading="lazy" />`).join("")
-        : `<p style="color:var(--muted);">ပုံများ မရှိပါ။</p>`;
-      document.getElementById("readerModal").classList.remove("hidden");
+        : `<p style="color:var(--muted); font-size:14px; padding:80px 16px; text-align:center;">ပုံများ မရှိပါ။</p>`;
+      const rv = document.getElementById("readerView");
+      rv.scrollTop = 0;
+      pushUi("readerView");
     }
 
     /* HOST PANEL */
     function showHost() {
       if (!isStaff()) return toast("ခွင့်ပြုချက်မရှိပါ");
-      document.getElementById("publicView").classList.add("hidden");
-      document.getElementById("hostView").classList.remove("hidden");
       document.getElementById("hostRoleBadge").innerHTML = isMainHostUser()
         ? `<span class="badge badge-host">👑 Main Host</span>`
         : `<span class="badge badge-admin">🛡️ Admin</span>`;
+      document.getElementById("adminAssignSection").classList.toggle("hidden", !isMainHostUser());
+      pushUi("hostView");
       loadHostBooks();
       loadHostUsers();
       fillSettingsForm();
-    }
-
-    function showPublic() {
-      document.getElementById("hostView").classList.add("hidden");
-      document.getElementById("publicView").classList.remove("hidden");
-      loadBooks();
     }
 
     function switchTab(name, btn) {
@@ -561,6 +674,7 @@
               <div style="font-size:12px; color:var(--gold); margin-top:2px;">⭐ ${Number(b.rating ?? 5).toFixed(1)} • ${b.status}</div>
             </div>
             <div class="actions">
+              <button class="btn-gold btn-sm" onclick="openManageChapters(${b.id})">အခန်းများ</button>
               <button class="btn-success btn-sm" onclick="openChapterModal(${b.id})">+ အခန်း</button>
               <button class="btn-outline btn-sm" onclick="openBookModal(${b.id})">ပြင်</button>
               <button class="btn-danger btn-sm" onclick="deleteBook(${b.id})">ဖျက်</button>
@@ -568,6 +682,60 @@
           </div>
         </div>
       `).join("");
+    }
+
+    /* MANAGE CHAPTERS (ONE-TAP LOCK / UNLOCK) */
+    async function openManageChapters(bookId) {
+      activeManageBookId = bookId;
+      const book = allBooks.find(b => b.id === bookId);
+      document.getElementById("manageChapTitle").textContent = `${book ? book.title : ''} - အခန်းများ`;
+      await loadManageChaptersList();
+      pushUi("manageChaptersModal");
+    }
+
+    async function loadManageChaptersList() {
+      const wrap = document.getElementById("manageChapList");
+      const { data: chapters } = await sb.from("manhwa_chapters")
+        .select("*")
+        .eq("manhwa_id", activeManageBookId)
+        .order("chapter_number", { ascending: true });
+
+      if (!chapters?.length) {
+        wrap.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:13px; padding:12px;">အခန်းများ မရှိသေးပါ။</p>`;
+        return;
+      }
+
+      wrap.innerHTML = chapters.map(c => `
+        <div class="list-item">
+          <div class="row">
+            <div>
+              <strong>Chapter ${c.chapter_number}</strong>
+              <div style="font-size:12px; color:var(--muted);">${c.title || ''}</div>
+            </div>
+            <div class="actions">
+              <button class="${c.is_vip ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleChapterLock(${c.id}, ${!c.is_vip})">
+                ${c.is_vip ? '🔒 VIP (ဖြုတ်မည်)' : '🔓 Free (Lock ချမည်)'}
+              </button>
+              <button class="btn-outline btn-sm" onclick="deleteChapter(${c.id})">ဖျက်</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function toggleChapterLock(chapId, newVipStatus) {
+      const { error } = await sb.from("manhwa_chapters").update({ is_vip: newVipStatus }).eq("id", chapId);
+      if (error) return toast("ပြောင်း၍မရပါ: " + error.message);
+      toast(newVipStatus ? "🔒 VIP Lock ချပြီးပါပြီ" : "🔓 Free ပြန်ဖွင့်ပြီးပါပြီ");
+      loadManageChaptersList();
+    }
+
+    async function deleteChapter(chapId) {
+      if (!confirm("ဤအခန်းကို ဖျက်မှာသေချာပါသလား?")) return;
+      const { error } = await sb.from("manhwa_chapters").delete().eq("id", chapId);
+      if (error) return toast("ဖျက်၍မရပါ");
+      toast("အခန်းဖျက်ပြီးပါပြီ");
+      loadManageChaptersList();
     }
 
     function openBookModal(bookId = null) {
@@ -588,7 +756,7 @@
       document.getElementById("bookGenre").value = b ? (b.genre || "") : "";
       document.getElementById("bookStatus").value = b ? (b.status || "Ongoing") : "Ongoing";
       document.getElementById("bookDesc").value = b ? (b.description || "") : "";
-      document.getElementById("bookModal").classList.remove("hidden");
+      pushUi("bookModal");
     }
 
     async function saveBook() {
@@ -622,7 +790,7 @@
           : await sb.from("manhwa_list").insert(payload);
 
         if (error) throw error;
-        closeModal("bookModal");
+        closeTopUi();
         toast("သိမ်းဆည်းပြီးပါပြီ");
         loadHostBooks();
       } catch (err) {
@@ -648,7 +816,7 @@
       document.getElementById("chapVip").checked = false;
       document.getElementById("chapPagesFiles").value = "";
       document.getElementById("chapFileCount").textContent = "";
-      document.getElementById("chapterModal").classList.remove("hidden");
+      pushUi("chapterModal");
     }
 
     async function saveChapter() {
@@ -673,14 +841,68 @@
         btn.textContent = "အခန်းသိမ်းနေသည်...";
         const { error } = await sb.from("manhwa_chapters").insert({ manhwa_id, chapter_number, title, is_vip, pages });
         if (error) throw error;
-        closeModal("chapterModal");
+        closeTopUi();
         toast("အခန်းအသစ် ထည့်ပြီးပါပြီ");
+        if (uiStack.includes("manageChaptersModal")) loadManageChaptersList();
       } catch (err) {
         toast("အခန်းသိမ်း၍မရပါ: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "အခန်းသိမ်းမည်";
       }
+    }
+
+    /* GMAIL DIRECT VIP & ADMIN FUNCTIONS */
+    async function findUserByGmail() {
+      const email = document.getElementById("targetGmail").value.trim().toLowerCase();
+      if (!email) {
+        toast("Gmail ထည့်ပါ");
+        return null;
+      }
+      const { data, error } = await sb.from("app_users").select("*").ilike("email", email).maybeSingle();
+      if (error || !data) {
+        toast("ဤ Gmail သည် Website တွင် Login မဝင်ရသေးပါ");
+        return null;
+      }
+      return data;
+    }
+
+    async function handleVipByGmail(isGive) {
+      const user = await findUserByGmail();
+      if (!user) return;
+      if (isGive) {
+        const months = parseInt(document.getElementById("vipMonthsSelect").value, 10) || 1;
+        const exp = new Date();
+        exp.setMonth(exp.getMonth() + months);
+        const { error } = await sb.from("app_users").update({ vip_until: exp.toISOString() }).eq("id", user.id);
+        if (error) return toast("မအောင်မြင်ပါ: " + error.message);
+        toast(`${user.email} ကို VIP ${months} လ ပေးပြီးပါပြီ`);
+      } else {
+        const { error } = await sb.from("app_users").update({ vip_until: null }).eq("id", user.id);
+        if (error) return toast("မအောင်မြင်ပါ: " + error.message);
+        toast(`${user.email} ၏ VIP ကို ဖြုတ်ပြီးပါပြီ`);
+      }
+      loadHostUsers();
+    }
+
+    async function handleAdminByGmail(isGive) {
+      if (!isMainHostUser()) return toast("Main Host သာ ပြုလုပ်နိုင်ပါသည်");
+      const user = await findUserByGmail();
+      if (!user) return;
+      if (user.role === "host" || user.email.toLowerCase() === MAIN_HOST_EMAIL) {
+        return toast("Main Host ကို ပြောင်းလဲ၍မရပါ");
+      }
+      const newRole = isGive ? "admin" : "user";
+      const { error } = await sb.from("app_users").update({ role: newRole }).eq("id", user.id);
+      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
+      toast(isGive ? `${user.email} ကို Admin ခန့်ပြီးပါပြီ` : `${user.email} ၏ Admin ကို ဖြုတ်ပြီးပါပြီ`);
+      loadHostUsers();
+    }
+
+    function selectGmail(email) {
+      document.getElementById("targetGmail").value = email;
+      document.getElementById("targetGmail").scrollIntoView({ behavior: "smooth", block: "center" });
+      toast("Gmail ရွေးချယ်ပြီးပါပြီ");
     }
 
     async function loadHostUsers() {
@@ -691,8 +913,9 @@
         return;
       }
       wrap.innerHTML = users.map(u => {
-        const vipText = u.vip_until && new Date(u.vip_until) > new Date()
-          ? `VIP: ${new Date(u.vip_until).toLocaleDateString()} ထိ`
+        const isVip = u.vip_until && new Date(u.vip_until) > new Date();
+        const vipText = isVip
+          ? `👑 VIP (${new Date(u.vip_until).toLocaleDateString()} ထိ)`
           : "Free User";
         const roleBadge = u.role === "host"
           ? `<span class="badge badge-host">👑 Host</span>`
@@ -700,12 +923,7 @@
             ? `<span class="badge badge-admin">🛡️ Admin</span>`
             : `<span class="badge" style="background:#262a3d; color:var(--muted);">User</span>`;
 
-        let adminBtn = "";
-        if (isMainHostUser() && u.role !== "host") {
-          adminBtn = u.role === "admin"
-            ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user')">Admin ဖြုတ်</button>`
-            : `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin')">Admin ခန့်</button>`;
-        }
+        const isHostRow = u.role === "host" || u.email.toLowerCase() === MAIN_HOST_EMAIL;
 
         return `
           <div class="list-item">
@@ -715,23 +933,23 @@
                 <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email} • ${vipText}</div>
               </div>
             </div>
-            <div class="actions">
-              <button class="btn-success btn-sm" onclick="giveVip('${u.id}', 30)">VIP 1လ</button>
-              <button class="btn-success btn-sm" onclick="giveVip('${u.id}', 90)">VIP 3လ</button>
-              <button class="btn-success btn-sm" onclick="giveVip('${u.id}', 365)">VIP 1နှစ်</button>
-              <button class="btn-outline btn-sm" onclick="giveVip('${u.id}', 0)">VIP ဖြုတ်</button>
-              ${adminBtn}
-            </div>
+            ${!isHostRow ? `
+              <div class="actions">
+                <button class="btn-outline btn-sm" onclick="selectGmail('${u.email}')">Gmail ရွေး</button>
+                ${isVip ? `<button class="btn-danger btn-sm" onclick="quickRemoveVip('${u.id}')">VIP ဖြုတ်</button>` : ''}
+                ${isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user')">Admin ဖြုတ်</button>` : ''}
+                ${isMainHostUser() && u.role === 'user' ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin')">Admin ခန့်</button>` : ''}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join("");
     }
 
-    async function giveVip(userId, days) {
-      const vip_until = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
-      const { error } = await sb.from("app_users").update({ vip_until }).eq("id", userId);
+    async function quickRemoveVip(userId) {
+      const { error } = await sb.from("app_users").update({ vip_until: null }).eq("id", userId);
       if (error) return toast("မအောင်မြင်ပါ: " + error.message);
-      toast(days > 0 ? `VIP ${days} ရက် ပေးပြီးပါပြီ` : "VIP ဖြုတ်ပြီးပါပြီ");
+      toast("VIP ဖြုတ်ပြီးပါပြီ");
       loadHostUsers();
     }
 
