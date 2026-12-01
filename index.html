@@ -7,14 +7,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f111a;
-      --card: #181b28;
-      --input: #11131d;
-      --border: #2a2e42;
+      --bg: #0b0d14;
+      --card: #151824;
+      --input: #10131d;
+      --border: #252a3d;
       --accent: #f43f5e;
       --accent-hover: #e11d48;
       --gold: #f59e0b;
-      --text: #f1f5f9;
+      --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -32,24 +32,95 @@
     /* Topbar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; background: rgba(15, 18, 28, 0.9);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
     .brand-icon {
-      width: 32px; height: 32px; border-radius: 8px; background: var(--accent);
-      display: grid; place-items: center; font-weight: 800; color: #fff;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #f43f5e, #fb7185);
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
+      display: grid; place-items: center; font-weight: 900; color: #fff;
     }
-    .btn-primary { background: var(--accent); color: #fff; padding: 10px 16px; font-size: 14px; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff;
+      padding: 10px 16px; font-size: 14px; box-shadow: 0 4px 14px rgba(244, 63, 94, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-outline { background: rgba(255,255,255,0.03); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
     .btn-gold { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.4); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
     .btn-success { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px 16px; }
     .hidden { display: none !important; }
+
+    /* HERO BANNER */
+    .hero-banner {
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border); margin-bottom: 16px;
+      min-height: 210px; display: flex; align-items: flex-end; cursor: pointer;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; filter: blur(10px) brightness(0.45); transform: scale(1.1);
+    }
+    .hero-gradient {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(11,13,20,0.96) 10%, rgba(11,13,20,0.4) 65%, rgba(11,13,20,0.2) 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2; display: flex; gap: 14px; align-items: flex-end;
+      width: 100%; padding: 16px;
+    }
+    .hero-poster {
+      width: 100px; height: 142px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.18); box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-tag {
+      display: inline-block; background: rgba(244, 63, 94, 0.22); color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4); font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 99px; margin-bottom: 6px;
+    }
+    .hero-title {
+      font-size: 18px; font-weight: 800; line-height: 1.25; margin-bottom: 5px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .hero-meta { font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
+
+    /* SEARCH & FILTER */
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-wrap input {
+      padding-left: 38px; background: var(--card); border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-size: 14px; pointer-events: none;
+    }
+    .filter-row {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      white-space: nowrap; padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+    }
+    .filter-pill.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(244, 63, 94, 0.3);
+    }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .section-count { font-size: 12px; color: var(--muted); }
 
     /* Badges */
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
@@ -57,22 +128,44 @@
     .badge-admin { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
     .badge-vip { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
 
-    /* Manhwa Grid */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 16px; }
+    /* UPGRADED MANHWA GRID */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    @media (min-width: 820px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
     .manhwa-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; cursor: pointer; transition: transform 0.15s;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; cursor: pointer; transition: transform 0.18s, border-color 0.18s;
+      display: flex; flex-direction: column;
     }
-    .manhwa-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .cover-wrap { position: relative; aspect-ratio: 3/4; background: #11131d; }
-    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .manhwa-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .cover-wrap { position: relative; aspect-ratio: 3/4.1; background: #10131d; overflow: hidden; }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+    .manhwa-card:hover .cover-wrap img { transform: scale(1.04); }
+    .cover-shade {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(11,13,20,0.85) 0%, transparent 45%);
+    }
     .rating-pill {
-      position: absolute; top: 8px; left: 8px; background: rgba(15, 17, 26, 0.85);
-      color: var(--gold); padding: 3px 7px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      position: absolute; top: 8px; left: 8px; background: rgba(11, 13, 20, 0.82);
+      backdrop-filter: blur(4px); color: var(--gold); padding: 3px 7px; border-radius: 8px;
+      font-size: 11px; font-weight: 800; border: 1px solid rgba(245,158,11,0.3);
     }
-    .card-body { padding: 10px; }
-    .card-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .status-pill {
+      position: absolute; top: 8px; right: 8px; padding: 3px 7px; border-radius: 8px;
+      font-size: 10px; font-weight: 700; backdrop-filter: blur(4px);
+    }
+    .status-ongoing { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .status-completed { background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .card-body { padding: 10px 11px 12px; }
+    .card-title {
+      font-size: 13.5px; font-weight: 700; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-genre {
+      font-size: 11px; color: var(--muted); margin-top: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
 
     /* Host Panel Tabs */
     .tabs { display: flex; border-bottom: 1px solid var(--border); margin: 14px 0 18px; }
@@ -102,7 +195,7 @@
 
     /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal {
@@ -121,7 +214,7 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 14px; background: rgba(15, 17, 26, 0.88);
       backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,0.08);
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
     .reader-bar.hide-bar { transform: translateY(-100%); opacity: 0; pointer-events: none; }
     .reader-pages {
@@ -131,6 +224,11 @@
     .reader-pages img {
       width: 100%; height: auto; display: block;
       margin: 0; padding: 0; border: none; border-radius: 0;
+    }
+    .reader-footer {
+      max-width: 820px; margin: 0 auto; padding: 24px 16px 48px;
+      background: #0b0d14; text-align: center;
+      display: flex; flex-direction: column; gap: 10px;
     }
 
     /* Toast */
@@ -158,6 +256,29 @@
     </div>
 
     <div class="container">
+      <!-- HERO FEATURED BANNER -->
+      <div id="heroBanner" class="hero-banner hidden"></div>
+
+      <!-- SEARCH BAR -->
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Manhwa နာမည် သို့မဟုတ် Genre ရှာရန်..." oninput="renderFilteredBooks()" />
+      </div>
+
+      <!-- FILTER PILLS -->
+      <div class="filter-row">
+        <button class="filter-pill active" onclick="setFilter('all', this)">🔥 အားလုံး</button>
+        <button class="filter-pill" onclick="setFilter('top', this)">⭐ Rating အမြင့်ဆုံး</button>
+        <button class="filter-pill" onclick="setFilter('Ongoing', this)">🟢 Ongoing</button>
+        <button class="filter-pill" onclick="setFilter('Completed', this)">🔵 Completed</button>
+      </div>
+
+      <!-- SECTION HEADER -->
+      <div class="section-head">
+        <h2 id="sectionTitle">📚 နောက်ဆုံးတင်ထားသော Manhwa များ</h2>
+        <span id="bookCount" class="section-count"></span>
+      </div>
+
       <div id="manhwaGrid" class="grid"></div>
       <div id="emptyPublic" class="card hidden" style="text-align:center; color:var(--muted);">
         Manhwa စာအုပ်များ မရှိသေးပါ။
@@ -195,7 +316,6 @@
 
       <!-- TAB 2: USERS -->
       <div id="tab-users" class="hidden">
-        <!-- GMAIL DIRECT ASSIGN CARD -->
         <div class="card">
           <h3 style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် VIP / Admin ပေးရန်</h3>
           <div class="form-group">
@@ -252,6 +372,7 @@
       <div style="width:70px;"></div>
     </div>
     <div id="readerPages" class="reader-pages" onclick="toggleReaderBar()"></div>
+    <div id="readerFooter" class="reader-footer"></div>
   </div>
 
   <!-- MODAL: ADD / EDIT MANHWA -->
@@ -381,7 +502,22 @@
     let currentProfile = null;
     let siteSettings = { site_name: "Copy-Arts", telegram_username: "" };
     let allBooks = [];
+    let currentFilter = "all";
+    let currentBookChapters = [];
     let activeManageBookId = null;
+    let lastReaderScroll = 0;
+
+    /* AUTO-HIDE TOP BAR ON SCROLL DOWN */
+    document.getElementById("readerView").addEventListener("scroll", function () {
+      const cur = this.scrollTop;
+      const bar = document.getElementById("readerBar");
+      if (cur > 40 && cur > lastReaderScroll) {
+        bar.classList.add("hide-bar");
+      } else if (cur < lastReaderScroll - 15 || cur <= 20) {
+        bar.classList.remove("hide-bar");
+      }
+      lastReaderScroll = cur;
+    }, { passive: true });
 
     /* POPULATE VIP MONTHS (1 TO 24 MONTHS) */
     (function populateVipMonths() {
@@ -573,26 +709,94 @@
     async function loadBooks() {
       const { data } = await sb.from("manhwa_list").select("*").order("created_at", { ascending: false });
       allBooks = data || [];
+      renderHero();
+      renderFilteredBooks();
+    }
+
+    function renderHero() {
+      const hero = document.getElementById("heroBanner");
+      if (!allBooks.length) {
+        hero.classList.add("hidden");
+        return;
+      }
+      const featured = [...allBooks].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0];
+      const cover = featured.cover_url || "https://via.placeholder.com/300x400?text=No+Cover";
+      hero.classList.remove("hidden");
+      hero.onclick = () => openDetail(featured.id);
+      hero.innerHTML = `
+        <img class="hero-bg" src="${cover}" alt="">
+        <div class="hero-gradient"></div>
+        <div class="hero-content">
+          <img class="hero-poster" src="${cover}" alt="">
+          <div class="hero-info">
+            <span class="hero-tag">🔥 Featured • ⭐ ${Number(featured.rating ?? 5).toFixed(1)}</span>
+            <div class="hero-title">${featured.title}</div>
+            <div class="hero-meta">${featured.genre || 'Manhwa'} • ${featured.status || 'Ongoing'}</div>
+            <button class="btn-primary btn-sm">အခုဖတ်မည် →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const titles = {
+        all: "📚 နောက်ဆုံးတင်ထားသော Manhwa များ",
+        top: "⭐ Rating အမြင့်ဆုံး Manhwa များ",
+        Ongoing: "🟢 Ongoing Manhwa များ",
+        Completed: "🔵 Completed Manhwa များ"
+      };
+      document.getElementById("sectionTitle").textContent = titles[filter] || titles.all;
+      renderFilteredBooks();
+    }
+
+    function renderFilteredBooks() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      let list = [...allBooks];
+
+      if (currentFilter === "Ongoing" || currentFilter === "Completed") {
+        list = list.filter(b => (b.status || "Ongoing") === currentFilter);
+      } else if (currentFilter === "top") {
+        list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+      }
+
+      if (q) {
+        list = list.filter(b =>
+          (b.title || "").toLowerCase().includes(q) ||
+          (b.genre || "").toLowerCase().includes(q)
+        );
+      }
+
+      document.getElementById("bookCount").textContent = `${list.length} အုပ်`;
       const grid = document.getElementById("manhwaGrid");
       const empty = document.getElementById("emptyPublic");
-      if (!allBooks.length) {
+
+      if (!list.length) {
         grid.innerHTML = "";
         empty.classList.remove("hidden");
+        empty.textContent = q ? `"${q}" နှင့်ကိုက်ညီသော Manhwa မတွေ့ပါ။` : "Manhwa စာအုပ်များ မရှိသေးပါ။";
         return;
       }
       empty.classList.add("hidden");
-      grid.innerHTML = allBooks.map(b => `
-        <div class="manhwa-card" onclick="openDetail(${b.id})">
-          <div class="cover-wrap">
-            <img src="${b.cover_url || 'https://via.placeholder.com/300x400?text=No+Cover'}" alt="">
-            <div class="rating-pill">⭐ ${Number(b.rating ?? 5).toFixed(1)}</div>
+      grid.innerHTML = list.map(b => {
+        const isComp = (b.status || "Ongoing") === "Completed";
+        return `
+          <div class="manhwa-card" onclick="openDetail(${b.id})">
+            <div class="cover-wrap">
+              <img src="${b.cover_url || 'https://via.placeholder.com/300x400?text=No+Cover'}" alt="">
+              <div class="cover-shade"></div>
+              <div class="rating-pill">⭐ ${Number(b.rating ?? 5).toFixed(1)}</div>
+              <div class="status-pill ${isComp ? 'status-completed' : 'status-ongoing'}">${b.status || 'Ongoing'}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${b.title}</div>
+              <div class="card-genre">${b.genre || 'Manhwa'}</div>
+            </div>
           </div>
-          <div class="card-body">
-            <div class="card-title">${b.title}</div>
-            <div class="card-meta">${b.status || 'Ongoing'}</div>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function openDetail(bookId) {
@@ -602,12 +806,13 @@
       document.getElementById("detailMeta").textContent = `⭐ ${Number(book.rating ?? 5).toFixed(1)} • ${book.genre || 'Manhwa'} • ${book.status || 'Ongoing'}`;
       document.getElementById("detailDesc").textContent = book.description || "";
       const { data: chapters } = await sb.from("manhwa_chapters").select("*").eq("manhwa_id", bookId).order("chapter_number", { ascending: true });
+      currentBookChapters = chapters || [];
       const list = document.getElementById("detailChapters");
-      if (!chapters?.length) {
+      if (!currentBookChapters.length) {
         list.innerHTML = `<p style="color:var(--muted); font-size:13px;">အခန်းများ မတင်ရသေးပါ။</p>`;
       } else {
-        list.innerHTML = chapters.map(c => `
-          <div class="list-item" style="cursor:pointer;" onclick='openChapter(${JSON.stringify(c).replace(/'/g, "&#39;")})'>
+        list.innerHTML = currentBookChapters.map((c, idx) => `
+          <div class="list-item" style="cursor:pointer;" onclick="openChapterByIndex(${idx})">
             <div class="row">
               <strong>Chapter ${c.chapter_number} ${c.title ? '- ' + c.title : ''}</strong>
               ${c.is_vip ? `<span class="badge badge-vip">🔒 VIP</span>` : `<span style="font-size:12px; color:#4ade80;">Free</span>`}
@@ -618,7 +823,9 @@
       pushUi("detailModal");
     }
 
-    function openChapter(chap) {
+    function openChapterByIndex(idx, isSwitch = false) {
+      const chap = currentBookChapters[idx];
+      if (!chap) return;
       if (chap.is_vip && !isVipActive()) {
         const cleanUser = (siteSettings.telegram_username || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
         const btn = document.getElementById("vipTelegramBtn");
@@ -627,15 +834,34 @@
         pushUi("vipModal");
         return;
       }
+
       document.getElementById("readerTitle").textContent = `Chapter ${chap.chapter_number}`;
       document.getElementById("readerBar").classList.remove("hide-bar");
       const pages = Array.isArray(chap.pages) ? chap.pages : [];
       document.getElementById("readerPages").innerHTML = pages.length
         ? pages.map(url => `<img src="${url}" loading="lazy" />`).join("")
         : `<p style="color:var(--muted); font-size:14px; padding:80px 16px; text-align:center;">ပုံများ မရှိပါ။</p>`;
+
+      const nextChap = currentBookChapters[idx + 1];
+      const footer = document.getElementById("readerFooter");
+      if (nextChap) {
+        footer.innerHTML = `
+          <button class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="openChapterByIndex(${idx + 1}, true)">
+            Next Chapter (Chapter ${nextChap.chapter_number}) →
+          </button>
+          <button class="btn-outline" style="width:100%; padding:11px;" onclick="closeTopUi()">အခန်းစာရင်းသို့ ပြန်မည်</button>
+        `;
+      } else {
+        footer.innerHTML = `
+          <p style="color:var(--muted); font-size:13px; margin-bottom:6px;">နောက်ဆုံးအခန်း ဖြစ်ပါသည်</p>
+          <button class="btn-outline" style="width:100%; padding:12px;" onclick="closeTopUi()">အခန်းစာရင်းသို့ ပြန်မည်</button>
+        `;
+      }
+
       const rv = document.getElementById("readerView");
+      lastReaderScroll = 0;
       rv.scrollTop = 0;
-      pushUi("readerView");
+      if (!isSwitch) pushUi("readerView");
     }
 
     /* HOST PANEL */
