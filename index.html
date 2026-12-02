@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="my">
 <head>
@@ -28,7 +27,7 @@
     }
     a { color: inherit; text-decoration: none; }
     button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: 0.2s; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     input, textarea, select {
       width: 100%; background: var(--input); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 14px; outline: none;
@@ -314,6 +313,70 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
+    /* PAGINATION */
+    .pagination {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; flex-wrap: wrap; margin-top: 22px;
+    }
+    .page-btn {
+      min-width: 38px; height: 38px; padding: 0 12px;
+      border-radius: 10px; font-size: 13px; font-weight: 700;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .page-btn:hover:not(:disabled) { border-color: var(--accent); color: #fda4af; }
+    .page-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c); color: #fff;
+      border-color: #f43f5e; box-shadow: 0 3px 10px rgba(225, 29, 72, 0.35);
+    }
+
+    /* POPULAR TOP 10 (DAY / WEEK / MONTH) */
+    .popular-section {
+      margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
+    }
+    .pop-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .pop-header h2 { font-size: 16px; font-weight: 800; }
+    .pop-tabs {
+      display: inline-flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .pop-tab-btn {
+      padding: 6px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      background: transparent; color: var(--muted);
+    }
+    .pop-tab-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c); color: #fff;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+    }
+    .pop-list { display: flex; flex-direction: column; gap: 9px; }
+    .pop-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 12px; cursor: pointer; transition: 0.15s;
+    }
+    .pop-item:hover { border-color: var(--accent); transform: translateX(2px); }
+    .pop-rank {
+      width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 13px; font-weight: 800;
+      background: rgba(255,255,255,0.06); color: var(--muted);
+    }
+    .pop-rank.rank-1 { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .pop-rank.rank-2 { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.45); }
+    .pop-rank.rank-3 { background: rgba(217, 119, 6, 0.22); color: #fdba74; border: 1px solid rgba(217, 119, 6, 0.45); }
+    .pop-thumb {
+      width: 44px; height: 60px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+      background: #0d131d;
+    }
+    .pop-info { flex: 1; min-width: 0; }
+    .pop-title {
+      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px;
+    }
+    .pop-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+
     /* Host Panel Tabs */
     .tabs { display: flex; border-bottom: 1px solid var(--border); margin: 14px 0 18px; }
     .tab-btn {
@@ -427,7 +490,7 @@
 
         <div class="search-wrap">
           <span class="search-icon">🔍</span>
-          <input id="searchInput" type="text" placeholder="Manhwa နာမည် သို့မဟုတ် Genre ရှာရန်..." oninput="renderFilteredBooks()" />
+          <input id="searchInput" type="text" placeholder="Manhwa နာမည် သို့မဟုတ် Genre ရှာရန်..." oninput="onSearchInput()" />
         </div>
 
         <div class="filter-row">
@@ -439,7 +502,7 @@
       </div>
 
       <!-- SECTION HEADER -->
-      <div class="section-head">
+      <div class="section-head" id="listSectionHead">
         <h2 id="sectionTitle">🎁 နောက်ဆုံးတင်ထားသော Manhwa များ</h2>
         <span id="bookCount" class="section-count"></span>
       </div>
@@ -447,6 +510,20 @@
       <div id="manhwaGrid" class="grid"></div>
       <div id="emptyPublic" class="card hidden" style="text-align:center; color:var(--muted);">
         Manhwa စာအုပ်များ မရှိသေးပါ။
+      </div>
+      <div id="pagination" class="pagination hidden"></div>
+
+      <!-- POPULAR TOP 10 SECTION (DAY / WEEK / MONTH) -->
+      <div id="popularSection" class="popular-section">
+        <div class="pop-header">
+          <h2>🔥 လူဖတ်အများဆုံး (Top 10)</h2>
+          <div class="pop-tabs">
+            <button class="pop-tab-btn active" onclick="setPopularTab('day', this)">Day</button>
+            <button class="pop-tab-btn" onclick="setPopularTab('week', this)">Week</button>
+            <button class="pop-tab-btn" onclick="setPopularTab('month', this)">Month</button>
+          </div>
+        </div>
+        <div id="popularList" class="pop-list"></div>
       </div>
     </div>
   </div>
@@ -724,6 +801,7 @@
     const SUPABASE_URL = "https://yjgbuspbclrmjrahfbew.supabase.co";
     const SUPABASE_KEY = "sb_publishable_S7pIvVFrauyUPJzHZLZg-w_7t8ulzF4";
     const MAIN_HOST_EMAIL = "sawaunglinhtoo4@gmail.com";
+    const ITEMS_PER_PAGE = 12;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const uiStack = [];
@@ -731,8 +809,11 @@
     let currentProfile = null;
     let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "" };
     let allBooks = [];
+    let recentViews = [];
     let currentPageMode = "home";
     let currentFilter = "all";
+    let currentPage = 1;
+    let currentPopularTab = "day";
     let currentBookChapters = [];
     let activeDetailBookId = null;
     let activeManageBookId = null;
@@ -919,7 +1000,9 @@
 
     function switchPublicPage(mode) {
       currentPageMode = mode;
+      currentPage = 1;
       document.getElementById("homeExtra").classList.toggle("hidden", mode !== "home");
+      document.getElementById("popularSection").classList.toggle("hidden", mode !== "home");
       document.getElementById("menuHomeBtn").classList.toggle("active", mode === "home");
       document.getElementById("menuBookmarkBtn").classList.toggle("active", mode === "bookmarks");
 
@@ -1141,12 +1224,89 @@
       location.reload();
     }
 
-    /* SORT BY LATEST CHAPTER UPLOAD OR BOOK CREATION */
+    /* RECORD & LOAD VIEWS FOR DAY / WEEK / MONTH TOP 10 */
+    async function recordManhwaView(bookId) {
+      try {
+        const nowIso = new Date().toISOString();
+        recentViews.push({ manhwa_id: Number(bookId), viewed_at: nowIso });
+        renderPopularList();
+        await sb.from("manhwa_views").insert({ manhwa_id: Number(bookId) });
+      } catch (e) {}
+    }
+
+    function setPopularTab(tab, btn) {
+      currentPopularTab = tab;
+      document.querySelectorAll(".pop-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPopularList();
+    }
+
+    function renderPopularList() {
+      const wrap = document.getElementById("popularList");
+      if (!allBooks.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Manhwa စာအုပ်များ မရှိသေးပါ။</div>`;
+        return;
+      }
+
+      const now = Date.now();
+      const rangeMs = currentPopularTab === "day"
+        ? 24 * 60 * 60 * 1000
+        : currentPopularTab === "week"
+          ? 7 * 24 * 60 * 60 * 1000
+          : 30 * 24 * 60 * 60 * 1000;
+      const cutoff = now - rangeMs;
+
+      const counts = {};
+      recentViews.forEach(v => {
+        if (new Date(v.viewed_at).getTime() >= cutoff) {
+          counts[v.manhwa_id] = (counts[v.manhwa_id] || 0) + 1;
+        }
+      });
+
+      const ranked = allBooks
+        .map(b => ({ book: b, views: counts[b.id] || 0 }))
+        .filter(x => x.views > 0)
+        .sort((a, b) => b.views - a.views || (b.book.rating ?? 0) - (a.book.rating ?? 0))
+        .slice(0, 10);
+
+      if (!ranked.length) {
+        const label = currentPopularTab === "day" ? "ယနေ့" : currentPopularTab === "week" ? "ယခုအပတ်" : "ယခုလ";
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">${label}အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။</div>`;
+        return;
+      }
+
+      wrap.innerHTML = ranked.map((item, idx) => {
+        const b = item.book;
+        const rank = idx + 1;
+        const rankClass = rank <= 3 ? `rank-${rank}` : "";
+        return `
+          <div class="pop-item" onclick="openDetail(${b.id})">
+            <div class="pop-rank ${rankClass}">${rank}</div>
+            <img class="pop-thumb" src="${b.cover_url || 'https://via.placeholder.com/100x140?text=No+Cover'}" alt="" />
+            <div class="pop-info">
+              <div class="pop-title">${b.title}</div>
+              <div class="pop-meta">
+                <span style="color:var(--gold);">⭐ ${Number(b.rating ?? 5).toFixed(1)}</span>
+                <span>•</span>
+                <span>👁️ ${item.views} ကြိမ်</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* SORT BY LATEST CHAPTER UPLOAD OR BOOK CREATION + LOAD 30-DAY VIEWS */
     async function loadBooks() {
-      const [{ data: books }, { data: chaps }] = await Promise.all([
+      const monthAgoIso = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
+      const [{ data: books }, { data: chaps }, { data: views }] = await Promise.all([
         sb.from("manhwa_list").select("*").order("created_at", { ascending: false }),
-        sb.from("manhwa_chapters").select("manhwa_id, created_at").order("created_at", { ascending: false })
+        sb.from("manhwa_chapters").select("manhwa_id, created_at").order("created_at", { ascending: false }),
+        sb.from("manhwa_views").select("manhwa_id, viewed_at").gte("viewed_at", monthAgoIso)
       ]);
+
+      recentViews = views || [];
 
       const latestChapTime = {};
       (chaps || []).forEach(c => {
@@ -1163,6 +1323,7 @@
 
       renderHero();
       renderFilteredBooks();
+      renderPopularList();
     }
 
     function renderHero() {
@@ -1190,8 +1351,14 @@
       `;
     }
 
+    function onSearchInput() {
+      currentPage = 1;
+      renderFilteredBooks();
+    }
+
     function setFilter(filter, btn) {
       currentFilter = filter;
+      currentPage = 1;
       document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const titles = {
@@ -1202,6 +1369,30 @@
       };
       document.getElementById("sectionTitle").textContent = titles[filter] || titles.all;
       renderFilteredBooks();
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderFilteredBooks();
+      const head = document.getElementById("listSectionHead");
+      if (head) head.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderPagination(totalPages) {
+      const pag = document.getElementById("pagination");
+      if (totalPages <= 1) {
+        pag.classList.add("hidden");
+        pag.innerHTML = "";
+        return;
+      }
+
+      pag.classList.remove("hidden");
+      let html = `<button class="page-btn" ${currentPage <= 1 ? "disabled" : ""} onclick="goToPage(${currentPage - 1})">←</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        html += `<button class="page-btn ${p === currentPage ? "active" : ""}" onclick="goToPage(${p})">${p}</button>`;
+      }
+      html += `<button class="page-btn" ${currentPage >= totalPages ? "disabled" : ""} onclick="goToPage(${currentPage + 1})">→</button>`;
+      pag.innerHTML = html;
     }
 
     function renderFilteredBooks() {
@@ -1225,7 +1416,13 @@
         }
       }
 
-      document.getElementById("bookCount").textContent = `${list.length} အုပ်`;
+      const totalPages = Math.ceil(list.length / ITEMS_PER_PAGE);
+      if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+
+      document.getElementById("bookCount").textContent = totalPages > 1
+        ? `${list.length} အုပ် (Page ${currentPage}/${totalPages})`
+        : `${list.length} အုပ်`;
+
       const grid = document.getElementById("manhwaGrid");
       const empty = document.getElementById("emptyPublic");
 
@@ -1235,10 +1432,15 @@
         empty.innerHTML = currentPageMode === "bookmarks"
           ? `Bookmark သိမ်းထားသော Manhwa မရှိသေးပါ။<br><button class="btn-primary btn-sm" style="margin-top:12px;" onclick="switchPublicPage('home')">Home သို့ပြန်သွားမည်</button>`
           : "Manhwa စာအုပ်များ မရှိသေးပါ။";
+        renderPagination(0);
         return;
       }
+
       empty.classList.add("hidden");
-      grid.innerHTML = list.map(b => {
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pageItems = list.slice(start, start + ITEMS_PER_PAGE);
+
+      grid.innerHTML = pageItems.map(b => {
         const isComp = (b.status || "Ongoing") === "Completed";
         return `
           <div class="manhwa-card" onclick="openDetail(${b.id})">
@@ -1255,6 +1457,8 @@
           </div>
         `;
       }).join("");
+
+      renderPagination(totalPages);
     }
 
     /* FULL-PAGE MANHWA DETAIL */
@@ -1262,6 +1466,7 @@
       const book = allBooks.find(b => b.id === bookId);
       if (!book) return;
       activeDetailBookId = bookId;
+      recordManhwaView(bookId);
 
       const cover = book.cover_url || "https://via.placeholder.com/300x400?text=No+Cover";
       document.getElementById("detailTopTitle").textContent = book.title;
@@ -1331,6 +1536,8 @@
         openVipContactModal(true);
         return;
       }
+
+      if (activeDetailBookId) recordManhwaView(activeDetailBookId);
 
       document.getElementById("readerTitle").textContent = `Chapter ${chap.chapter_number}`;
       document.getElementById("readerBar").classList.remove("hide-bar");
