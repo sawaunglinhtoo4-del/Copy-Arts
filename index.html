@@ -156,6 +156,24 @@
     .drawer-item:hover, .drawer-item.active {
       background: rgba(225, 29, 72, 0.16); color: #fda4af;
     }
+    .lang-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 600;
+    }
+    .lang-switch {
+      display: inline-flex; background: var(--input); border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px; gap: 2px;
+    }
+    .lang-btn {
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      background: transparent; color: var(--muted);
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c); color: #fff;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+    }
     .drawer-divider { height: 1px; background: var(--border); margin: 8px 0; }
     .drawer-user-box {
       background: var(--input); border: 1px solid var(--border);
@@ -474,7 +492,7 @@
             <span id="siteNameDisplay">Copy-Arts</span>
           </div>
         </div>
-        <button class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
+        <button id="topVipBtn" class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
       </div>
       <div class="xmas-lights" id="xmasLights"></div>
     </div>
@@ -483,7 +501,7 @@
       <!-- HOME ONLY ELEMENTS -->
       <div id="homeExtra">
         <div class="xmas-strip">
-          <span>🎄 Merry Christmas! ပျော်ရွှင်ဖွယ် ခရစ္စမတ်ရာသီလေး ဖြစ်ပါစေ ❄️</span>
+          <span id="xmasStripText">🎄 Merry Christmas! ပျော်ရွှင်ဖွယ် ခရစ္စမတ်ရာသီလေး ဖြစ်ပါစေ ❄️</span>
         </div>
 
         <div id="heroBanner" class="hero-banner hidden"></div>
@@ -494,8 +512,8 @@
         </div>
 
         <div class="filter-row">
-          <button class="filter-pill active" onclick="setFilter('all', this)">🎄 အားလုံး</button>
-          <button class="filter-pill" onclick="setFilter('top', this)">⭐ Rating အမြင့်ဆုံး</button>
+          <button id="filterAllBtn" class="filter-pill active" onclick="setFilter('all', this)">🎄 အားလုံး</button>
+          <button id="filterTopBtn" class="filter-pill" onclick="setFilter('top', this)">⭐ Rating အမြင့်ဆုံး</button>
           <button class="filter-pill" onclick="setFilter('Ongoing', this)">🟢 Ongoing</button>
           <button class="filter-pill" onclick="setFilter('Completed', this)">🔵 Completed</button>
         </div>
@@ -516,7 +534,7 @@
       <!-- POPULAR TOP 10 SECTION (DAY / WEEK / MONTH) -->
       <div id="popularSection" class="popular-section">
         <div class="pop-header">
-          <h2>🔥 လူဖတ်အများဆုံး (Top 10)</h2>
+          <h2 id="popSectionTitle">🔥 လူဖတ်အများဆုံး (Top 10)</h2>
           <div class="pop-tabs">
             <button class="pop-tab-btn active" onclick="setPopularTab('day', this)">Day</button>
             <button class="pop-tab-btn" onclick="setPopularTab('week', this)">Week</button>
@@ -533,10 +551,10 @@
     <div class="topbar-wrap">
       <div class="topbar">
         <div class="topbar-left">
-          <button class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
+          <button id="detailBackBtn" class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
           <strong id="detailTopTitle" style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Manhwa</strong>
         </div>
-        <button class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
+        <button id="detailVipBtn" class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
       </div>
     </div>
 
@@ -560,12 +578,12 @@
       </div>
 
       <div id="detailDescCard" class="card">
-        <h3 style="font-size:14px; margin-bottom:8px; color:var(--muted);">📖 ဇာတ်လမ်းအကျဉ်း</h3>
+        <h3 id="detailDescHeading" style="font-size:14px; margin-bottom:8px; color:var(--muted);">📖 ဇာတ်လမ်းအကျဉ်း</h3>
         <p id="detailDesc" style="font-size:13.5px; line-height:1.6; color:#cbd5e1;"></p>
       </div>
 
       <div class="section-head" style="margin-top:6px;">
-        <h2>📑 အခန်းစာရင်းများ</h2>
+        <h2 id="detailChapHeading">📑 အခန်းစာရင်းများ</h2>
         <span id="detailChapCount" class="section-count"></span>
       </div>
       <div id="detailChapters"></div>
@@ -591,6 +609,15 @@
         <span>❄️ နှင်းကျတာ ပိတ်မည်</span>
       </button>
 
+      <!-- LANGUAGE SWITCHER (MM / ENG) -->
+      <div class="lang-row">
+        <span>🌐 Language</span>
+        <div class="lang-switch">
+          <button id="langBtnMy" type="button" class="lang-btn active" onclick="setLanguage('my')">MM</button>
+          <button id="langBtnEn" type="button" class="lang-btn" onclick="setLanguage('en')">ENG</button>
+        </div>
+      </div>
+
       <div class="drawer-divider"></div>
 
       <div id="drawerAuthArea"></div>
@@ -608,7 +635,7 @@
           </div>
           <div style="margin-top:6px;" id="hostRoleBadge"></div>
         </div>
-        <button class="btn-outline" onclick="closeTopUi()">Website သို့ပြန်မည်</button>
+        <button id="hostBackBtn" class="btn-outline" onclick="closeTopUi()">Website သို့ပြန်မည်</button>
       </div>
     </div>
 
@@ -685,7 +712,7 @@
   <!-- FULLSCREEN READER VIEW -->
   <div id="readerView" class="hidden">
     <div id="readerBar" class="reader-bar">
-      <button class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
+      <button id="readerBackBtn" class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
       <strong id="readerTitle" style="font-size:14px;">Chapter</strong>
       <div style="width:70px;"></div>
     </div>
@@ -819,6 +846,169 @@
     let activeManageBookId = null;
     let lastReaderScroll = 0;
     let snowEnabled = localStorage.getItem("copy_arts_snow") !== "off";
+    let currentLang = localStorage.getItem("copy_arts_lang") || "my";
+
+    /* TRANSLATIONS (MYANMAR / ENGLISH) */
+    const I18N = {
+      my: {
+        vipTop: "🎄 VIP ဝင်ရန်",
+        xmasStrip: "🎄 Merry Christmas! ပျော်ရွှင်ဖွယ် ခရစ္စမတ်ရာသီလေး ဖြစ်ပါစေ ❄️",
+        searchPlaceholder: "Manhwa နာမည် သို့မဟုတ် Genre ရှာရန်...",
+        filterAll: "🎄 အားလုံး",
+        filterTop: "⭐ Rating အမြင့်ဆုံး",
+        secAll: "🎁 နောက်ဆုံးတင်ထားသော Manhwa များ",
+        secTop: "⭐ Rating အမြင့်ဆုံး Manhwa များ",
+        secOngoing: "🟢 Ongoing Manhwa များ",
+        secCompleted: "🔵 Completed Manhwa များ",
+        secBookmarks: "🔖 သိမ်းဆည်းထားသော Manhwa များ",
+        popTitle: "🔥 လူဖတ်အများဆုံး (Top 10)",
+        back: "← ပြန်ထွက်မည်",
+        backToSite: "Website သို့ပြန်မည်",
+        readNow: "အခုဖတ်မည် →",
+        readFirst: "▶ ဖတ်မည်",
+        noChapsShort: "အခန်းမရှိသေးပါ",
+        bookmarkAdd: "🔖 Bookmark သိမ်းမည်",
+        bookmarkSaved: "✅ Bookmark သိမ်းပြီး",
+        bookmarkAddedToast: "🔖 Bookmark သိမ်းဆည်းပြီးပါပြီ",
+        bookmarkRemovedToast: "Bookmark မှ ဖြုတ်ပြီးပါပြီ",
+        synopsis: "📖 ဇာတ်လမ်းအကျဉ်း",
+        chapterList: "📑 အခန်းစာရင်းများ",
+        loadingChaps: "အခန်းများ ခေါ်နေသည်...",
+        noChaps: "အခန်းများ မတင်ရသေးပါ။",
+        noBooks: "Manhwa စာအုပ်များ မရှိသေးပါ။",
+        noBookmarks: "Bookmark သိမ်းထားသော Manhwa မရှိသေးပါ။",
+        goHomeBtn: "Home သို့ပြန်သွားမည်",
+        goHomeReader: "🏠 Home သို့ပြန်သွားမည်",
+        lastChapter: "နောက်ဆုံးအခန်း ဖြစ်ပါသည်",
+        noImages: "ပုံများ မရှိပါ။",
+        snowOff: "❄️ နှင်းကျတာ ပိတ်မည်",
+        snowOn: "❄️ နှင်းကျတာ ဖွင့်မည်",
+        snowOnToast: "❄️ နှင်းကျတာ ဖွင့်ပြီးပါပြီ",
+        snowOffToast: "နှင်းကျတာ ပိတ်ပြီးပါပြီ",
+        gmailLogin: "📧 Gmail ဖြင့်ဝင်ရန်",
+        logout: "🚪 အကောင့်မှ ထွက်မည်",
+        bookUnit: "အုပ်",
+        chapUnit: "ပိုင်း",
+        viewUnit: "ကြိမ်",
+        popEmptyDay: "ယနေ့အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
+        popEmptyWeek: "ယခုအပတ်အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
+        popEmptyMonth: "ယခုလအတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
+        vipLockedTitle: "👑 VIP အခန်းဖြစ်ပါသည်",
+        vipLockedDesc: "ဤအခန်းကို ဖတ်ရှုရန် VIP Member ဖြစ်ရန် လိုအပ်ပါသည်။ VIP ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။",
+        vipActiveTitle: "👑 VIP Member ဖြစ်ပြီးပါပြီ",
+        vipStaffDesc: "သင်သည် Host / Admin ဖြစ်သောကြောင့် အခန်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။",
+        vipJoinTitle: "🎄 VIP ဝင်ရန်",
+        vipJoinDesc: "VIP Member ဝယ်ယူပြီး အပိုင်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။",
+        tgContact: (u) => `Telegram (@${u}) သို့ ဆက်သွယ်မည်`,
+        tgNone: "Telegram အကောင့် မထည့်ရသေးပါ",
+        vipExpDesc: (d) => `သင်၏ VIP သက်တမ်းသည် ${d} အထိ ရှိပါသည်။ သက်တမ်းတိုးလိုပါက Telegram သို့ ဆက်သွယ်ပါ။`
+      },
+      en: {
+        vipTop: "🎄 Join VIP",
+        xmasStrip: "🎄 Merry Christmas! Wishing you a joyful holiday season ❄️",
+        searchPlaceholder: "Search Manhwa title or genre...",
+        filterAll: "🎄 All",
+        filterTop: "⭐ Top Rated",
+        secAll: "🎁 Latest Updated Manhwa",
+        secTop: "⭐ Top Rated Manhwa",
+        secOngoing: "🟢 Ongoing Manhwa",
+        secCompleted: "🔵 Completed Manhwa",
+        secBookmarks: "🔖 Bookmarked Manhwa",
+        popTitle: "🔥 Most Popular (Top 10)",
+        back: "← Back",
+        backToSite: "Back to Website",
+        readNow: "Read Now →",
+        readFirst: "▶ Read",
+        noChapsShort: "No Chapters",
+        bookmarkAdd: "🔖 Bookmark",
+        bookmarkSaved: "✅ Bookmarked",
+        bookmarkAddedToast: "🔖 Added to Bookmarks",
+        bookmarkRemovedToast: "Removed from Bookmarks",
+        synopsis: "📖 Synopsis",
+        chapterList: "📑 Chapters",
+        loadingChaps: "Loading chapters...",
+        noChaps: "No chapters available yet.",
+        noBooks: "No Manhwa available yet.",
+        noBookmarks: "No bookmarked Manhwa yet.",
+        goHomeBtn: "Back to Home",
+        goHomeReader: "🏠 Back to Home",
+        lastChapter: "You've reached the latest chapter",
+        noImages: "No pages found.",
+        snowOff: "❄️ Turn Off Snow",
+        snowOn: "❄️ Turn On Snow",
+        snowOnToast: "❄️ Snowfall enabled",
+        snowOffToast: "Snowfall disabled",
+        gmailLogin: "📧 Sign in with Gmail",
+        logout: "🚪 Sign Out",
+        bookUnit: "titles",
+        chapUnit: "chapters",
+        viewUnit: "views",
+        popEmptyDay: "No reading records for today yet.",
+        popEmptyWeek: "No reading records for this week yet.",
+        popEmptyMonth: "No reading records for this month yet.",
+        vipLockedTitle: "👑 VIP Chapter",
+        vipLockedDesc: "This chapter is for VIP Members only. Contact our Telegram below to purchase VIP.",
+        vipActiveTitle: "👑 You are a VIP Member",
+        vipStaffDesc: "As Host / Admin, you have unlimited access to all chapters.",
+        vipJoinTitle: "🎄 Join VIP",
+        vipJoinDesc: "Become a VIP Member to unlock all chapters. Contact our Telegram below.",
+        tgContact: (u) => `Contact Telegram (@${u})`,
+        tgNone: "Telegram account not set yet",
+        vipExpDesc: (d) => `Your VIP membership is active until ${d}. Contact Telegram to renew.`
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.my[key] || key;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "my";
+      localStorage.setItem("copy_arts_lang", currentLang);
+      applyLanguage();
+      toast(currentLang === "en" ? "🌐 Language switched to English" : "🌐 မြန်မာဘာသာသို့ ပြောင်းပြီးပါပြီ");
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      document.getElementById("langBtnMy").classList.toggle("active", currentLang === "my");
+      document.getElementById("langBtnEn").classList.toggle("active", currentLang === "en");
+
+      document.getElementById("topVipBtn").textContent = t("vipTop");
+      document.getElementById("detailVipBtn").textContent = t("vipTop");
+      document.getElementById("xmasStripText").textContent = t("xmasStrip");
+      document.getElementById("searchInput").placeholder = t("searchPlaceholder");
+      document.getElementById("filterAllBtn").textContent = t("filterAll");
+      document.getElementById("filterTopBtn").textContent = t("filterTop");
+      document.getElementById("popSectionTitle").textContent = t("popTitle");
+      document.getElementById("detailBackBtn").textContent = t("back");
+      document.getElementById("readerBackBtn").textContent = t("back");
+      document.getElementById("hostBackBtn").textContent = t("backToSite");
+      document.getElementById("detailDescHeading").textContent = t("synopsis");
+      document.getElementById("detailChapHeading").textContent = t("chapterList");
+
+      updateSectionTitle();
+      updateSnowVisibility();
+      renderDrawerAuth();
+      renderHero();
+      renderFilteredBooks();
+      renderPopularList();
+      if (activeDetailBookId) updateDetailBookmarkBtn();
+    }
+
+    function updateSectionTitle() {
+      if (currentPageMode === "bookmarks") {
+        document.getElementById("sectionTitle").textContent = t("secBookmarks");
+      } else {
+        const titles = {
+          all: t("secAll"),
+          top: t("secTop"),
+          Ongoing: t("secOngoing"),
+          Completed: t("secCompleted")
+        };
+        document.getElementById("sectionTitle").textContent = titles[currentFilter] || titles.all;
+      }
+    }
 
     /* CHRISTMAS LIGHTS & SNOWFALL INIT */
     (function initChristmasDecor() {
@@ -849,7 +1039,7 @@
       snowEnabled = !snowEnabled;
       localStorage.setItem("copy_arts_snow", snowEnabled ? "on" : "off");
       updateSnowVisibility();
-      toast(snowEnabled ? "❄️ နှင်းကျတာ ဖွင့်ပြီးပါပြီ" : "နှင်းကျတာ ပိတ်ပြီးပါပြီ");
+      toast(snowEnabled ? t("snowOnToast") : t("snowOffToast"));
     }
 
     function updateSnowVisibility() {
@@ -857,7 +1047,7 @@
       document.getElementById("snowContainer").classList.toggle("hidden", !snowEnabled || inReader);
       const btn = document.getElementById("menuSnowBtn");
       if (btn) {
-        btn.innerHTML = snowEnabled ? `<span>❄️ နှင်းကျတာ ပိတ်မည်</span>` : `<span>❄️ နှင်းကျတာ ဖွင့်မည်</span>`;
+        btn.innerHTML = `<span>${snowEnabled ? t("snowOff") : t("snowOn")}</span>`;
       }
     }
 
@@ -889,10 +1079,10 @@
       let list = getBookmarks();
       if (list.includes(id)) {
         list = list.filter(x => x !== id);
-        toast("Bookmark မှ ဖြုတ်ပြီးပါပြီ");
+        toast(t("bookmarkRemovedToast"));
       } else {
         list.push(id);
-        toast("🔖 Bookmark သိမ်းဆည်းပြီးပါပြီ");
+        toast(t("bookmarkAddedToast"));
       }
       saveBookmarks(list);
       updateDetailBookmarkBtn();
@@ -903,10 +1093,10 @@
       const btn = document.getElementById("detailBookmarkBtn");
       if (isBookmarked(activeDetailBookId)) {
         btn.className = "btn-gold";
-        btn.textContent = "✅ Bookmark သိမ်းပြီး";
+        btn.textContent = t("bookmarkSaved");
       } else {
         btn.className = "btn-outline";
-        btn.textContent = "🔖 Bookmark သိမ်းမည်";
+        btn.textContent = t("bookmarkAdd");
       }
     }
 
@@ -1006,17 +1196,7 @@
       document.getElementById("menuHomeBtn").classList.toggle("active", mode === "home");
       document.getElementById("menuBookmarkBtn").classList.toggle("active", mode === "bookmarks");
 
-      if (mode === "bookmarks") {
-        document.getElementById("sectionTitle").textContent = "🔖 သိမ်းဆည်းထားသော Manhwa များ";
-      } else {
-        const titles = {
-          all: "🎁 နောက်ဆုံးတင်ထားသော Manhwa များ",
-          top: "⭐ Rating အမြင့်ဆုံး Manhwa များ",
-          Ongoing: "🟢 Ongoing Manhwa များ",
-          Completed: "🔵 Completed Manhwa များ"
-        };
-        document.getElementById("sectionTitle").textContent = titles[currentFilter] || titles.all;
-      }
+      updateSectionTitle();
       renderFilteredBooks();
     }
 
@@ -1027,20 +1207,20 @@
       const btn = document.getElementById("vipTelegramBtn");
 
       if (isLockedChapter) {
-        titleEl.textContent = "👑 VIP အခန်းဖြစ်ပါသည်";
-        descEl.textContent = "ဤအခန်းကို ဖတ်ရှုရန် VIP Member ဖြစ်ရန် လိုအပ်ပါသည်။ VIP ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။";
+        titleEl.textContent = t("vipLockedTitle");
+        descEl.textContent = t("vipLockedDesc");
       } else if (isVipActive() && currentUser) {
-        titleEl.textContent = "👑 VIP Member ဖြစ်ပြီးပါပြီ";
+        titleEl.textContent = t("vipActiveTitle");
         descEl.textContent = isStaff()
-          ? "သင်သည် Host / Admin ဖြစ်သောကြောင့် အခန်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။"
-          : `သင်၏ VIP သက်တမ်းသည် ${new Date(currentProfile.vip_until).toLocaleDateString()} အထိ ရှိပါသည်။ သက်တမ်းတိုးလိုပါက Telegram သို့ ဆက်သွယ်ပါ။`;
+          ? t("vipStaffDesc")
+          : t("vipExpDesc")(new Date(currentProfile.vip_until).toLocaleDateString());
       } else {
-        titleEl.textContent = "🎄 VIP ဝင်ရန်";
-        descEl.textContent = "VIP Member ဝယ်ယူပြီး အပိုင်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။";
+        titleEl.textContent = t("vipJoinTitle");
+        descEl.textContent = t("vipJoinDesc");
       }
 
       btn.href = cleanUser ? `https://t.me/${cleanUser}` : "#";
-      btn.textContent = cleanUser ? `Telegram (@${cleanUser}) သို့ ဆက်သွယ်မည်` : "Telegram အကောင့် မထည့်ရသေးပါ";
+      btn.textContent = cleanUser ? t("tgContact")(cleanUser) : t("tgNone");
       pushUi("vipModal");
     }
 
@@ -1049,10 +1229,10 @@
     }
 
     function toast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3000);
+      const tEl = document.getElementById("toast");
+      tEl.textContent = msg;
+      tEl.classList.add("show");
+      setTimeout(() => tEl.classList.remove("show"), 3000);
     }
 
     async function uploadImageFile(file, folder) {
@@ -1105,6 +1285,7 @@
 
     async function init() {
       updateBookmarkBadge();
+      applyLanguage();
       await loadSettings();
       await loadBooks();
 
@@ -1181,7 +1362,7 @@
       if (!currentUser) {
         area.innerHTML = `
           <button id="gmailLoginBtn" type="button" class="drawer-item" onclick="loginGoogle()" style="background:rgba(225,29,72,0.16); color:#fda4af; border:1px solid rgba(225,29,72,0.35);">
-            <span>📧 Gmail ဖြင့်ဝင်ရန်</span>
+            <span>${t("gmailLogin")}</span>
           </button>
         `;
         return;
@@ -1202,7 +1383,7 @@
       }
       html += `
         <button type="button" class="drawer-item" onclick="logout()" style="color:#f87171;">
-          <span>🚪 အကောင့်မှ ထွက်မည်</span>
+          <span>${t("logout")}</span>
         </button>
       `;
       area.innerHTML = html;
@@ -1244,7 +1425,7 @@
     function renderPopularList() {
       const wrap = document.getElementById("popularList");
       if (!allBooks.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Manhwa စာအုပ်များ မရှိသေးပါ။</div>`;
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("noBooks")}</div>`;
         return;
       }
 
@@ -1270,8 +1451,12 @@
         .slice(0, 10);
 
       if (!ranked.length) {
-        const label = currentPopularTab === "day" ? "ယနေ့" : currentPopularTab === "week" ? "ယခုအပတ်" : "ယခုလ";
-        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">${label}အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။</div>`;
+        const emptyMsg = currentPopularTab === "day"
+          ? t("popEmptyDay")
+          : currentPopularTab === "week"
+            ? t("popEmptyWeek")
+            : t("popEmptyMonth");
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">${emptyMsg}</div>`;
         return;
       }
 
@@ -1288,7 +1473,7 @@
               <div class="pop-meta">
                 <span style="color:var(--gold);">⭐ ${Number(b.rating ?? 5).toFixed(1)}</span>
                 <span>•</span>
-                <span>👁️ ${item.views} ကြိမ်</span>
+                <span>👁️ ${item.views} ${t("viewUnit")}</span>
               </div>
             </div>
           </div>
@@ -1345,7 +1530,7 @@
             <span class="hero-tag">🎄 Featured • ⭐ ${Number(featured.rating ?? 5).toFixed(1)}</span>
             <div class="hero-title">${featured.title}</div>
             <div class="hero-meta">${featured.genre || 'Manhwa'} • ${featured.status || 'Ongoing'}</div>
-            <button class="btn-primary btn-sm">အခုဖတ်မည် →</button>
+            <button class="btn-primary btn-sm">${t("readNow")}</button>
           </div>
         </div>
       `;
@@ -1361,13 +1546,7 @@
       currentPage = 1;
       document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      const titles = {
-        all: "🎁 နောက်ဆုံးတင်ထားသော Manhwa များ",
-        top: "⭐ Rating အမြင့်ဆုံး Manhwa များ",
-        Ongoing: "🟢 Ongoing Manhwa များ",
-        Completed: "🔵 Completed Manhwa များ"
-      };
-      document.getElementById("sectionTitle").textContent = titles[filter] || titles.all;
+      updateSectionTitle();
       renderFilteredBooks();
     }
 
@@ -1420,8 +1599,8 @@
       if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
 
       document.getElementById("bookCount").textContent = totalPages > 1
-        ? `${list.length} အုပ် (Page ${currentPage}/${totalPages})`
-        : `${list.length} အုပ်`;
+        ? `${list.length} ${t("bookUnit")} (Page ${currentPage}/${totalPages})`
+        : `${list.length} ${t("bookUnit")}`;
 
       const grid = document.getElementById("manhwaGrid");
       const empty = document.getElementById("emptyPublic");
@@ -1430,8 +1609,8 @@
         grid.innerHTML = "";
         empty.classList.remove("hidden");
         empty.innerHTML = currentPageMode === "bookmarks"
-          ? `Bookmark သိမ်းထားသော Manhwa မရှိသေးပါ။<br><button class="btn-primary btn-sm" style="margin-top:12px;" onclick="switchPublicPage('home')">Home သို့ပြန်သွားမည်</button>`
-          : "Manhwa စာအုပ်များ မရှိသေးပါ။";
+          ? `${t("noBookmarks")}<br><button class="btn-primary btn-sm" style="margin-top:12px;" onclick="switchPublicPage('home')">${t("goHomeBtn")}</button>`
+          : t("noBooks");
         renderPagination(0);
         return;
       }
@@ -1492,7 +1671,7 @@
       updateDetailBookmarkBtn();
 
       const list = document.getElementById("detailChapters");
-      list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">အခန်းများ ခေါ်နေသည်...</div>`;
+      list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("loadingChaps")}</div>`;
       document.getElementById("detailChapCount").textContent = "";
       document.getElementById("detailReadFirstBtn").disabled = true;
 
@@ -1501,16 +1680,16 @@
 
       const { data: chapters } = await sb.from("manhwa_chapters").select("*").eq("manhwa_id", bookId).order("chapter_number", { ascending: true });
       currentBookChapters = chapters || [];
-      document.getElementById("detailChapCount").textContent = `${currentBookChapters.length} ပိုင်း`;
+      document.getElementById("detailChapCount").textContent = `${currentBookChapters.length} ${t("chapUnit")}`;
 
       const readBtn = document.getElementById("detailReadFirstBtn");
       if (!currentBookChapters.length) {
         readBtn.disabled = true;
-        readBtn.textContent = "အခန်းမရှိသေးပါ";
-        list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">အခန်းများ မတင်ရသေးပါ။</div>`;
+        readBtn.textContent = t("noChapsShort");
+        list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("noChaps")}</div>`;
       } else {
         readBtn.disabled = false;
-        readBtn.textContent = `▶ ဖတ်မည် (Ch. ${currentBookChapters[0].chapter_number})`;
+        readBtn.textContent = `${t("readFirst")} (Ch. ${currentBookChapters[0].chapter_number})`;
         list.innerHTML = currentBookChapters.map((c, idx) => `
           <div class="chapter-card" onclick="openChapterByIndex(${idx})">
             <div>
@@ -1544,7 +1723,7 @@
       const pages = Array.isArray(chap.pages) ? chap.pages : [];
       document.getElementById("readerPages").innerHTML = pages.length
         ? pages.map(url => `<img src="${url}" loading="lazy" />`).join("")
-        : `<p style="color:var(--muted); font-size:14px; padding:80px 16px; text-align:center;">ပုံများ မရှိပါ။</p>`;
+        : `<p style="color:var(--muted); font-size:14px; padding:80px 16px; text-align:center;">${t("noImages")}</p>`;
 
       const prevChap = currentBookChapters[idx - 1];
       const nextChap = currentBookChapters[idx + 1];
@@ -1560,7 +1739,7 @@
         `;
       } else if (prevChap) {
         navHtml = `
-          <p style="color:var(--muted); font-size:13px; margin-bottom:2px;">နောက်ဆုံးအခန်း ဖြစ်ပါသည်</p>
+          <p style="color:var(--muted); font-size:13px; margin-bottom:2px;">${t("lastChapter")}</p>
           <button class="btn-outline" style="width:100%; padding:13px; font-size:14px;" onclick="openChapterByIndex(${idx - 1}, true)">← Prev Chapter (Chapter ${prevChap.chapter_number})</button>
         `;
       } else if (nextChap) {
@@ -1568,12 +1747,12 @@
           <button class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="openChapterByIndex(${idx + 1}, true)">Next Chapter (Chapter ${nextChap.chapter_number}) →</button>
         `;
       } else {
-        navHtml = `<p style="color:var(--muted); font-size:13px; margin-bottom:2px;">နောက်ဆုံးအခန်း ဖြစ်ပါသည်</p>`;
+        navHtml = `<p style="color:var(--muted); font-size:13px; margin-bottom:2px;">${t("lastChapter")}</p>`;
       }
 
       footer.innerHTML = `
         ${navHtml}
-        <button class="btn-outline" style="width:100%; padding:12px;" onclick="goHome()">🏠 Home သို့ပြန်သွားမည်</button>
+        <button class="btn-outline" style="width:100%; padding:12px;" onclick="goHome()">${t("goHomeReader")}</button>
       `;
 
       const rv = document.getElementById("readerView");
@@ -1598,8 +1777,8 @@
     function switchTab(name, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      ["books", "users", "settings"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      ["books", "users", "settings"].forEach(tName => {
+        document.getElementById("tab-" + tName).classList.toggle("hidden", tName !== name);
       });
     }
 
