@@ -1138,9 +1138,26 @@
       location.reload();
     }
 
+    /* SORT BY LATEST CHAPTER UPLOAD OR BOOK CREATION */
     async function loadBooks() {
-      const { data } = await sb.from("manhwa_list").select("*").order("created_at", { ascending: false });
-      allBooks = data || [];
+      const [{ data: books }, { data: chaps }] = await Promise.all([
+        sb.from("manhwa_list").select("*").order("created_at", { ascending: false }),
+        sb.from("manhwa_chapters").select("manhwa_id, created_at").order("created_at", { ascending: false })
+      ]);
+
+      const latestChapTime = {};
+      (chaps || []).forEach(c => {
+        if (!latestChapTime[c.manhwa_id] && c.created_at) {
+          latestChapTime[c.manhwa_id] = new Date(c.created_at).getTime();
+        }
+      });
+
+      allBooks = (books || []).sort((a, b) => {
+        const timeA = Math.max(new Date(a.created_at || 0).getTime(), latestChapTime[a.id] || 0);
+        const timeB = Math.max(new Date(b.created_at || 0).getTime(), latestChapTime[b.id] || 0);
+        return timeB - timeA;
+      });
+
       renderHero();
       renderFilteredBooks();
     }
@@ -1560,6 +1577,7 @@
         if (error) throw error;
         closeTopUi();
         toast("အခန်းအသစ် ထည့်ပြီးပါပြီ");
+        loadHostBooks();
         if (uiStack.includes("manageChaptersModal")) loadManageChaptersList();
       } catch (err) {
         toast("အခန်းသိမ်း၍မရပါ: " + err.message);
