@@ -217,7 +217,7 @@
     }
     .drawer-user-box strong { color: var(--text); display: block; margin-bottom: 3px; word-break: break-all; }
 
-    /* HERO BANNER (Always white text over dark image overlay) */
+    /* HERO BANNER */
     .hero-banner {
       position: relative; border-radius: 18px; overflow: hidden;
       border: 1px solid rgba(245, 158, 11, 0.4); margin-bottom: 16px;
@@ -478,7 +478,7 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
-    /* FULLSCREEN SEAMLESS READER (Always dark for reading comfort) */
+    /* FULLSCREEN SEAMLESS READER */
     #readerView {
       position: fixed; inset: 0; background: #000; z-index: 80;
       overflow-y: auto; -webkit-overflow-scrolling: touch; color: #f8fafc;
@@ -902,6 +902,25 @@
     let currentLang = localStorage.getItem("copy_arts_lang") || "my";
     let currentTheme = localStorage.getItem("copy_arts_theme") || "light";
 
+    /* LOCAL BACKUP FOR VIEWS */
+    function getLocalViews() {
+      try {
+        const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+        const arr = JSON.parse(localStorage.getItem("copy_arts_local_views") || "[]");
+        return arr.filter(v => v && new Date(v.viewed_at).getTime() >= cutoff);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalView(bookId, nowIso) {
+      try {
+        const arr = getLocalViews();
+        arr.push({ manhwa_id: Number(bookId), viewed_at: nowIso });
+        localStorage.setItem("copy_arts_local_views", JSON.stringify(arr.slice(-500)));
+      } catch {}
+    }
+
     /* THEME (LIGHT DEFAULT / DARK MODE) */
     function applyTheme() {
       const isDark = currentTheme === "dark";
@@ -962,7 +981,6 @@
         logout: "🚪 အကောင့်မှ ထွက်မည်",
         bookUnit: "အုပ်",
         chapUnit: "ပိုင်း",
-        viewUnit: "ကြိမ်",
         popEmptyDay: "ယနေ့အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         popEmptyWeek: "ယခုအပတ်အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         popEmptyMonth: "ယခုလအတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
@@ -1015,7 +1033,6 @@
         logout: "🚪 Sign Out",
         bookUnit: "titles",
         chapUnit: "chapters",
-        viewUnit: "views",
         popEmptyDay: "No reading records for today yet.",
         popEmptyWeek: "No reading records for this week yet.",
         popEmptyMonth: "No reading records for this month yet.",
@@ -1481,11 +1498,12 @@
 
     /* RECORD & LOAD VIEWS FOR DAY / WEEK / MONTH TOP 10 */
     async function recordManhwaView(bookId) {
+      const nowIso = new Date().toISOString();
+      recentViews.push({ manhwa_id: Number(bookId), viewed_at: nowIso });
+      saveLocalView(bookId, nowIso);
+      renderPopularList();
       try {
-        const nowIso = new Date().toISOString();
-        recentViews.push({ manhwa_id: Number(bookId), viewed_at: nowIso });
-        renderPopularList();
-        await sb.from("manhwa_views").insert({ manhwa_id: Number(bookId) });
+        await sb.from("manhwa_views").insert({ manhwa_id: Number(bookId), viewed_at: nowIso });
       } catch (e) {}
     }
 
@@ -1546,8 +1564,6 @@
               <div class="pop-title">${b.title}</div>
               <div class="pop-meta">
                 <span style="color:var(--gold);">⭐ ${Number(b.rating ?? 5).toFixed(1)}</span>
-                <span>•</span>
-                <span>👁️ ${item.views} ${t("viewUnit")}</span>
               </div>
             </div>
           </div>
@@ -1565,7 +1581,8 @@
         sb.from("manhwa_views").select("manhwa_id, viewed_at").gte("viewed_at", monthAgoIso)
       ]);
 
-      recentViews = views || [];
+      const dbViews = views || [];
+      recentViews = dbViews.length > 0 ? dbViews : getLocalViews();
 
       const latestChapTime = {};
       (chaps || []).forEach(c => {
