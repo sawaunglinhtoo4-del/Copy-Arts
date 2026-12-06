@@ -727,14 +727,26 @@
       <!-- TAB 2: USERS -->
       <div id="tab-users" class="hidden">
         <div class="card">
-          <h3 id="hostUserCardTitle" style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် Coin / Admin ပေးရန်</h3>
+          <h3 id="hostUserCardTitle" style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် VIP / Coin / Admin ပေးရန်</h3>
           <div class="form-group">
             <label id="lblTargetGmail">အသုံးပြုသူ Gmail</label>
             <input id="targetGmail" type="email" placeholder="example@gmail.com" />
           </div>
 
-          <!-- COIN MANAGEMENT FOR HOST & ADMIN -->
+          <!-- VIP MANAGEMENT (HOST / ADMIN ONLY) -->
           <div style="margin-bottom:14px;">
+            <div class="form-group" style="margin-bottom:10px;">
+              <label id="lblVipMonths">👑 VIP သက်တမ်း ရွေးချယ်ရန် (၁ လ မှ ၂ နှစ်အထိ)</label>
+              <select id="vipMonthsSelect"></select>
+            </div>
+            <div class="btn-grid-2">
+              <button id="btnGiveVip" class="btn-success" style="padding:11px;" onclick="handleVipByGmail(true)">👑 VIP ပေးမည်</button>
+              <button id="btnRemoveVip" class="btn-outline" style="padding:11px;" onclick="handleVipByGmail(false)">VIP ဖြုတ်မည်</button>
+            </div>
+          </div>
+
+          <!-- COIN MANAGEMENT FOR HOST & ADMIN -->
+          <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
             <div class="form-group" style="margin-bottom:10px;">
               <label id="lblCoinAmount">🪙 Coin အရေအတွက် ထည့်ရန် / နှုတ်ရန်</label>
               <input id="targetCoinAmount" type="number" min="1" placeholder="ဥပမာ - 100" />
@@ -967,6 +979,33 @@
       );
     }
 
+    /* POPULATE VIP MONTHS (1 TO 24 MONTHS) */
+    function populateVipMonths() {
+      const sel = document.getElementById("vipMonthsSelect");
+      if (!sel) return;
+      const prev = sel.value || "1";
+      sel.innerHTML = "";
+      for (let m = 1; m <= 24; m++) {
+        let label = "";
+        if (currentLang === "en") {
+          if (m === 12) label = "1 Year (12 Months)";
+          else if (m === 24) label = "2 Years (24 Months)";
+          else if (m > 12) label = `1 Year ${m - 12} Mo (${m} Months)`;
+          else label = m === 1 ? "1 Month" : `${m} Months`;
+        } else {
+          if (m === 12) label = "၁ နှစ် (12 လ)";
+          else if (m === 24) label = "၂ နှစ် (24 လ)";
+          else if (m > 12) label = `၁ နှစ် ${m - 12} လ (${m} လ)`;
+          else label = `${m} လ`;
+        }
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      }
+      sel.value = prev;
+    }
+
     /* TRANSLATIONS (MYANMAR / ENGLISH) */
     const I18N = {
       my: {
@@ -1032,8 +1071,13 @@
         btnAddChapShort: "+ အခန်း",
         btnEdit: "ပြင်",
         btnDelete: "ဖျက်",
-        hostUserCardTitle: "Gmail ဖြင့် Coin / Admin ပေးရန်",
+        hostUserCardTitle: "Gmail ဖြင့် VIP / Coin / Admin ပေးရန်",
         lblTargetGmail: "အသုံးပြုသူ Gmail",
+        lblVipMonths: "👑 VIP သက်တမ်း ရွေးချယ်ရန် (၁ လ မှ ၂ နှစ်အထိ)",
+        btnGiveVip: "👑 VIP ပေးမည်",
+        btnRemoveVip: "VIP ဖြုတ်မည်",
+        btnRemoveVipSm: "VIP ဖြုတ်",
+        vipUntilLabel: (d) => `👑 VIP (${d} ထိ)`,
         lblCoinAmount: "🪙 Coin အရေအတွက် ထည့်ရန် / နှုတ်ရန်",
         phCoinAmount: "ဥပမာ - 100",
         btnAddCoin: "🪙 Coin ထည့်မည် (+)",
@@ -1092,6 +1136,9 @@
         toastInvalidCoins: "Coin အရေအတွက် မှန်ကန်စွာ ထည့်ပါ",
         toastGmailSelected: "Gmail ရွေးချယ်ပြီးပါပြီ",
         toastCannotChangeHost: "Main Host ကို ပြောင်းလဲ၍မရပါ",
+        toastVipGiven: (e, m) => `${e} ကို VIP ${m} လ ပေးပြီးပါပြီ`,
+        toastVipRemoved: (e) => `${e} ၏ VIP ကို ဖြုတ်ပြီးပါပြီ`,
+        toastVipRemovedSimple: "VIP ဖြုတ်ပြီးပါပြီ",
         toastAdminAdded: (e) => `${e} ကို Admin ခန့်ပြီးပါပြီ`,
         toastAdminRemoved: (e) => `${e} ၏ Admin ကို ဖြုတ်ပြီးပါပြီ`,
         toastCoinsAdded: (e, a, n) => `🪙 ${e} ထံ Coin ${a} ထည့်ပြီးပါပြီ (စုစုပေါင်း: ${n})`,
@@ -1162,8 +1209,13 @@
         btnAddChapShort: "+ Chapter",
         btnEdit: "Edit",
         btnDelete: "Delete",
-        hostUserCardTitle: "Manage Coins & Admin by Gmail",
+        hostUserCardTitle: "Manage VIP, Coins & Admin by Gmail",
         lblTargetGmail: "User Gmail",
+        lblVipMonths: "👑 VIP Duration (1 Month to 2 Years)",
+        btnGiveVip: "👑 Give VIP",
+        btnRemoveVip: "Remove VIP",
+        btnRemoveVipSm: "Remove VIP",
+        vipUntilLabel: (d) => `👑 VIP (until ${d})`,
         lblCoinAmount: "🪙 Add / Deduct Coins",
         phCoinAmount: "e.g. 100",
         btnAddCoin: "🪙 Add Coins (+)",
@@ -1222,6 +1274,9 @@
         toastInvalidCoins: "Please enter a valid Coin amount",
         toastGmailSelected: "Gmail selected",
         toastCannotChangeHost: "Cannot modify Main Host",
+        toastVipGiven: (e, m) => `Granted ${m} month(s) VIP to ${e}`,
+        toastVipRemoved: (e) => `Removed VIP from ${e}`,
+        toastVipRemovedSimple: "VIP removed",
         toastAdminAdded: (e) => `${e} is now an Admin`,
         toastAdminRemoved: (e) => `Removed Admin from ${e}`,
         toastCoinsAdded: (e, a, n) => `🪙 Added ${a} Coins to ${e} (Total: ${n})`,
@@ -1268,6 +1323,10 @@
       document.getElementById("hostAddBookBtn").textContent = t("addNewManhwa");
       document.getElementById("hostUserCardTitle").textContent = t("hostUserCardTitle");
       document.getElementById("lblTargetGmail").textContent = t("lblTargetGmail");
+      document.getElementById("lblVipMonths").textContent = t("lblVipMonths");
+      document.getElementById("btnGiveVip").textContent = t("btnGiveVip");
+      document.getElementById("btnRemoveVip").textContent = t("btnRemoveVip");
+      populateVipMonths();
       document.getElementById("lblCoinAmount").textContent = t("lblCoinAmount");
       document.getElementById("targetCoinAmount").placeholder = t("phCoinAmount");
       document.getElementById("btnAddCoin").textContent = t("btnAddCoin");
@@ -1714,6 +1773,7 @@
           email: currentUser.email,
           display_name: currentUser.user_metadata?.full_name || currentUser.email,
           role: isMainHost ? "host" : "user",
+          vip_until: null,
           coins: 0
         };
       }
@@ -1726,6 +1786,12 @@
 
     function isMainHostUser() {
       return (currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL || currentProfile?.role === "host";
+    }
+
+    function isVipActive() {
+      if (isStaff()) return true;
+      if (!currentProfile?.vip_until) return false;
+      return new Date(currentProfile.vip_until) > new Date();
     }
 
     function renderDrawerAuth() {
@@ -2030,7 +2096,7 @@
       list.innerHTML = currentBookChapters.map((c, idx) => {
         let badgeHtml = `<span style="font-size:12px; font-weight:700; color:#16a34a;">Free</span>`;
         if (c.is_vip) {
-          if (isStaff() || unlockedChapterIds.has(Number(c.id))) {
+          if (isVipActive() || unlockedChapterIds.has(Number(c.id))) {
             badgeHtml = `<span class="badge badge-unlocked">🔓 Unlocked</span>`;
           } else {
             badgeHtml = `<span class="badge badge-vip">🔒 🪙 ${CHAPTER_COIN_COST}</span>`;
@@ -2100,7 +2166,7 @@
     function openChapterByIndex(idx, isSwitch = false) {
       const chap = currentBookChapters[idx];
       if (!chap) return;
-      if (chap.is_vip && !isStaff() && !unlockedChapterIds.has(Number(chap.id))) {
+      if (chap.is_vip && !isVipActive() && !unlockedChapterIds.has(Number(chap.id))) {
         openCoinModal(true, idx);
         return;
       }
@@ -2369,7 +2435,7 @@
       }
     }
 
-    /* GMAIL DIRECT COIN & ADMIN FUNCTIONS */
+    /* GMAIL DIRECT VIP, COIN & ADMIN FUNCTIONS */
     async function findUserByGmail() {
       const email = document.getElementById("targetGmail").value.trim().toLowerCase();
       if (!email) {
@@ -2382,6 +2448,32 @@
         return null;
       }
       return data;
+    }
+
+    async function handleVipByGmail(isGive) {
+      if (!isStaff()) return toast(t("toastNoPerm"));
+      const user = await findUserByGmail();
+      if (!user) return;
+      if (isGive) {
+        const months = parseInt(document.getElementById("vipMonthsSelect").value, 10) || 1;
+        const exp = new Date();
+        exp.setMonth(exp.getMonth() + months);
+        const { error } = await sb.from("app_users").update({ vip_until: exp.toISOString() }).eq("id", user.id);
+        if (error) return toast("Error: " + error.message);
+        toast(t("toastVipGiven")(user.email, months));
+      } else {
+        const { error } = await sb.from("app_users").update({ vip_until: null }).eq("id", user.id);
+        if (error) return toast("Error: " + error.message);
+        toast(t("toastVipRemoved")(user.email));
+      }
+      loadHostUsers();
+    }
+
+    async function quickRemoveVip(userId) {
+      const { error } = await sb.from("app_users").update({ vip_until: null }).eq("id", userId);
+      if (error) return toast("Error: " + error.message);
+      toast(t("toastVipRemovedSimple"));
+      loadHostUsers();
     }
 
     async function handleCoinsByGmail(mode) {
@@ -2439,6 +2531,10 @@
         return;
       }
       wrap.innerHTML = users.map(u => {
+        const isVip = u.vip_until && new Date(u.vip_until) > new Date();
+        const vipText = isVip
+          ? ` • ${t("vipUntilLabel")(new Date(u.vip_until).toLocaleDateString())}`
+          : "";
         const coinText = `🪙 ${Number(u.coins || 0)} Coins`;
         const roleBadge = u.role === "host"
           ? `<span class="badge badge-host">👑 Host</span>`
@@ -2453,11 +2549,12 @@
             <div class="row">
               <div>
                 <strong>${u.display_name || u.email}</strong> ${roleBadge}
-                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email} • <span style="color:var(--gold); font-weight:700;">${coinText}</span></div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email}${vipText} • <span style="color:var(--gold); font-weight:700;">${coinText}</span></div>
               </div>
             </div>
             <div class="actions">
               <button class="btn-outline btn-sm" onclick="selectGmail('${u.email}')">${t("btnSelectGmail")}</button>
+              ${!isHostRow && isVip ? `<button class="btn-danger btn-sm" onclick="quickRemoveVip('${u.id}')">${t("btnRemoveVipSm")}</button>` : ''}
               ${!isHostRow && isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user', '${u.email}')">${t("btnRemoveAdminSm")}</button>` : ''}
               ${!isHostRow && isMainHostUser() && u.role === 'user' ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin', '${u.email}')">${t("btnMakeAdminSm")}</button>` : ''}
             </div>
