@@ -138,7 +138,7 @@
     }
     .btn-primary:hover { filter: brightness(1.08); }
     .btn-vip-top {
-      background: linear-gradient(135deg, #dc2626, #f59e0b); color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
       padding: 7px 13px; font-size: 12.5px; border-radius: 9px; font-weight: 700;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); flex-shrink: 0;
     }
@@ -338,8 +338,7 @@
     .badge-host { background: rgba(245, 158, 11, 0.16); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-admin { background: rgba(59, 130, 246, 0.16); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.35); }
     body.dark-mode .badge-admin { color: #60a5fa; }
-    .badge-vip { background: rgba(244, 63, 94, 0.15); color: #e11d48; border: 1px solid rgba(244, 63, 94, 0.3); }
-    body.dark-mode .badge-vip { color: #fb7185; }
+    .badge-vip { background: rgba(245, 158, 11, 0.16); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-unlocked { background: rgba(22, 163, 74, 0.15); color: #16a34a; border: 1px solid rgba(22, 163, 74, 0.35); }
     body.dark-mode .badge-unlocked { color: #4ade80; }
 
@@ -554,7 +553,7 @@
             <span id="siteNameDisplay">Copy-Arts</span>
           </div>
         </div>
-        <button id="topVipBtn" class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
+        <button id="topCoinBtn" class="btn-vip-top" onclick="openCoinModal()">🪙 Coin ဝယ်ယူရန်</button>
       </div>
       <div class="xmas-lights" id="xmasLights"></div>
     </div>
@@ -616,7 +615,7 @@
           <button id="detailBackBtn" class="btn-outline btn-sm" onclick="closeTopUi()">← ပြန်ထွက်မည်</button>
           <strong id="detailTopTitle" style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Manhwa</strong>
         </div>
-        <button id="detailVipBtn" class="btn-vip-top" onclick="openVipContactModal()">🎄 VIP ဝင်ရန်</button>
+        <button id="detailCoinBtn" class="btn-vip-top" onclick="openCoinModal()">🪙 Coin ဝယ်ယူရန်</button>
       </div>
     </div>
 
@@ -712,14 +711,14 @@
 
     <div class="container">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('books', this)">စာအုပ်များ</button>
-        <button class="tab-btn" onclick="switchTab('users', this)">အသုံးပြုသူများ</button>
-        <button class="tab-btn" onclick="switchTab('settings', this)">ဆက်တင်</button>
+        <button id="tabBtnBooks" class="tab-btn active" onclick="switchTab('books', this)">စာအုပ်များ</button>
+        <button id="tabBtnUsers" class="tab-btn" onclick="switchTab('users', this)">အသုံးပြုသူများ</button>
+        <button id="tabBtnSettings" class="tab-btn" onclick="switchTab('settings', this)">ဆက်တင်</button>
       </div>
 
       <!-- TAB 1: BOOKS -->
       <div id="tab-books">
-        <button class="btn-primary" style="width:100%; padding:13px; margin-bottom:14px;" onclick="openBookModal()">
+        <button id="hostAddBookBtn" class="btn-primary" style="width:100%; padding:13px; margin-bottom:14px;" onclick="openBookModal()">
           + Manhwa အသစ်ထည့်မည်
         </button>
         <div id="hostBookList"></div>
@@ -728,43 +727,34 @@
       <!-- TAB 2: USERS -->
       <div id="tab-users" class="hidden">
         <div class="card">
-          <h3 style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် VIP / Coin / Admin ပေးရန်</h3>
+          <h3 id="hostUserCardTitle" style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် Coin / Admin ပေးရန်</h3>
           <div class="form-group">
-            <label>အသုံးပြုသူ Gmail</label>
+            <label id="lblTargetGmail">အသုံးပြုသူ Gmail</label>
             <input id="targetGmail" type="email" placeholder="example@gmail.com" />
           </div>
 
-          <div class="form-group">
-            <label>VIP သက်တမ်း ရွေးချယ်ရန် (၁ လ မှ ၂ နှစ်အထိ)</label>
-            <select id="vipMonthsSelect"></select>
-          </div>
-          <div class="btn-grid-2" style="margin-bottom:14px;">
-            <button class="btn-success" style="padding:11px;" onclick="handleVipByGmail(true)">👑 VIP ပေးမည်</button>
-            <button class="btn-outline" style="padding:11px;" onclick="handleVipByGmail(false)">VIP ဖြုတ်မည်</button>
-          </div>
-
           <!-- COIN MANAGEMENT FOR HOST & ADMIN -->
-          <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
+          <div style="margin-bottom:14px;">
             <div class="form-group" style="margin-bottom:10px;">
-              <label>🪙 Coin အရေအတွက် ထည့်ရန် / နှုတ်ရန်</label>
+              <label id="lblCoinAmount">🪙 Coin အရေအတွက် ထည့်ရန် / နှုတ်ရန်</label>
               <input id="targetCoinAmount" type="number" min="1" placeholder="ဥပမာ - 100" />
             </div>
             <div class="btn-grid-2">
-              <button class="btn-gold" style="padding:11px;" onclick="handleCoinsByGmail('add')">🪙 Coin ထည့်မည် (+)</button>
-              <button class="btn-danger" style="padding:11px;" onclick="handleCoinsByGmail('sub')">Coin နှုတ်မည် (-)</button>
+              <button id="btnAddCoin" class="btn-gold" style="padding:11px;" onclick="handleCoinsByGmail('add')">🪙 Coin ထည့်မည် (+)</button>
+              <button id="btnSubCoin" class="btn-danger" style="padding:11px;" onclick="handleCoinsByGmail('sub')">Coin နှုတ်မည် (-)</button>
             </div>
           </div>
 
           <div id="adminAssignSection" style="border-top:1px solid var(--border); padding-top:14px;">
-            <label style="display:block; font-size:13px; color:var(--muted); margin-bottom:8px;">Admin ခန့်အပ်ရန် (ရက်အကန့်အသတ်မရှိ)</label>
+            <label id="lblAdminAssign" style="display:block; font-size:13px; color:var(--muted); margin-bottom:8px;">Admin ခန့်အပ်ရန် (ရက်အကန့်အသတ်မရှိ)</label>
             <div class="btn-grid-2">
-              <button class="btn-gold" style="padding:11px;" onclick="handleAdminByGmail(true)">🛡️ Admin ခန့်မည်</button>
-              <button class="btn-danger" style="padding:11px;" onclick="handleAdminByGmail(false)">Admin ဖြုတ်မည်</button>
+              <button id="btnMakeAdmin" class="btn-gold" style="padding:11px;" onclick="handleAdminByGmail(true)">🛡️ Admin ခန့်မည်</button>
+              <button id="btnRemoveAdmin" class="btn-danger" style="padding:11px;" onclick="handleAdminByGmail(false)">Admin ဖြုတ်မည်</button>
             </div>
           </div>
         </div>
 
-        <h4 style="font-size:13px; color:var(--muted); margin: 14px 0 10px;">အသုံးပြုသူ စာရင်းများ</h4>
+        <h4 id="hostUserListTitle" style="font-size:13px; color:var(--muted); margin: 14px 0 10px;">အသုံးပြုသူ စာရင်းများ</h4>
         <div id="hostUserList"></div>
       </div>
 
@@ -772,16 +762,16 @@
       <div id="tab-settings" class="hidden">
         <div class="card">
           <div class="form-group">
-            <label>Website နာမည်</label>
+            <label id="lblSetSiteName">Website နာမည်</label>
             <input id="setSiteName" type="text" placeholder="Copy-Arts" />
           </div>
           <div class="form-group">
-            <label>Website Logo ပုံ (Gallery မှ ရွေးပါ)</label>
+            <label id="lblSetLogo">Website Logo ပုံ (Gallery မှ ရွေးပါ)</label>
             <input id="setLogoFile" type="file" accept="image/*" onchange="previewLogo(event)" />
             <img id="logoPreview" class="logo-preview hidden" alt="Logo Preview" />
           </div>
           <div class="form-group">
-            <label>VIP ဝယ်ယူရန် Telegram Username (@username)</label>
+            <label id="lblSetTelegram">Coin ဝယ်ယူရန် Telegram Username (@username)</label>
             <input id="setTelegram" type="text" placeholder="@your_telegram_acc" />
           </div>
           <button id="saveSettingsBtn" class="btn-primary" style="width:100%; padding:13px;" onclick="saveSettings()">
@@ -813,31 +803,31 @@
       <input type="hidden" id="editBookId" />
       <input type="hidden" id="bookCoverUrl" />
       <div class="form-group">
-        <label>Manhwa နာမည်</label>
-        <input id="bookTitle" type="text" placeholder="ဥပမာ - Solo Leveling" />
+        <label id="lblBookTitle">Manhwa နာမည်</label>
+        <input id="bookTitle" type="text" placeholder="Solo Leveling" />
       </div>
       <div class="form-group">
-        <label>Cover ပုံ (Gallery မှ ရွေးပါ)</label>
+        <label id="lblBookCover">Cover ပုံ (Gallery မှ ရွေးပါ)</label>
         <input id="bookCoverFile" type="file" accept="image/*" onchange="previewCover(event)" />
         <img id="coverPreview" class="cover-preview hidden" alt="Cover Preview" />
       </div>
       <div class="form-group">
-        <label>Rating (⭐ 0.0 - 10.0) - Host/Admin သာ ပေးနိုင်သည်</label>
+        <label id="lblBookRating">Rating (⭐ 0.0 - 10.0) - Host/Admin သာ ပေးနိုင်သည်</label>
         <input id="bookRating" type="number" step="0.1" min="0" max="10" value="5.0" />
       </div>
       <div class="form-group">
-        <label>အမျိုးအစား (Genre)</label>
+        <label id="lblBookGenre">အမျိုးအစား (Genre)</label>
         <input id="bookGenre" type="text" placeholder="Action, Fantasy" />
       </div>
       <div class="form-group">
-        <label>အခြေအနေ</label>
+        <label id="lblBookStatus">အခြေအနေ</label>
         <select id="bookStatus">
           <option value="Ongoing">Ongoing</option>
           <option value="Completed">Completed</option>
         </select>
       </div>
       <div class="form-group">
-        <label>အကျဉ်းချုပ်</label>
+        <label id="lblBookDesc">အကျဉ်းချုပ်</label>
         <textarea id="bookDesc" rows="3"></textarea>
       </div>
       <button id="saveBookBtn" class="btn-primary" style="width:100%; padding:12px;" onclick="saveBook()">သိမ်းဆည်းမည်</button>
@@ -851,7 +841,7 @@
         <h3 id="manageChapTitle">အခန်းများ စီမံရန်</h3>
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
-      <button class="btn-primary" style="width:100%; padding:10px; margin-bottom:12px;" onclick="openChapterModal(activeManageBookId)">
+      <button id="manageAddChapBtn" class="btn-primary" style="width:100%; padding:10px; margin-bottom:12px;" onclick="openChapterModal(activeManageBookId)">
         + အခန်းအသစ်ထည့်မည်
       </button>
       <div id="manageChapList"></div>
@@ -862,26 +852,26 @@
   <div id="chapterModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-header">
-        <h3>အခန်းအသစ်ထည့်မည်</h3>
+        <h3 id="chapModalHeading">အခန်းအသစ်ထည့်မည်</h3>
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <input type="hidden" id="chapManhwaId" />
       <div class="form-group">
-        <label>အခန်းနံပါတ် (Chapter Number)</label>
+        <label id="lblChapNum">အခန်းနံပါတ် (Chapter Number)</label>
         <input id="chapNum" type="number" step="0.1" placeholder="1" />
       </div>
       <div class="form-group">
-        <label>အခန်းခေါင်းစဉ် (မထည့်လည်းရ)</label>
+        <label id="lblChapTitle">အခန်းခေါင်းစဉ် (မထည့်လည်းရ)</label>
         <input id="chapTitle" type="text" placeholder="Chapter 1" />
       </div>
       <div class="form-group">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
           <input id="chapVip" type="checkbox" style="width:auto;" />
-          <span>VIP / Coin Lock ချမည် (VIP သို့မဟုတ် Coin 30 ဖြင့် ဖတ်နိုင်မည်)</span>
+          <span id="lblChapLock">Lock ချမည် (Coin 30 ဖြင့် ဖွင့်ဖတ်ရမည်)</span>
         </label>
       </div>
       <div class="form-group">
-        <label>အခန်းပုံများ (Gallery မှ ပုံအများကြီး တစ်ခါတည်း ရွေးနိုင်သည်)</label>
+        <label id="lblChapPages">အခန်းပုံများ (Gallery မှ ပုံအများကြီး တစ်ခါတည်း ရွေးနိုင်သည်)</label>
         <input id="chapPagesFiles" type="file" accept="image/*" multiple onchange="updateFileCount()" />
         <div id="chapFileCount" style="font-size:12px; color:var(--gold); margin-top:6px;"></div>
       </div>
@@ -889,15 +879,15 @@
     </div>
   </div>
 
-  <!-- MODAL: VIP CONTACT / COIN UNLOCK -->
+  <!-- MODAL: BUY COINS / UNLOCK CHAPTER -->
   <div id="vipModal" class="modal-bg hidden">
     <div class="modal" style="text-align:center;">
       <div class="modal-header">
-        <h3 id="vipModalTitle">🎄 VIP ဝင်ရန်</h3>
+        <h3 id="vipModalTitle">🪙 Coin ဝယ်ယူရန်</h3>
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
       <p id="vipModalDesc" style="font-size:14px; color:var(--muted); margin-bottom:14px;">
-        VIP Member ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။
+        Coin ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။
       </p>
 
       <!-- COIN UNLOCK SECTION (Shown on locked chapters) -->
@@ -980,7 +970,7 @@
     /* TRANSLATIONS (MYANMAR / ENGLISH) */
     const I18N = {
       my: {
-        vipTop: "🎄 VIP ဝင်ရန်",
+        buyCoinTop: "🪙 Coin ဝယ်ယူရန်",
         xmasStrip: "🎄 Merry Christmas! ပျော်ရွှင်ဖွယ် ခရစ္စမတ်ရာသီလေး ဖြစ်ပါစေ ❄️",
         searchPlaceholder: "Manhwa နာမည် သို့မဟုတ် Genre ရှာရန်...",
         filterAll: "🎄 အားလုံး",
@@ -1021,23 +1011,96 @@
         popEmptyDay: "ယနေ့အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         popEmptyWeek: "ယခုအပတ်အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         popEmptyMonth: "ယခုလအတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
-        vipLockedTitle: "🔒 VIP / Coin အခန်းဖြစ်ပါသည်",
-        vipLockedDesc: "ဤအခန်းကို Coin 30 ဖြင့် ဖွင့်ဖတ်နိုင်သလို VIP Member ဝင်ပြီးလည်း အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။",
-        vipActiveTitle: "👑 VIP Member ဖြစ်ပြီးပါပြီ",
-        vipStaffDesc: "သင်သည် Host / Admin ဖြစ်သောကြောင့် အခန်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။",
-        vipJoinTitle: "🎄 VIP / Coin ဝယ်ယူရန်",
-        vipJoinDesc: "VIP Member သို့မဟုတ် Coin ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်ပါ။",
+        lockedTitle: "🔒 Coin အခန်းဖြစ်ပါသည်",
+        lockedDesc: `ဤအခန်းကို ဖတ်ရှုရန် Coin ${CHAPTER_COIN_COST} ဖြင့် ဖွင့်ဖတ်နိုင်ပါသည်။ Coin ဝယ်ယူရန် အောက်ပါ Telegram သို့ ဆက်သွယ်ပါ။`,
+        buyCoinTitle: "🪙 Coin ဝယ်ယူရန်",
+        buyCoinDesc: "Coin ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်ပါ။",
         tgContact: (u) => `Telegram (@${u}) သို့ ဆက်သွယ်မည်`,
         tgNone: "Telegram အကောင့် မထည့်ရသေးပါ",
-        vipExpDesc: (d) => `သင်၏ VIP သက်တမ်းသည် ${d} အထိ ရှိပါသည်။ သက်တမ်းတိုးရန် သို့မဟုတ် Coin ဝယ်ရန် Telegram သို့ ဆက်သွယ်ပါ။`,
         yourCoins: (c) => `သင်၏လက်ရှိ Coin: 🪙 ${c}`,
         unlockWithCoinBtn: `🪙 Coin ${CHAPTER_COIN_COST} ဖြင့် ဖွင့်ဖတ်မည်`,
         loginToUseCoin: "📧 Gmail ဖြင့်ဝင်ပြီး Coin ဖြင့်ဖတ်မည်",
         notEnoughCoins: `Coin မလောက်ပါ (Coin ${CHAPTER_COIN_COST} လိုအပ်ပါသည်)။ Telegram တွင် Coin ဝယ်ယူနိုင်ပါသည်။`,
-        unlockedSuccess: `🪙 Coin ${CHAPTER_COIN_COST} ဖြင့် အခန်းဖွင့်ပြီးပါပြီ`
+        unlockedSuccess: `🪙 Coin ${CHAPTER_COIN_COST} ဖြင့် အခန်းဖွင့်ပြီးပါပြီ`,
+        /* HOST PANEL */
+        tabBooks: "စာအုပ်များ",
+        tabUsers: "အသုံးပြုသူများ",
+        tabSettings: "ဆက်တင်",
+        addNewManhwa: "+ Manhwa အသစ်ထည့်မည်",
+        hostNoBooks: "Manhwa မရှိသေးပါ။ အပေါ်က ခလုတ်ကိုနှိပ်ပြီး အသစ်ထည့်ပါ။",
+        btnChapters: "အခန်းများ",
+        btnAddChapShort: "+ အခန်း",
+        btnEdit: "ပြင်",
+        btnDelete: "ဖျက်",
+        hostUserCardTitle: "Gmail ဖြင့် Coin / Admin ပေးရန်",
+        lblTargetGmail: "အသုံးပြုသူ Gmail",
+        lblCoinAmount: "🪙 Coin အရေအတွက် ထည့်ရန် / နှုတ်ရန်",
+        phCoinAmount: "ဥပမာ - 100",
+        btnAddCoin: "🪙 Coin ထည့်မည် (+)",
+        btnSubCoin: "Coin နှုတ်မည် (-)",
+        lblAdminAssign: "Admin ခန့်အပ်ရန် (ရက်အကန့်အသတ်မရှိ)",
+        btnMakeAdmin: "🛡️ Admin ခန့်မည်",
+        btnRemoveAdmin: "Admin ဖြုတ်မည်",
+        hostUserListTitle: "အသုံးပြုသူ စာရင်းများ",
+        noUsers: "အသုံးပြုသူ မရှိသေးပါ။",
+        btnSelectGmail: "Gmail ရွေး",
+        btnMakeAdminSm: "Admin ခန့်",
+        btnRemoveAdminSm: "Admin ဖြုတ်",
+        lblSetSiteName: "Website နာမည်",
+        lblSetLogo: "Website Logo ပုံ (Gallery မှ ရွေးပါ)",
+        lblSetTelegram: "Coin ဝယ်ယူရန် Telegram Username (@username)",
+        saveSettingsBtn: "ဆက်တင် သိမ်းဆည်းမည်",
+        saving: "သိမ်းဆည်းနေသည်...",
+        uploadingCover: "Cover ပုံ တင်နေသည်...",
+        uploadingLogo: "Logo ပုံ တင်နေသည်...",
+        uploadingPages: (i, n) => `ပုံတင်နေသည်... (${i}/${n})`,
+        savingChapter: "အခန်းသိမ်းနေသည်...",
+        modalAddBook: "Manhwa အသစ်ထည့်မည်",
+        modalEditBook: "Manhwa ပြင်ဆင်မည်",
+        lblBookTitle: "Manhwa နာမည်",
+        lblBookCover: "Cover ပုံ (Gallery မှ ရွေးပါ)",
+        lblBookRating: "Rating (⭐ 0.0 - 10.0) - Host/Admin သာ ပေးနိုင်သည်",
+        lblBookGenre: "အမျိုးအစား (Genre)",
+        lblBookStatus: "အခြေအနေ",
+        lblBookDesc: "အကျဉ်းချုပ်",
+        saveBookBtn: "သိမ်းဆည်းမည်",
+        manageChapHeading: "အခန်းများ စီမံရန်",
+        addChapBtn: "+ အခန်းအသစ်ထည့်မည်",
+        chapModalHeading: "အခန်းအသစ်ထည့်မည်",
+        lblChapNum: "အခန်းနံပါတ် (Chapter Number)",
+        lblChapTitle: "အခန်းခေါင်းစဉ် (မထည့်လည်းရ)",
+        lblChapLock: `Lock ချမည် (Coin ${CHAPTER_COIN_COST} ဖြင့် ဖွင့်ဖတ်ရမည်)`,
+        lblChapPages: "အခန်းပုံများ (Gallery မှ ပုံအများကြီး တစ်ခါတည်း ရွေးနိုင်သည်)",
+        saveChapBtn: "အခန်းသိမ်းမည်",
+        btnUnlockChap: "🔒 Locked (ဖြုတ်မည်)",
+        btnLockChap: "🔓 Free (Lock ချမည်)",
+        selectedFiles: (n) => `ရွေးချယ်ထားသော ပုံအရေအတွက် - ${n} ပုံ`,
+        toastNoPerm: "ခွင့်ပြုချက်မရှိပါ",
+        toastMainHostOnly: "Main Host သာ ပြုလုပ်နိုင်ပါသည်",
+        toastSaved: "သိမ်းဆည်းပြီးပါပြီ",
+        toastDeleted: "ဖျက်ပြီးပါပြီ",
+        toastChapAdded: "အခန်းအသစ် ထည့်ပြီးပါပြီ",
+        toastChapDeleted: "အခန်းဖျက်ပြီးပါပြီ",
+        toastLocked: "🔒 Lock ချပြီးပါပြီ",
+        toastUnlocked: "🔓 Free ပြန်ဖွင့်ပြီးပါပြီ",
+        toastSettingsSaved: "ဆက်တင် သိမ်းဆည်းပြီးပါပြီ",
+        toastEnterTitle: "Manhwa နာမည် ထည့်ပါ",
+        toastEnterChapNum: "အခန်းနံပါတ် ထည့်ပါ",
+        toastSelectPages: "Gallery မှ ပုံအနည်းဆုံး ၁ ပုံ ရွေးပါ",
+        toastEnterGmail: "Gmail ထည့်ပါ",
+        toastUserNotFound: "ဤ Gmail သည် Website တွင် Login မဝင်ရသေးပါ",
+        toastInvalidCoins: "Coin အရေအတွက် မှန်ကန်စွာ ထည့်ပါ",
+        toastGmailSelected: "Gmail ရွေးချယ်ပြီးပါပြီ",
+        toastCannotChangeHost: "Main Host ကို ပြောင်းလဲ၍မရပါ",
+        toastAdminAdded: (e) => `${e} ကို Admin ခန့်ပြီးပါပြီ`,
+        toastAdminRemoved: (e) => `${e} ၏ Admin ကို ဖြုတ်ပြီးပါပြီ`,
+        toastCoinsAdded: (e, a, n) => `🪙 ${e} ထံ Coin ${a} ထည့်ပြီးပါပြီ (စုစုပေါင်း: ${n})`,
+        toastCoinsSubbed: (e, a, n) => `${e} ထံမှ Coin ${a} နှုတ်ပြီးပါပြီ (ကျန်: ${n})`,
+        confirmDeleteBook: "ဤ Manhwa ကို ဖျက်မှာသေချာပါသလား?",
+        confirmDeleteChap: "ဤအခန်းကို ဖျက်မှာသေချာပါသလား?"
       },
       en: {
-        vipTop: "🎄 Join VIP",
+        buyCoinTop: "🪙 Buy Coins",
         xmasStrip: "🎄 Merry Christmas! Wishing you a joyful holiday season ❄️",
         searchPlaceholder: "Search Manhwa title or genre...",
         filterAll: "🎄 All",
@@ -1078,20 +1141,93 @@
         popEmptyDay: "No reading records for today yet.",
         popEmptyWeek: "No reading records for this week yet.",
         popEmptyMonth: "No reading records for this month yet.",
-        vipLockedTitle: "🔒 Locked Chapter",
-        vipLockedDesc: `Unlock this chapter with ${CHAPTER_COIN_COST} Coins, or join VIP for unlimited reading.`,
-        vipActiveTitle: "👑 You are a VIP Member",
-        vipStaffDesc: "As Host / Admin, you have unlimited access to all chapters.",
-        vipJoinTitle: "🎄 Join VIP / Buy Coins",
-        vipJoinDesc: "Contact our Telegram below to purchase VIP membership or Coins.",
+        lockedTitle: "🔒 Locked Chapter",
+        lockedDesc: `Unlock this chapter with ${CHAPTER_COIN_COST} Coins. Contact our Telegram below to buy Coins.`,
+        buyCoinTitle: "🪙 Buy Coins",
+        buyCoinDesc: "Contact our Telegram below to purchase Coins.",
         tgContact: (u) => `Contact Telegram (@${u})`,
         tgNone: "Telegram account not set yet",
-        vipExpDesc: (d) => `Your VIP membership is active until ${d}. Contact Telegram to renew or buy Coins.`,
         yourCoins: (c) => `Your Balance: 🪙 ${c} Coins`,
         unlockWithCoinBtn: `🪙 Unlock with ${CHAPTER_COIN_COST} Coins`,
         loginToUseCoin: "📧 Sign in with Gmail to use Coins",
         notEnoughCoins: `Not enough Coins (${CHAPTER_COIN_COST} Coins required). Contact Telegram to top up.`,
-        unlockedSuccess: `🪙 Unlocked chapter with ${CHAPTER_COIN_COST} Coins!`
+        unlockedSuccess: `🪙 Unlocked chapter with ${CHAPTER_COIN_COST} Coins!`,
+        /* HOST PANEL */
+        tabBooks: "Books",
+        tabUsers: "Users",
+        tabSettings: "Settings",
+        addNewManhwa: "+ Add New Manhwa",
+        hostNoBooks: "No Manhwa yet. Tap the button above to add one.",
+        btnChapters: "Chapters",
+        btnAddChapShort: "+ Chapter",
+        btnEdit: "Edit",
+        btnDelete: "Delete",
+        hostUserCardTitle: "Manage Coins & Admin by Gmail",
+        lblTargetGmail: "User Gmail",
+        lblCoinAmount: "🪙 Add / Deduct Coins",
+        phCoinAmount: "e.g. 100",
+        btnAddCoin: "🪙 Add Coins (+)",
+        btnSubCoin: "Deduct Coins (-)",
+        lblAdminAssign: "Assign Admin (Permanent)",
+        btnMakeAdmin: "🛡️ Make Admin",
+        btnRemoveAdmin: "Remove Admin",
+        hostUserListTitle: "User List",
+        noUsers: "No users found yet.",
+        btnSelectGmail: "Select Gmail",
+        btnMakeAdminSm: "Make Admin",
+        btnRemoveAdminSm: "Remove Admin",
+        lblSetSiteName: "Website Name",
+        lblSetLogo: "Website Logo (Choose from Gallery)",
+        lblSetTelegram: "Telegram Username for Buying Coins (@username)",
+        saveSettingsBtn: "Save Settings",
+        saving: "Saving...",
+        uploadingCover: "Uploading cover...",
+        uploadingLogo: "Uploading logo...",
+        uploadingPages: (i, n) => `Uploading pages... (${i}/${n})`,
+        savingChapter: "Saving chapter...",
+        modalAddBook: "Add New Manhwa",
+        modalEditBook: "Edit Manhwa",
+        lblBookTitle: "Manhwa Title",
+        lblBookCover: "Cover Image (Choose from Gallery)",
+        lblBookRating: "Rating (⭐ 0.0 - 10.0) - Host/Admin only",
+        lblBookGenre: "Genre",
+        lblBookStatus: "Status",
+        lblBookDesc: "Synopsis",
+        saveBookBtn: "Save",
+        manageChapHeading: "Manage Chapters",
+        addChapBtn: "+ Add New Chapter",
+        chapModalHeading: "Add New Chapter",
+        lblChapNum: "Chapter Number",
+        lblChapTitle: "Chapter Title (Optional)",
+        lblChapLock: `Lock Chapter (Unlock with ${CHAPTER_COIN_COST} Coins)`,
+        lblChapPages: "Chapter Pages (Select multiple images from Gallery)",
+        saveChapBtn: "Save Chapter",
+        btnUnlockChap: "🔒 Locked (Unlock)",
+        btnLockChap: "🔓 Free (Lock)",
+        selectedFiles: (n) => `Selected images: ${n}`,
+        toastNoPerm: "Permission denied",
+        toastMainHostOnly: "Main Host only",
+        toastSaved: "Saved successfully",
+        toastDeleted: "Deleted successfully",
+        toastChapAdded: "Chapter added successfully",
+        toastChapDeleted: "Chapter deleted",
+        toastLocked: "🔒 Chapter locked",
+        toastUnlocked: "🔓 Chapter set to Free",
+        toastSettingsSaved: "Settings saved",
+        toastEnterTitle: "Please enter Manhwa title",
+        toastEnterChapNum: "Please enter chapter number",
+        toastSelectPages: "Please select at least 1 image from Gallery",
+        toastEnterGmail: "Please enter Gmail",
+        toastUserNotFound: "This Gmail has not signed in yet",
+        toastInvalidCoins: "Please enter a valid Coin amount",
+        toastGmailSelected: "Gmail selected",
+        toastCannotChangeHost: "Cannot modify Main Host",
+        toastAdminAdded: (e) => `${e} is now an Admin`,
+        toastAdminRemoved: (e) => `Removed Admin from ${e}`,
+        toastCoinsAdded: (e, a, n) => `🪙 Added ${a} Coins to ${e} (Total: ${n})`,
+        toastCoinsSubbed: (e, a, n) => `Deducted ${a} Coins from ${e} (Remaining: ${n})`,
+        confirmDeleteBook: "Are you sure you want to delete this Manhwa?",
+        confirmDeleteChap: "Are you sure you want to delete this chapter?"
       }
     };
 
@@ -1111,8 +1247,9 @@
       document.getElementById("langBtnMy").classList.toggle("active", currentLang === "my");
       document.getElementById("langBtnEn").classList.toggle("active", currentLang === "en");
 
-      document.getElementById("topVipBtn").textContent = t("vipTop");
-      document.getElementById("detailVipBtn").textContent = t("vipTop");
+      /* PUBLIC UI */
+      document.getElementById("topCoinBtn").textContent = t("buyCoinTop");
+      document.getElementById("detailCoinBtn").textContent = t("buyCoinTop");
       document.getElementById("xmasStripText").textContent = t("xmasStrip");
       document.getElementById("searchInput").placeholder = t("searchPlaceholder");
       document.getElementById("filterAllBtn").textContent = t("filterAll");
@@ -1120,9 +1257,45 @@
       document.getElementById("popSectionTitle").textContent = t("popTitle");
       document.getElementById("detailBackBtn").textContent = t("back");
       document.getElementById("readerBackBtn").textContent = t("back");
-      document.getElementById("hostBackBtn").textContent = t("backToSite");
       document.getElementById("detailDescHeading").textContent = t("synopsis");
       document.getElementById("detailChapHeading").textContent = t("chapterList");
+
+      /* HOST PANEL UI */
+      document.getElementById("hostBackBtn").textContent = t("backToSite");
+      document.getElementById("tabBtnBooks").textContent = t("tabBooks");
+      document.getElementById("tabBtnUsers").textContent = t("tabUsers");
+      document.getElementById("tabBtnSettings").textContent = t("tabSettings");
+      document.getElementById("hostAddBookBtn").textContent = t("addNewManhwa");
+      document.getElementById("hostUserCardTitle").textContent = t("hostUserCardTitle");
+      document.getElementById("lblTargetGmail").textContent = t("lblTargetGmail");
+      document.getElementById("lblCoinAmount").textContent = t("lblCoinAmount");
+      document.getElementById("targetCoinAmount").placeholder = t("phCoinAmount");
+      document.getElementById("btnAddCoin").textContent = t("btnAddCoin");
+      document.getElementById("btnSubCoin").textContent = t("btnSubCoin");
+      document.getElementById("lblAdminAssign").textContent = t("lblAdminAssign");
+      document.getElementById("btnMakeAdmin").textContent = t("btnMakeAdmin");
+      document.getElementById("btnRemoveAdmin").textContent = t("btnRemoveAdmin");
+      document.getElementById("hostUserListTitle").textContent = t("hostUserListTitle");
+      document.getElementById("lblSetSiteName").textContent = t("lblSetSiteName");
+      document.getElementById("lblSetLogo").textContent = t("lblSetLogo");
+      document.getElementById("lblSetTelegram").textContent = t("lblSetTelegram");
+      document.getElementById("saveSettingsBtn").textContent = t("saveSettingsBtn");
+
+      /* MODALS */
+      document.getElementById("lblBookTitle").textContent = t("lblBookTitle");
+      document.getElementById("lblBookCover").textContent = t("lblBookCover");
+      document.getElementById("lblBookRating").textContent = t("lblBookRating");
+      document.getElementById("lblBookGenre").textContent = t("lblBookGenre");
+      document.getElementById("lblBookStatus").textContent = t("lblBookStatus");
+      document.getElementById("lblBookDesc").textContent = t("lblBookDesc");
+      document.getElementById("saveBookBtn").textContent = t("saveBookBtn");
+      document.getElementById("manageAddChapBtn").textContent = t("addChapBtn");
+      document.getElementById("chapModalHeading").textContent = t("chapModalHeading");
+      document.getElementById("lblChapNum").textContent = t("lblChapNum");
+      document.getElementById("lblChapTitle").textContent = t("lblChapTitle");
+      document.getElementById("lblChapLock").textContent = t("lblChapLock");
+      document.getElementById("lblChapPages").textContent = t("lblChapPages");
+      document.getElementById("saveChapBtn").textContent = t("saveChapBtn");
 
       updateSectionTitle();
       updateSnowVisibility();
@@ -1130,7 +1303,14 @@
       renderHero();
       renderFilteredBooks();
       renderPopularList();
-      if (activeDetailBookId) updateDetailBookmarkBtn();
+      if (activeDetailBookId) {
+        updateDetailBookmarkBtn();
+        renderDetailChaptersList();
+      }
+      if (uiStack.includes("hostView")) {
+        renderHostBooksList();
+        loadHostUsers();
+      }
     }
 
     function updateSectionTitle() {
@@ -1249,21 +1429,6 @@
       lastReaderScroll = cur;
     }, { passive: true });
 
-    /* POPULATE VIP MONTHS (1 TO 24 MONTHS) */
-    (function populateVipMonths() {
-      const sel = document.getElementById("vipMonthsSelect");
-      for (let m = 1; m <= 24; m++) {
-        let label = `${m} လ`;
-        if (m === 12) label = "၁ နှစ် (12 လ)";
-        else if (m === 24) label = "၂ နှစ် (24 လ)";
-        else if (m > 12) label = `၁ နှစ် ${m - 12} လ (${m} လ)`;
-        const opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = label;
-        sel.appendChild(opt);
-      }
-    })();
-
     /* PHONE BACK BUTTON STACK MANAGEMENT */
     function pushUi(id) {
       if (uiStack[uiStack.length - 1] === id) return;
@@ -1337,7 +1502,7 @@
       renderFilteredBooks();
     }
 
-    function openVipContactModal(isLockedChapter = false, chapIdx = null) {
+    function openCoinModal(isLockedChapter = false, chapIdx = null) {
       const cleanUser = (siteSettings.telegram_username || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
       const titleEl = document.getElementById("vipModalTitle");
       const descEl = document.getElementById("vipModalDesc");
@@ -1347,8 +1512,8 @@
       pendingUnlockChapterIdx = chapIdx;
 
       if (isLockedChapter && chapIdx !== null) {
-        titleEl.textContent = t("vipLockedTitle");
-        descEl.textContent = t("vipLockedDesc");
+        titleEl.textContent = t("lockedTitle");
+        descEl.textContent = t("lockedDesc");
         coinBox.classList.remove("hidden");
 
         if (!currentUser) {
@@ -1373,15 +1538,8 @@
       } else {
         coinBox.classList.add("hidden");
         coinBox.innerHTML = "";
-        if (isVipActive() && currentUser) {
-          titleEl.textContent = t("vipActiveTitle");
-          descEl.textContent = isStaff()
-            ? t("vipStaffDesc")
-            : t("vipExpDesc")(new Date(currentProfile.vip_until).toLocaleDateString());
-        } else {
-          titleEl.textContent = t("vipJoinTitle");
-          descEl.textContent = t("vipJoinDesc");
-        }
+        titleEl.textContent = t("buyCoinTitle");
+        descEl.textContent = t("buyCoinDesc");
       }
 
       btn.href = cleanUser ? `https://t.me/${cleanUser}` : "#";
@@ -1491,7 +1649,7 @@
     function updateFileCount() {
       const files = document.getElementById("chapPagesFiles").files;
       document.getElementById("chapFileCount").textContent = files.length
-        ? `ရွေးချယ်ထားသော ပုံအရေအတွက် - ${files.length} ပုံ`
+        ? t("selectedFiles")(files.length)
         : "";
     }
 
@@ -1556,7 +1714,6 @@
           email: currentUser.email,
           display_name: currentUser.user_metadata?.full_name || currentUser.email,
           role: isMainHost ? "host" : "user",
-          vip_until: null,
           coins: 0
         };
       }
@@ -1569,12 +1726,6 @@
 
     function isMainHostUser() {
       return (currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL || currentProfile?.role === "host";
-    }
-
-    function isVipActive() {
-      if (isStaff()) return true;
-      if (!currentProfile?.vip_until) return false;
-      return new Date(currentProfile.vip_until) > new Date();
     }
 
     function renderDrawerAuth() {
@@ -1879,12 +2030,10 @@
       list.innerHTML = currentBookChapters.map((c, idx) => {
         let badgeHtml = `<span style="font-size:12px; font-weight:700; color:#16a34a;">Free</span>`;
         if (c.is_vip) {
-          if (isVipActive()) {
-            badgeHtml = `<span class="badge badge-unlocked">👑 VIP</span>`;
-          } else if (unlockedChapterIds.has(Number(c.id))) {
+          if (isStaff() || unlockedChapterIds.has(Number(c.id))) {
             badgeHtml = `<span class="badge badge-unlocked">🔓 Unlocked</span>`;
           } else {
-            badgeHtml = `<span class="badge badge-vip">🔒 VIP / 🪙 ${CHAPTER_COIN_COST}</span>`;
+            badgeHtml = `<span class="badge badge-vip">🔒 🪙 ${CHAPTER_COIN_COST}</span>`;
           }
         }
         return `
@@ -1951,8 +2100,8 @@
     function openChapterByIndex(idx, isSwitch = false) {
       const chap = currentBookChapters[idx];
       if (!chap) return;
-      if (chap.is_vip && !isVipActive() && !unlockedChapterIds.has(Number(chap.id))) {
-        openVipContactModal(true, idx);
+      if (chap.is_vip && !isStaff() && !unlockedChapterIds.has(Number(chap.id))) {
+        openCoinModal(true, idx);
         return;
       }
 
@@ -2003,7 +2152,7 @@
 
     /* HOST PANEL */
     function showHost() {
-      if (!isStaff()) return toast("ခွင့်ပြုချက်မရှိပါ");
+      if (!isStaff()) return toast(t("toastNoPerm"));
       document.getElementById("hostRoleBadge").innerHTML = isMainHostUser()
         ? `<span class="badge badge-host">👑 Main Host</span>`
         : `<span class="badge badge-admin">🛡️ Admin</span>`;
@@ -2022,11 +2171,10 @@
       });
     }
 
-    async function loadHostBooks() {
-      await loadBooks();
+    function renderHostBooksList() {
       const wrap = document.getElementById("hostBookList");
       if (!allBooks.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Manhwa မရှိသေးပါ။ အပေါ်က ခလုတ်ကိုနှိပ်ပြီး အသစ်ထည့်ပါ။</div>`;
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("hostNoBooks")}</div>`;
         return;
       }
       wrap.innerHTML = allBooks.map(b => `
@@ -2037,21 +2185,26 @@
               <div style="font-size:12px; color:var(--gold); margin-top:2px;">⭐ ${Number(b.rating ?? 5).toFixed(1)} • ${b.status}</div>
             </div>
             <div class="actions">
-              <button class="btn-gold btn-sm" onclick="openManageChapters(${b.id})">အခန်းများ</button>
-              <button class="btn-success btn-sm" onclick="openChapterModal(${b.id})">+ အခန်း</button>
-              <button class="btn-outline btn-sm" onclick="openBookModal(${b.id})">ပြင်</button>
-              <button class="btn-danger btn-sm" onclick="deleteBook(${b.id})">ဖျက်</button>
+              <button class="btn-gold btn-sm" onclick="openManageChapters(${b.id})">${t("btnChapters")}</button>
+              <button class="btn-success btn-sm" onclick="openChapterModal(${b.id})">${t("btnAddChapShort")}</button>
+              <button class="btn-outline btn-sm" onclick="openBookModal(${b.id})">${t("btnEdit")}</button>
+              <button class="btn-danger btn-sm" onclick="deleteBook(${b.id})">${t("btnDelete")}</button>
             </div>
           </div>
         </div>
       `).join("");
     }
 
+    async function loadHostBooks() {
+      await loadBooks();
+      renderHostBooksList();
+    }
+
     /* MANAGE CHAPTERS */
     async function openManageChapters(bookId) {
       activeManageBookId = bookId;
       const book = allBooks.find(b => b.id === bookId);
-      document.getElementById("manageChapTitle").textContent = `${book ? book.title : ''} - အခန်းများ`;
+      document.getElementById("manageChapTitle").textContent = `${book ? book.title : ''} - ${t("btnChapters")}`;
       await loadManageChaptersList();
       pushUi("manageChaptersModal");
     }
@@ -2064,7 +2217,7 @@
         .order("chapter_number", { ascending: true });
 
       if (!chapters?.length) {
-        wrap.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:13px; padding:12px;">အခန်းများ မရှိသေးပါ။</p>`;
+        wrap.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:13px; padding:12px;">${t("noChaps")}</p>`;
         return;
       }
 
@@ -2077,9 +2230,9 @@
             </div>
             <div class="actions">
               <button class="${c.is_vip ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleChapterLock(${c.id}, ${!c.is_vip})">
-                ${c.is_vip ? '🔒 Locked (ဖြုတ်မည်)' : '🔓 Free (Lock ချမည်)'}
+                ${c.is_vip ? t("btnUnlockChap") : t("btnLockChap")}
               </button>
-              <button class="btn-outline btn-sm" onclick="deleteChapter(${c.id})">ဖျက်</button>
+              <button class="btn-outline btn-sm" onclick="deleteChapter(${c.id})">${t("btnDelete")}</button>
             </div>
           </div>
         </div>
@@ -2088,22 +2241,22 @@
 
     async function toggleChapterLock(chapId, newVipStatus) {
       const { error } = await sb.from("manhwa_chapters").update({ is_vip: newVipStatus }).eq("id", chapId);
-      if (error) return toast("ပြောင်း၍မရပါ: " + error.message);
-      toast(newVipStatus ? "🔒 Lock ချပြီးပါပြီ" : "🔓 Free ပြန်ဖွင့်ပြီးပါပြီ");
+      if (error) return toast("Error: " + error.message);
+      toast(newVipStatus ? t("toastLocked") : t("toastUnlocked"));
       loadManageChaptersList();
     }
 
     async function deleteChapter(chapId) {
-      if (!confirm("ဤအခန်းကို ဖျက်မှာသေချာပါသလား?")) return;
+      if (!confirm(t("confirmDeleteChap"))) return;
       const { error } = await sb.from("manhwa_chapters").delete().eq("id", chapId);
-      if (error) return toast("ဖျက်၍မရပါ");
-      toast("အခန်းဖျက်ပြီးပါပြီ");
+      if (error) return toast("Error: " + error.message);
+      toast(t("toastChapDeleted"));
       loadManageChaptersList();
     }
 
     function openBookModal(bookId = null) {
       const b = bookId ? allBooks.find(x => x.id === bookId) : null;
-      document.getElementById("bookModalTitle").textContent = b ? "Manhwa ပြင်ဆင်မည်" : "Manhwa အသစ်ထည့်မည်";
+      document.getElementById("bookModalTitle").textContent = b ? t("modalEditBook") : t("modalAddBook");
       document.getElementById("editBookId").value = b ? b.id : "";
       document.getElementById("bookTitle").value = b ? b.title : "";
       document.getElementById("bookCoverUrl").value = b ? (b.cover_url || "") : "";
@@ -2126,16 +2279,16 @@
       const btn = document.getElementById("saveBookBtn");
       const id = document.getElementById("editBookId").value;
       const title = document.getElementById("bookTitle").value.trim();
-      if (!title) return toast("Manhwa နာမည် ထည့်ပါ");
+      if (!title) return toast(t("toastEnterTitle"));
 
       btn.disabled = true;
-      btn.textContent = "သိမ်းဆည်းနေသည်...";
+      btn.textContent = t("saving");
 
       try {
         let cover_url = document.getElementById("bookCoverUrl").value;
         const file = document.getElementById("bookCoverFile").files[0];
         if (file) {
-          btn.textContent = "Cover ပုံ တင်နေသည်...";
+          btn.textContent = t("uploadingCover");
           cover_url = await uploadImageFile(file, "covers");
         }
 
@@ -2154,21 +2307,21 @@
 
         if (error) throw error;
         closeTopUi();
-        toast("သိမ်းဆည်းပြီးပါပြီ");
+        toast(t("toastSaved"));
         loadHostBooks();
       } catch (err) {
-        toast("သိမ်း၍မရပါ: " + err.message);
+        toast("Error: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "သိမ်းဆည်းမည်";
+        btn.textContent = t("saveBookBtn");
       }
     }
 
     async function deleteBook(id) {
-      if (!confirm("ဤ Manhwa ကို ဖျက်မှာသေချာပါသလား?")) return;
+      if (!confirm(t("confirmDeleteBook"))) return;
       const { error } = await sb.from("manhwa_list").delete().eq("id", id);
-      if (error) return toast("ဖျက်၍မရပါ");
-      toast("ဖျက်ပြီးပါပြီ");
+      if (error) return toast("Error: " + error.message);
+      toast(t("toastDeleted"));
       loadHostBooks();
     }
 
@@ -2190,78 +2343,60 @@
       const is_vip = document.getElementById("chapVip").checked;
       const files = Array.from(document.getElementById("chapPagesFiles").files);
 
-      if (isNaN(chapter_number)) return toast("အခန်းနံပါတ် ထည့်ပါ");
-      if (!files.length) return toast("Gallery မှ ပုံအနည်းဆုံး ၁ ပုံ ရွေးပါ");
+      if (isNaN(chapter_number)) return toast(t("toastEnterChapNum"));
+      if (!files.length) return toast(t("toastSelectPages"));
 
       btn.disabled = true;
       try {
         const pages = [];
         for (let i = 0; i < files.length; i++) {
-          btn.textContent = `ပုံတင်နေသည်... (${i + 1}/${files.length})`;
+          btn.textContent = t("uploadingPages")(i + 1, files.length);
           const url = await uploadImageFile(files[i], `chapters/${manhwa_id}`);
           pages.push(url);
         }
-        btn.textContent = "အခန်းသိမ်းနေသည်...";
+        btn.textContent = t("savingChapter");
         const { error } = await sb.from("manhwa_chapters").insert({ manhwa_id, chapter_number, title, is_vip, pages });
         if (error) throw error;
         closeTopUi();
-        toast("အခန်းအသစ် ထည့်ပြီးပါပြီ");
+        toast(t("toastChapAdded"));
         loadHostBooks();
         if (uiStack.includes("manageChaptersModal")) loadManageChaptersList();
       } catch (err) {
-        toast("အခန်းသိမ်း၍မရပါ: " + err.message);
+        toast("Error: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "အခန်းသိမ်းမည်";
+        btn.textContent = t("saveChapBtn");
       }
     }
 
-    /* GMAIL DIRECT VIP, COIN & ADMIN FUNCTIONS */
+    /* GMAIL DIRECT COIN & ADMIN FUNCTIONS */
     async function findUserByGmail() {
       const email = document.getElementById("targetGmail").value.trim().toLowerCase();
       if (!email) {
-        toast("Gmail ထည့်ပါ");
+        toast(t("toastEnterGmail"));
         return null;
       }
       const { data, error } = await sb.from("app_users").select("*").ilike("email", email).maybeSingle();
       if (error || !data) {
-        toast("ဤ Gmail သည် Website တွင် Login မဝင်ရသေးပါ");
+        toast(t("toastUserNotFound"));
         return null;
       }
       return data;
     }
 
-    async function handleVipByGmail(isGive) {
-      const user = await findUserByGmail();
-      if (!user) return;
-      if (isGive) {
-        const months = parseInt(document.getElementById("vipMonthsSelect").value, 10) || 1;
-        const exp = new Date();
-        exp.setMonth(exp.getMonth() + months);
-        const { error } = await sb.from("app_users").update({ vip_until: exp.toISOString() }).eq("id", user.id);
-        if (error) return toast("မအောင်မြင်ပါ: " + error.message);
-        toast(`${user.email} ကို VIP ${months} လ ပေးပြီးပါပြီ`);
-      } else {
-        const { error } = await sb.from("app_users").update({ vip_until: null }).eq("id", user.id);
-        if (error) return toast("မအောင်မြင်ပါ: " + error.message);
-        toast(`${user.email} ၏ VIP ကို ဖြုတ်ပြီးပါပြီ`);
-      }
-      loadHostUsers();
-    }
-
     async function handleCoinsByGmail(mode) {
-      if (!isStaff()) return toast("ခွင့်ပြုချက်မရှိပါ");
+      if (!isStaff()) return toast(t("toastNoPerm"));
       const user = await findUserByGmail();
       if (!user) return;
       const amount = parseInt(document.getElementById("targetCoinAmount").value, 10);
       if (isNaN(amount) || amount <= 0) {
-        return toast("Coin အရေအတွက် မှန်ကန်စွာ ထည့်ပါ");
+        return toast(t("toastInvalidCoins"));
       }
 
       const currentCoins = Number(user.coins || 0);
       const newCoins = mode === "add" ? currentCoins + amount : Math.max(0, currentCoins - amount);
       const { error } = await sb.from("app_users").update({ coins: newCoins }).eq("id", user.id);
-      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
+      if (error) return toast("Error: " + error.message);
 
       if (currentUser && user.id === currentUser.id && currentProfile) {
         currentProfile.coins = newCoins;
@@ -2270,44 +2405,40 @@
 
       document.getElementById("targetCoinAmount").value = "";
       toast(mode === "add"
-        ? `🪙 ${user.email} ထံ Coin ${amount} ထည့်ပြီးပါပြီ (စုစုပေါင်း: ${newCoins})`
-        : `${user.email} ထံမှ Coin ${amount} နှုတ်ပြီးပါပြီ (ကျန်: ${newCoins})`
+        ? t("toastCoinsAdded")(user.email, amount, newCoins)
+        : t("toastCoinsSubbed")(user.email, amount, newCoins)
       );
       loadHostUsers();
     }
 
     async function handleAdminByGmail(isGive) {
-      if (!isMainHostUser()) return toast("Main Host သာ ပြုလုပ်နိုင်ပါသည်");
+      if (!isMainHostUser()) return toast(t("toastMainHostOnly"));
       const user = await findUserByGmail();
       if (!user) return;
       if (user.role === "host" || user.email.toLowerCase() === MAIN_HOST_EMAIL) {
-        return toast("Main Host ကို ပြောင်းလဲ၍မရပါ");
+        return toast(t("toastCannotChangeHost"));
       }
       const newRole = isGive ? "admin" : "user";
       const { error } = await sb.from("app_users").update({ role: newRole }).eq("id", user.id);
-      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
-      toast(isGive ? `${user.email} ကို Admin ခန့်ပြီးပါပြီ` : `${user.email} ၏ Admin ကို ဖြုတ်ပြီးပါပြီ`);
+      if (error) return toast("Error: " + error.message);
+      toast(isGive ? t("toastAdminAdded")(user.email) : t("toastAdminRemoved")(user.email));
       loadHostUsers();
     }
 
     function selectGmail(email) {
       document.getElementById("targetGmail").value = email;
       document.getElementById("targetGmail").scrollIntoView({ behavior: "smooth", block: "center" });
-      toast("Gmail ရွေးချယ်ပြီးပါပြီ");
+      toast(t("toastGmailSelected"));
     }
 
     async function loadHostUsers() {
       const { data: users } = await sb.from("app_users").select("*").order("created_at", { ascending: false });
       const wrap = document.getElementById("hostUserList");
       if (!users?.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">အသုံးပြုသူ မရှိသေးပါ။</div>`;
+        wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("noUsers")}</div>`;
         return;
       }
       wrap.innerHTML = users.map(u => {
-        const isVip = u.vip_until && new Date(u.vip_until) > new Date();
-        const vipText = isVip
-          ? `👑 VIP (${new Date(u.vip_until).toLocaleDateString()} ထိ)`
-          : "Free User";
         const coinText = `🪙 ${Number(u.coins || 0)} Coins`;
         const roleBadge = u.role === "host"
           ? `<span class="badge badge-host">👑 Host</span>`
@@ -2322,31 +2453,23 @@
             <div class="row">
               <div>
                 <strong>${u.display_name || u.email}</strong> ${roleBadge}
-                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email} • ${vipText} • <span style="color:var(--gold); font-weight:700;">${coinText}</span></div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email} • <span style="color:var(--gold); font-weight:700;">${coinText}</span></div>
               </div>
             </div>
             <div class="actions">
-              <button class="btn-outline btn-sm" onclick="selectGmail('${u.email}')">Gmail ရွေး</button>
-              ${!isHostRow && isVip ? `<button class="btn-danger btn-sm" onclick="quickRemoveVip('${u.id}')">VIP ဖြုတ်</button>` : ''}
-              ${!isHostRow && isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user')">Admin ဖြုတ်</button>` : ''}
-              ${!isHostRow && isMainHostUser() && u.role === 'user' ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin')">Admin ခန့်</button>` : ''}
+              <button class="btn-outline btn-sm" onclick="selectGmail('${u.email}')">${t("btnSelectGmail")}</button>
+              ${!isHostRow && isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user', '${u.email}')">${t("btnRemoveAdminSm")}</button>` : ''}
+              ${!isHostRow && isMainHostUser() && u.role === 'user' ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin', '${u.email}')">${t("btnMakeAdminSm")}</button>` : ''}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function quickRemoveVip(userId) {
-      const { error } = await sb.from("app_users").update({ vip_until: null }).eq("id", userId);
-      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
-      toast("VIP ဖြုတ်ပြီးပါပြီ");
-      loadHostUsers();
-    }
-
-    async function setRole(userId, role) {
+    async function setRole(userId, role, email) {
       const { error } = await sb.from("app_users").update({ role }).eq("id", userId);
-      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
-      toast(role === "admin" ? "Admin ခန့်ပြီးပါပြီ" : "Admin ဖြုတ်ပြီးပါပြီ");
+      if (error) return toast("Error: " + error.message);
+      toast(role === "admin" ? t("toastAdminAdded")(email) : t("toastAdminRemoved")(email));
       loadHostUsers();
     }
 
@@ -2366,13 +2489,13 @@
     async function saveSettings() {
       const btn = document.getElementById("saveSettingsBtn");
       btn.disabled = true;
-      btn.textContent = "သိမ်းဆည်းနေသည်...";
+      btn.textContent = t("saving");
 
       try {
         let logo_url = siteSettings.logo_url || "";
         const logoFile = document.getElementById("setLogoFile").files[0];
         if (logoFile) {
-          btn.textContent = "Logo ပုံ တင်နေသည်...";
+          btn.textContent = t("uploadingLogo");
           logo_url = await uploadImageFile(logoFile, "logo");
         }
 
@@ -2392,12 +2515,12 @@
         document.getElementById("drawerSiteName").textContent = "🎄 " + payload.site_name;
         document.getElementById("setTelegram").value = telegram_username;
         renderBrandLogo();
-        toast("ဆက်တင် သိမ်းဆည်းပြီးပါပြီ");
+        toast(t("toastSettingsSaved"));
       } catch (err) {
-        toast("ဆက်တင် သိမ်းဆည်း၍မရပါ: " + err.message);
+        toast("Error: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "ဆက်တင် သိမ်းဆည်းမည်";
+        btn.textContent = t("saveSettingsBtn");
       }
     }
 
