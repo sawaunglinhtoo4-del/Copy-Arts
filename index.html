@@ -1506,7 +1506,6 @@
       const steps = uiStack.length;
       uiStack.length = 0;
       applyUiVisibility();
-      switchPublicPage("home");
       if (steps > 0) {
         history.go(-steps);
       }
@@ -1522,6 +1521,19 @@
     function applyUiVisibility() {
       const hasHost = uiStack.includes("hostView");
       const hasDetail = uiStack.includes("detailView") && !hasHost;
+      const hasBookmarks = uiStack.includes("bookmarks");
+
+      const prevMode = currentPageMode;
+      currentPageMode = hasBookmarks ? "bookmarks" : "home";
+      if (prevMode !== currentPageMode) {
+        currentPage = 1;
+        document.getElementById("homeExtra").classList.toggle("hidden", hasBookmarks);
+        document.getElementById("popularSection").classList.toggle("hidden", hasBookmarks);
+        document.getElementById("menuHomeBtn").classList.toggle("active", !hasBookmarks);
+        document.getElementById("menuBookmarkBtn").classList.toggle("active", hasBookmarks);
+        updateSectionTitle();
+        renderFilteredBooks();
+      }
 
       document.getElementById("hostView").classList.toggle("hidden", !hasHost);
       document.getElementById("detailView").classList.toggle("hidden", !hasDetail);
@@ -1545,20 +1557,40 @@
     }
 
     function selectDrawerPage(mode) {
-      closeTopUi();
-      switchPublicPage(mode);
+      if (mode === "bookmarks") {
+        if (uiStack.includes("bookmarks")) {
+          closeTopUi();
+        } else if (uiStack[uiStack.length - 1] === "sideDrawer") {
+          uiStack[uiStack.length - 1] = "bookmarks";
+          history.replaceState({ uiId: "bookmarks" }, "");
+          applyUiVisibility();
+        } else {
+          pushUi("bookmarks");
+        }
+      } else {
+        goHome();
+      }
     }
 
     function switchPublicPage(mode) {
-      currentPageMode = mode;
-      currentPage = 1;
-      document.getElementById("homeExtra").classList.toggle("hidden", mode !== "home");
-      document.getElementById("popularSection").classList.toggle("hidden", mode !== "home");
-      document.getElementById("menuHomeBtn").classList.toggle("active", mode === "home");
-      document.getElementById("menuBookmarkBtn").classList.toggle("active", mode === "bookmarks");
-
-      updateSectionTitle();
-      renderFilteredBooks();
+      if (mode === "bookmarks") {
+        if (!uiStack.includes("bookmarks")) {
+          pushUi("bookmarks");
+        }
+      } else {
+        if (uiStack.length > 0) {
+          goHome();
+        } else {
+          currentPageMode = "home";
+          currentPage = 1;
+          document.getElementById("homeExtra").classList.remove("hidden");
+          document.getElementById("popularSection").classList.remove("hidden");
+          document.getElementById("menuHomeBtn").classList.add("active");
+          document.getElementById("menuBookmarkBtn").classList.remove("active");
+          updateSectionTitle();
+          renderFilteredBooks();
+        }
+      }
     }
 
     function openCoinModal(isLockedChapter = false, chapIdx = null) {
