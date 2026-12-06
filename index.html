@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      /* DEFAULT LIGHT MODE (Facebook / Google Style) */
+      /* DEFAULT LIGHT MODE */
       --bg: #f1f5f9;
       --body-bg: #f1f5f9;
       --card: #ffffff;
@@ -142,6 +142,11 @@
       padding: 7px 13px; font-size: 12.5px; border-radius: 9px; font-weight: 700;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); flex-shrink: 0;
     }
+    .btn-coin {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+      padding: 12px 16px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
     .btn-outline { background: var(--soft-btn-bg); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
     .btn-gold { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.4); }
@@ -172,7 +177,7 @@
       width: 270px; max-width: 82vw; height: 100%;
       background: var(--card); border-right: 1px solid var(--border);
       padding: 18px 14px; display: flex; flex-direction: column; gap: 8px;
-      animation: slideIn 0.2s ease-out;
+      animation: slideIn 0.2s ease-out; overflow-y: auto;
     }
     @keyframes slideIn {
       from { transform: translateX(-100%); }
@@ -216,6 +221,12 @@
       border-radius: 12px; padding: 12px; font-size: 12.5px; color: var(--muted);
     }
     .drawer-user-box strong { color: var(--text); display: block; margin-bottom: 3px; word-break: break-all; }
+    .coin-pill {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800;
+      background: rgba(245, 158, 11, 0.16); color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
 
     /* HERO BANNER */
     .hero-banner {
@@ -329,6 +340,8 @@
     body.dark-mode .badge-admin { color: #60a5fa; }
     .badge-vip { background: rgba(244, 63, 94, 0.15); color: #e11d48; border: 1px solid rgba(244, 63, 94, 0.3); }
     body.dark-mode .badge-vip { color: #fb7185; }
+    .badge-unlocked { background: rgba(22, 163, 74, 0.15); color: #16a34a; border: 1px solid rgba(22, 163, 74, 0.35); }
+    body.dark-mode .badge-unlocked { color: #4ade80; }
 
     /* UPGRADED MANHWA GRID */
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -477,6 +490,11 @@
       width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; padding: 18px;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    .coin-unlock-box {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
 
     /* FULLSCREEN SEAMLESS READER */
     #readerView {
@@ -710,7 +728,7 @@
       <!-- TAB 2: USERS -->
       <div id="tab-users" class="hidden">
         <div class="card">
-          <h3 style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် VIP / Admin ပေးရန်</h3>
+          <h3 style="font-size:15px; margin-bottom:12px;">Gmail ဖြင့် VIP / Coin / Admin ပေးရန်</h3>
           <div class="form-group">
             <label>အသုံးပြုသူ Gmail</label>
             <input id="targetGmail" type="email" placeholder="example@gmail.com" />
@@ -723,6 +741,18 @@
           <div class="btn-grid-2" style="margin-bottom:14px;">
             <button class="btn-success" style="padding:11px;" onclick="handleVipByGmail(true)">👑 VIP ပေးမည်</button>
             <button class="btn-outline" style="padding:11px;" onclick="handleVipByGmail(false)">VIP ဖြုတ်မည်</button>
+          </div>
+
+          <!-- COIN MANAGEMENT FOR HOST & ADMIN -->
+          <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>🪙 Coin အရေအတွက် ထည့်ရန် / နှုတ်ရန်</label>
+              <input id="targetCoinAmount" type="number" min="1" placeholder="ဥပမာ - 100" />
+            </div>
+            <div class="btn-grid-2">
+              <button class="btn-gold" style="padding:11px;" onclick="handleCoinsByGmail('add')">🪙 Coin ထည့်မည် (+)</button>
+              <button class="btn-danger" style="padding:11px;" onclick="handleCoinsByGmail('sub')">Coin နှုတ်မည် (-)</button>
+            </div>
           </div>
 
           <div id="adminAssignSection" style="border-top:1px solid var(--border); padding-top:14px;">
@@ -847,7 +877,7 @@
       <div class="form-group">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
           <input id="chapVip" type="checkbox" style="width:auto;" />
-          <span>VIP Lock ချမည် (VIP သမားများသာ ဖတ်နိုင်မည်)</span>
+          <span>VIP / Coin Lock ချမည် (VIP သို့မဟုတ် Coin 30 ဖြင့် ဖတ်နိုင်မည်)</span>
         </label>
       </div>
       <div class="form-group">
@@ -859,16 +889,20 @@
     </div>
   </div>
 
-  <!-- MODAL: VIP CONTACT / LOCK -->
+  <!-- MODAL: VIP CONTACT / COIN UNLOCK -->
   <div id="vipModal" class="modal-bg hidden">
     <div class="modal" style="text-align:center;">
       <div class="modal-header">
         <h3 id="vipModalTitle">🎄 VIP ဝင်ရန်</h3>
         <button class="btn-outline btn-sm" onclick="closeTopUi()">✕</button>
       </div>
-      <p id="vipModalDesc" style="font-size:14px; color:var(--muted); margin-bottom:16px;">
+      <p id="vipModalDesc" style="font-size:14px; color:var(--muted); margin-bottom:14px;">
         VIP Member ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။
       </p>
+
+      <!-- COIN UNLOCK SECTION (Shown on locked chapters) -->
+      <div id="coinUnlockBox" class="coin-unlock-box hidden"></div>
+
       <a id="vipTelegramBtn" href="#" target="_blank" class="btn-primary" style="display:inline-block; width:100%; padding:12px;">
         Telegram ဖြင့် ဆက်သွယ်မည်
       </a>
@@ -882,11 +916,14 @@
     const SUPABASE_KEY = "sb_publishable_S7pIvVFrauyUPJzHZLZg-w_7t8ulzF4";
     const MAIN_HOST_EMAIL = "sawaunglinhtoo4@gmail.com";
     const ITEMS_PER_PAGE = 12;
+    const CHAPTER_COIN_COST = 30;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const uiStack = [];
     let currentUser = null;
     let currentProfile = null;
+    let unlockedChapterIds = new Set();
+    let pendingUnlockChapterIdx = null;
     let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "" };
     let allBooks = [];
     let recentViews = [];
@@ -984,15 +1021,20 @@
         popEmptyDay: "ယနေ့အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         popEmptyWeek: "ယခုအပတ်အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         popEmptyMonth: "ယခုလအတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
-        vipLockedTitle: "👑 VIP အခန်းဖြစ်ပါသည်",
-        vipLockedDesc: "ဤအခန်းကို ဖတ်ရှုရန် VIP Member ဖြစ်ရန် လိုအပ်ပါသည်။ VIP ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။",
+        vipLockedTitle: "🔒 VIP / Coin အခန်းဖြစ်ပါသည်",
+        vipLockedDesc: "ဤအခန်းကို Coin 30 ဖြင့် ဖွင့်ဖတ်နိုင်သလို VIP Member ဝင်ပြီးလည်း အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။",
         vipActiveTitle: "👑 VIP Member ဖြစ်ပြီးပါပြီ",
         vipStaffDesc: "သင်သည် Host / Admin ဖြစ်သောကြောင့် အခန်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုနိုင်ပါသည်။",
-        vipJoinTitle: "🎄 VIP ဝင်ရန်",
-        vipJoinDesc: "VIP Member ဝယ်ယူပြီး အပိုင်းအားလုံးကို အကန့်အသတ်မရှိ ဖတ်ရှုရန် အောက်ပါ Telegram အကောင့်သို့ ဆက်သွယ်ပါ။",
+        vipJoinTitle: "🎄 VIP / Coin ဝယ်ယူရန်",
+        vipJoinDesc: "VIP Member သို့မဟုတ် Coin ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်ပါ။",
         tgContact: (u) => `Telegram (@${u}) သို့ ဆက်သွယ်မည်`,
         tgNone: "Telegram အကောင့် မထည့်ရသေးပါ",
-        vipExpDesc: (d) => `သင်၏ VIP သက်တမ်းသည် ${d} အထိ ရှိပါသည်။ သက်တမ်းတိုးလိုပါက Telegram သို့ ဆက်သွယ်ပါ။`
+        vipExpDesc: (d) => `သင်၏ VIP သက်တမ်းသည် ${d} အထိ ရှိပါသည်။ သက်တမ်းတိုးရန် သို့မဟုတ် Coin ဝယ်ရန် Telegram သို့ ဆက်သွယ်ပါ။`,
+        yourCoins: (c) => `သင်၏လက်ရှိ Coin: 🪙 ${c}`,
+        unlockWithCoinBtn: `🪙 Coin ${CHAPTER_COIN_COST} ဖြင့် ဖွင့်ဖတ်မည်`,
+        loginToUseCoin: "📧 Gmail ဖြင့်ဝင်ပြီး Coin ဖြင့်ဖတ်မည်",
+        notEnoughCoins: `Coin မလောက်ပါ (Coin ${CHAPTER_COIN_COST} လိုအပ်ပါသည်)။ Telegram တွင် Coin ဝယ်ယူနိုင်ပါသည်။`,
+        unlockedSuccess: `🪙 Coin ${CHAPTER_COIN_COST} ဖြင့် အခန်းဖွင့်ပြီးပါပြီ`
       },
       en: {
         vipTop: "🎄 Join VIP",
@@ -1036,15 +1078,20 @@
         popEmptyDay: "No reading records for today yet.",
         popEmptyWeek: "No reading records for this week yet.",
         popEmptyMonth: "No reading records for this month yet.",
-        vipLockedTitle: "👑 VIP Chapter",
-        vipLockedDesc: "This chapter is for VIP Members only. Contact our Telegram below to purchase VIP.",
+        vipLockedTitle: "🔒 Locked Chapter",
+        vipLockedDesc: `Unlock this chapter with ${CHAPTER_COIN_COST} Coins, or join VIP for unlimited reading.`,
         vipActiveTitle: "👑 You are a VIP Member",
         vipStaffDesc: "As Host / Admin, you have unlimited access to all chapters.",
-        vipJoinTitle: "🎄 Join VIP",
-        vipJoinDesc: "Become a VIP Member to unlock all chapters. Contact our Telegram below.",
+        vipJoinTitle: "🎄 Join VIP / Buy Coins",
+        vipJoinDesc: "Contact our Telegram below to purchase VIP membership or Coins.",
         tgContact: (u) => `Contact Telegram (@${u})`,
         tgNone: "Telegram account not set yet",
-        vipExpDesc: (d) => `Your VIP membership is active until ${d}. Contact Telegram to renew.`
+        vipExpDesc: (d) => `Your VIP membership is active until ${d}. Contact Telegram to renew or buy Coins.`,
+        yourCoins: (c) => `Your Balance: 🪙 ${c} Coins`,
+        unlockWithCoinBtn: `🪙 Unlock with ${CHAPTER_COIN_COST} Coins`,
+        loginToUseCoin: "📧 Sign in with Gmail to use Coins",
+        notEnoughCoins: `Not enough Coins (${CHAPTER_COIN_COST} Coins required). Contact Telegram to top up.`,
+        unlockedSuccess: `🪙 Unlocked chapter with ${CHAPTER_COIN_COST} Coins!`
       }
     };
 
@@ -1290,28 +1337,103 @@
       renderFilteredBooks();
     }
 
-    function openVipContactModal(isLockedChapter = false) {
+    function openVipContactModal(isLockedChapter = false, chapIdx = null) {
       const cleanUser = (siteSettings.telegram_username || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
       const titleEl = document.getElementById("vipModalTitle");
       const descEl = document.getElementById("vipModalDesc");
       const btn = document.getElementById("vipTelegramBtn");
+      const coinBox = document.getElementById("coinUnlockBox");
 
-      if (isLockedChapter) {
+      pendingUnlockChapterIdx = chapIdx;
+
+      if (isLockedChapter && chapIdx !== null) {
         titleEl.textContent = t("vipLockedTitle");
         descEl.textContent = t("vipLockedDesc");
-      } else if (isVipActive() && currentUser) {
-        titleEl.textContent = t("vipActiveTitle");
-        descEl.textContent = isStaff()
-          ? t("vipStaffDesc")
-          : t("vipExpDesc")(new Date(currentProfile.vip_until).toLocaleDateString());
+        coinBox.classList.remove("hidden");
+
+        if (!currentUser) {
+          coinBox.innerHTML = `
+            <button type="button" class="btn-coin" style="width:100%;" onclick="loginGoogle()">
+              ${t("loginToUseCoin")}
+            </button>
+          `;
+        } else {
+          const bal = Number(currentProfile?.coins || 0);
+          const canAfford = bal >= CHAPTER_COIN_COST;
+          coinBox.innerHTML = `
+            <div style="font-size:13.5px; font-weight:700; margin-bottom:10px; color:var(--gold);">
+              ${t("yourCoins")(bal)}
+            </div>
+            <button id="unlockCoinBtn" type="button" class="btn-coin" style="width:100%;" onclick="unlockPendingChapterWithCoins()">
+              ${t("unlockWithCoinBtn")}
+            </button>
+            ${!canAfford ? `<div style="font-size:12px; color:var(--muted); margin-top:8px;">${t("notEnoughCoins")}</div>` : ''}
+          `;
+        }
       } else {
-        titleEl.textContent = t("vipJoinTitle");
-        descEl.textContent = t("vipJoinDesc");
+        coinBox.classList.add("hidden");
+        coinBox.innerHTML = "";
+        if (isVipActive() && currentUser) {
+          titleEl.textContent = t("vipActiveTitle");
+          descEl.textContent = isStaff()
+            ? t("vipStaffDesc")
+            : t("vipExpDesc")(new Date(currentProfile.vip_until).toLocaleDateString());
+        } else {
+          titleEl.textContent = t("vipJoinTitle");
+          descEl.textContent = t("vipJoinDesc");
+        }
       }
 
       btn.href = cleanUser ? `https://t.me/${cleanUser}` : "#";
       btn.textContent = cleanUser ? t("tgContact")(cleanUser) : t("tgNone");
       pushUi("vipModal");
+    }
+
+    async function unlockPendingChapterWithCoins() {
+      if (pendingUnlockChapterIdx === null || !currentUser) return;
+      const chap = currentBookChapters[pendingUnlockChapterIdx];
+      if (!chap) return;
+
+      const bal = Number(currentProfile?.coins || 0);
+      if (bal < CHAPTER_COIN_COST) {
+        return toast(t("notEnoughCoins"));
+      }
+
+      const btn = document.getElementById("unlockCoinBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "...";
+      }
+
+      try {
+        const { data, error } = await sb.rpc("unlock_chapter_with_coins", { p_chapter_id: Number(chap.id) });
+        if (error) throw error;
+        if (!data?.success) {
+          if (data?.error === "insufficient_coins") {
+            toast(t("notEnoughCoins"));
+          } else {
+            toast("Error: " + (data?.error || "Failed"));
+          }
+          return;
+        }
+
+        if (currentProfile) currentProfile.coins = Number(data.coins ?? (bal - CHAPTER_COIN_COST));
+        unlockedChapterIds.add(Number(chap.id));
+        renderDrawerAuth();
+        renderDetailChaptersList();
+        toast(t("unlockedSuccess"));
+
+        const targetIdx = pendingUnlockChapterIdx;
+        closeTopUi();
+        setTimeout(() => openChapterByIndex(targetIdx), 80);
+      } catch (err) {
+        toast("Error: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t("unlockWithCoinBtn");
+        }
+      }
     }
 
     function toggleReaderBar() {
@@ -1388,6 +1510,7 @@
         } else {
           currentUser = null;
           currentProfile = null;
+          unlockedChapterIds = new Set();
           renderDrawerAuth();
         }
       });
@@ -1414,7 +1537,12 @@
 
     async function loadProfile() {
       const isMainHost = (currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL;
-      const { data } = await sb.from("app_users").select("*").eq("id", currentUser.id).single();
+      const [{ data }, { data: unlocked }] = await Promise.all([
+        sb.from("app_users").select("*").eq("id", currentUser.id).single(),
+        sb.from("unlocked_chapters").select("chapter_id").eq("user_id", currentUser.id)
+      ]);
+
+      unlockedChapterIds = new Set((unlocked || []).map(x => Number(x.chapter_id)));
 
       if (data) {
         currentProfile = data;
@@ -1428,7 +1556,8 @@
           email: currentUser.email,
           display_name: currentUser.user_metadata?.full_name || currentUser.email,
           role: isMainHost ? "host" : "user",
-          vip_until: null
+          vip_until: null,
+          coins: 0
         };
       }
     }
@@ -1459,10 +1588,12 @@
         return;
       }
 
+      const coins = Number(currentProfile?.coins || 0);
       let html = `
         <div class="drawer-user-box" style="margin-bottom:8px;">
           <strong>${currentProfile?.display_name || currentUser.email}</strong>
           <span>${currentUser.email}</span>
+          <div><span class="coin-pill">🪙 ${coins} Coins</span></div>
         </div>
       `;
       if (isStaff()) {
@@ -1731,6 +1862,43 @@
       renderPagination(totalPages);
     }
 
+    function renderDetailChaptersList() {
+      const list = document.getElementById("detailChapters");
+      const readBtn = document.getElementById("detailReadFirstBtn");
+      document.getElementById("detailChapCount").textContent = `${currentBookChapters.length} ${t("chapUnit")}`;
+
+      if (!currentBookChapters.length) {
+        readBtn.disabled = true;
+        readBtn.textContent = t("noChapsShort");
+        list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("noChaps")}</div>`;
+        return;
+      }
+
+      readBtn.disabled = false;
+      readBtn.textContent = `${t("readFirst")} (Ch. ${currentBookChapters[0].chapter_number})`;
+      list.innerHTML = currentBookChapters.map((c, idx) => {
+        let badgeHtml = `<span style="font-size:12px; font-weight:700; color:#16a34a;">Free</span>`;
+        if (c.is_vip) {
+          if (isVipActive()) {
+            badgeHtml = `<span class="badge badge-unlocked">👑 VIP</span>`;
+          } else if (unlockedChapterIds.has(Number(c.id))) {
+            badgeHtml = `<span class="badge badge-unlocked">🔓 Unlocked</span>`;
+          } else {
+            badgeHtml = `<span class="badge badge-vip">🔒 VIP / 🪙 ${CHAPTER_COIN_COST}</span>`;
+          }
+        }
+        return `
+          <div class="chapter-card" onclick="openChapterByIndex(${idx})">
+            <div>
+              <strong style="font-size:14.5px;">Chapter ${c.chapter_number}</strong>
+              ${c.title ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.title}</div>` : ''}
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
     /* FULL-PAGE MANHWA DETAIL */
     async function openDetail(bookId) {
       const book = allBooks.find(b => b.id === bookId);
@@ -1771,26 +1939,7 @@
 
       const { data: chapters } = await sb.from("manhwa_chapters").select("*").eq("manhwa_id", bookId).order("chapter_number", { ascending: true });
       currentBookChapters = chapters || [];
-      document.getElementById("detailChapCount").textContent = `${currentBookChapters.length} ${t("chapUnit")}`;
-
-      const readBtn = document.getElementById("detailReadFirstBtn");
-      if (!currentBookChapters.length) {
-        readBtn.disabled = true;
-        readBtn.textContent = t("noChapsShort");
-        list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("noChaps")}</div>`;
-      } else {
-        readBtn.disabled = false;
-        readBtn.textContent = `${t("readFirst")} (Ch. ${currentBookChapters[0].chapter_number})`;
-        list.innerHTML = currentBookChapters.map((c, idx) => `
-          <div class="chapter-card" onclick="openChapterByIndex(${idx})">
-            <div>
-              <strong style="font-size:14.5px;">Chapter ${c.chapter_number}</strong>
-              ${c.title ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.title}</div>` : ''}
-            </div>
-            ${c.is_vip ? `<span class="badge badge-vip">🔒 VIP</span>` : `<span style="font-size:12px; font-weight:700; color:#16a34a;">Free</span>`}
-          </div>
-        `).join("");
-      }
+      renderDetailChaptersList();
     }
 
     function readFirstChapter() {
@@ -1802,8 +1951,8 @@
     function openChapterByIndex(idx, isSwitch = false) {
       const chap = currentBookChapters[idx];
       if (!chap) return;
-      if (chap.is_vip && !isVipActive()) {
-        openVipContactModal(true);
+      if (chap.is_vip && !isVipActive() && !unlockedChapterIds.has(Number(chap.id))) {
+        openVipContactModal(true, idx);
         return;
       }
 
@@ -1928,7 +2077,7 @@
             </div>
             <div class="actions">
               <button class="${c.is_vip ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleChapterLock(${c.id}, ${!c.is_vip})">
-                ${c.is_vip ? '🔒 VIP (ဖြုတ်မည်)' : '🔓 Free (Lock ချမည်)'}
+                ${c.is_vip ? '🔒 Locked (ဖြုတ်မည်)' : '🔓 Free (Lock ချမည်)'}
               </button>
               <button class="btn-outline btn-sm" onclick="deleteChapter(${c.id})">ဖျက်</button>
             </div>
@@ -1940,7 +2089,7 @@
     async function toggleChapterLock(chapId, newVipStatus) {
       const { error } = await sb.from("manhwa_chapters").update({ is_vip: newVipStatus }).eq("id", chapId);
       if (error) return toast("ပြောင်း၍မရပါ: " + error.message);
-      toast(newVipStatus ? "🔒 VIP Lock ချပြီးပါပြီ" : "🔓 Free ပြန်ဖွင့်ပြီးပါပြီ");
+      toast(newVipStatus ? "🔒 Lock ချပြီးပါပြီ" : "🔓 Free ပြန်ဖွင့်ပြီးပါပြီ");
       loadManageChaptersList();
     }
 
@@ -2067,7 +2216,7 @@
       }
     }
 
-    /* GMAIL DIRECT VIP & ADMIN FUNCTIONS */
+    /* GMAIL DIRECT VIP, COIN & ADMIN FUNCTIONS */
     async function findUserByGmail() {
       const email = document.getElementById("targetGmail").value.trim().toLowerCase();
       if (!email) {
@@ -2097,6 +2246,33 @@
         if (error) return toast("မအောင်မြင်ပါ: " + error.message);
         toast(`${user.email} ၏ VIP ကို ဖြုတ်ပြီးပါပြီ`);
       }
+      loadHostUsers();
+    }
+
+    async function handleCoinsByGmail(mode) {
+      if (!isStaff()) return toast("ခွင့်ပြုချက်မရှိပါ");
+      const user = await findUserByGmail();
+      if (!user) return;
+      const amount = parseInt(document.getElementById("targetCoinAmount").value, 10);
+      if (isNaN(amount) || amount <= 0) {
+        return toast("Coin အရေအတွက် မှန်ကန်စွာ ထည့်ပါ");
+      }
+
+      const currentCoins = Number(user.coins || 0);
+      const newCoins = mode === "add" ? currentCoins + amount : Math.max(0, currentCoins - amount);
+      const { error } = await sb.from("app_users").update({ coins: newCoins }).eq("id", user.id);
+      if (error) return toast("မအောင်မြင်ပါ: " + error.message);
+
+      if (currentUser && user.id === currentUser.id && currentProfile) {
+        currentProfile.coins = newCoins;
+        renderDrawerAuth();
+      }
+
+      document.getElementById("targetCoinAmount").value = "";
+      toast(mode === "add"
+        ? `🪙 ${user.email} ထံ Coin ${amount} ထည့်ပြီးပါပြီ (စုစုပေါင်း: ${newCoins})`
+        : `${user.email} ထံမှ Coin ${amount} နှုတ်ပြီးပါပြီ (ကျန်: ${newCoins})`
+      );
       loadHostUsers();
     }
 
@@ -2132,6 +2308,7 @@
         const vipText = isVip
           ? `👑 VIP (${new Date(u.vip_until).toLocaleDateString()} ထိ)`
           : "Free User";
+        const coinText = `🪙 ${Number(u.coins || 0)} Coins`;
         const roleBadge = u.role === "host"
           ? `<span class="badge badge-host">👑 Host</span>`
           : u.role === "admin"
@@ -2145,17 +2322,15 @@
             <div class="row">
               <div>
                 <strong>${u.display_name || u.email}</strong> ${roleBadge}
-                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email} • ${vipText}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${u.email} • ${vipText} • <span style="color:var(--gold); font-weight:700;">${coinText}</span></div>
               </div>
             </div>
-            ${!isHostRow ? `
-              <div class="actions">
-                <button class="btn-outline btn-sm" onclick="selectGmail('${u.email}')">Gmail ရွေး</button>
-                ${isVip ? `<button class="btn-danger btn-sm" onclick="quickRemoveVip('${u.id}')">VIP ဖြုတ်</button>` : ''}
-                ${isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user')">Admin ဖြုတ်</button>` : ''}
-                ${isMainHostUser() && u.role === 'user' ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin')">Admin ခန့်</button>` : ''}
-              </div>
-            ` : ''}
+            <div class="actions">
+              <button class="btn-outline btn-sm" onclick="selectGmail('${u.email}')">Gmail ရွေး</button>
+              ${!isHostRow && isVip ? `<button class="btn-danger btn-sm" onclick="quickRemoveVip('${u.id}')">VIP ဖြုတ်</button>` : ''}
+              ${!isHostRow && isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user')">Admin ဖြုတ်</button>` : ''}
+              ${!isHostRow && isMainHostUser() && u.role === 'user' ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin')">Admin ခန့်</button>` : ''}
+            </div>
           </div>
         `;
       }).join("");
