@@ -180,7 +180,7 @@
 
     /* CHRISTMAS GREETING STRIP */
     .xmas-strip {
-      display: flex; align-items: center; justify-content: center; gap: 7px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 10px; margin-bottom: 14px; border-radius: 12px;
       background: var(--xmas-strip-bg);
       border: 1px solid var(--xmas-strip-border);
@@ -602,9 +602,9 @@
       <!-- HOME ONLY ELEMENTS -->
       <div id="homeExtra">
         <div class="xmas-strip">
-          <i data-lucide="sparkles" class="ic-sm"></i>
+          <span>🎄</span>
           <span id="xmasStripText"></span>
-          <i data-lucide="snowflake" class="ic-sm"></i>
+          <span>❄️</span>
         </div>
 
         <div id="heroBanner" class="hero-banner hidden"></div>
@@ -695,7 +695,7 @@
   <div id="sideDrawer" class="drawer-bg hidden" onclick="if(event.target === this) closeTopUi()">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <strong id="drawerSiteName" class="ic-row" style="font-size:16px;"></strong>
+        <strong id="drawerSiteName" class="ic-row" style="font-size:16px;">🎄 Copy-Arts</strong>
         <button class="btn-outline btn-sm" onclick="closeTopUi()" aria-label="Close">
           <i data-lucide="x" class="ic-sm"></i>
         </button>
@@ -1083,7 +1083,7 @@
         noImages: "ပုံများ မရှိပါ။",
         snowOff: "နှင်းကျတာ ပိတ်မည်",
         snowOn: "နှင်းကျတာ ဖွင့်မည်",
-        snowOnToast: "နှင်းကျတာ ဖွင့်ပြီးပါပြီ",
+        snowOnToast: "❄️ နှင်းကျတာ ဖွင့်ပြီးပါပြီ",
         snowOffToast: "နှင်းကျတာ ပိတ်ပြီးပါပြီ",
         gmailLogin: "Gmail ဖြင့်ဝင်ရန်",
         logout: "အကောင့်မှ ထွက်မည်",
@@ -1221,7 +1221,7 @@
         noImages: "No pages found.",
         snowOff: "Turn Off Snow",
         snowOn: "Turn On Snow",
-        snowOnToast: "Snowfall enabled",
+        snowOnToast: "❄️ Snowfall enabled",
         snowOffToast: "Snowfall disabled",
         gmailLogin: "Sign in with Gmail",
         logout: "Sign Out",
@@ -1472,8 +1472,7 @@
       document.getElementById("snowContainer").classList.toggle("hidden", !snowEnabled || inReader);
       const btn = document.getElementById("menuSnowBtn");
       if (btn) {
-        btn.innerHTML = `<span class="ic-row">${icon("snowflake", "ic")} <span>${snowEnabled ? t("snowOff") : t("snowOn")}</span></span>`;
-        refreshIcons();
+        btn.innerHTML = `<span class="ic-row"><span>❄️</span> <span>${snowEnabled ? t("snowOff") : t("snowOn")}</span></span>`;
       }
     }
 
@@ -1833,7 +1832,7 @@
         const name = data.site_name || "Copy-Arts";
         document.title = name;
         document.getElementById("siteNameDisplay").textContent = name;
-        document.getElementById("drawerSiteName").innerHTML = `${icon("sparkles", "ic")} <span>${name}</span>`;
+        document.getElementById("drawerSiteName").innerHTML = `<span>🎄</span> <span>${name}</span>`;
         renderBrandLogo();
         refreshIcons();
       }
@@ -2769,7 +2768,7 @@
         if (error) throw error;
         siteSettings = payload;
         document.getElementById("siteNameDisplay").textContent = payload.site_name;
-        document.getElementById("drawerSiteName").innerHTML = `${icon("sparkles", "ic")} <span>${payload.site_name}</span>`;
+        document.getElementById("drawerSiteName").innerHTML = `<span>🎄</span> <span>${payload.site_name}</span>`;
         document.getElementById("setTelegram").value = telegram_username;
         renderBrandLogo();
         refreshIcons();
