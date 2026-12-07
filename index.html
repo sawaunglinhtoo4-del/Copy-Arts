@@ -135,6 +135,17 @@
       display: grid; place-items: center; font-weight: 900; color: #fff;
     }
     .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .santa-badge {
+      position: absolute;
+      top: -9px;
+      right: -8px;
+      font-size: 16px;
+      line-height: 1;
+      transform: rotate(12deg);
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+      pointer-events: none;
+      z-index: 2;
+    }
 
     .btn-primary {
       background: linear-gradient(135deg, #e11d48, #be123c); color: #fff;
@@ -589,6 +600,7 @@
           <div class="brand" onclick="switchPublicPage('home')">
             <div class="brand-icon-wrap">
               <div class="brand-icon" id="brandLogoBox">C</div>
+              <span class="santa-badge" aria-hidden="true">🎅</span>
             </div>
             <span id="siteNameDisplay">Copy-Arts</span>
           </div>
