@@ -183,8 +183,13 @@
       background: rgba(34, 197, 94, 0.14); color: #16a34a; border: 1px solid rgba(34, 197, 94, 0.4);
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .btn-mod {
+      background: rgba(168, 85, 247, 0.14); color: #9333ea; border: 1px solid rgba(168, 85, 247, 0.4);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
     body.dark-mode .btn-success { color: #4ade80; }
     body.dark-mode .btn-danger { color: #f87171; }
+    body.dark-mode .btn-mod { color: #c084fc; }
 
     .container { max-width: 960px; margin: 0 auto; padding: 14px 16px; }
     .hidden { display: none !important; }
@@ -397,7 +402,9 @@
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
     .badge-host { background: rgba(245, 158, 11, 0.16); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-admin { background: rgba(59, 130, 246, 0.16); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge-mod { background: rgba(168, 85, 247, 0.16); color: #9333ea; border: 1px solid rgba(168, 85, 247, 0.35); }
     body.dark-mode .badge-admin { color: #60a5fa; }
+    body.dark-mode .badge-mod { color: #c084fc; }
     .badge-vip { background: rgba(245, 158, 11, 0.16); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-unlocked { background: rgba(22, 163, 74, 0.15); color: #16a34a; border: 1px solid rgba(22, 163, 74, 0.35); }
     body.dark-mode .badge-unlocked { color: #4ade80; }
@@ -819,6 +826,15 @@
             </div>
           </div>
 
+          <!-- MODERATOR MANAGEMENT FOR HOST & ADMIN -->
+          <div id="modAssignSection" style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
+            <label id="lblModAssign" style="display:block; font-size:13px; color:var(--muted); margin-bottom:8px;"></label>
+            <div class="btn-grid-2">
+              <button id="btnMakeMod" class="btn-mod" style="padding:11px;" onclick="handleModByGmail(true)"></button>
+              <button id="btnRemoveMod" class="btn-danger" style="padding:11px;" onclick="handleModByGmail(false)"></button>
+            </div>
+          </div>
+
           <div id="adminAssignSection" style="border-top:1px solid var(--border); padding-top:14px;">
             <label id="lblAdminAssign" style="display:block; font-size:13px; color:var(--muted); margin-bottom:8px;"></label>
             <div class="btn-grid-2">
@@ -887,7 +903,7 @@
         <label id="lblBookRating"></label>
         <input id="bookRating" type="number" step="0.1" min="0" max="10" value="5.0" />
       </div>
-      <div class="form-group">
+      <div id="bookCoinPriceGroup" class="form-group">
         <label id="lblBookCoinPrice"></label>
         <input id="bookCoinPrice" type="number" min="0" value="20" />
       </div>
@@ -1173,7 +1189,7 @@
         btnAddChapShort: "အခန်း",
         btnEdit: "ပြင်",
         btnDelete: "ဖျက်",
-        hostUserCardTitle: "Gmail ဖြင့် VIP / Coin / Admin ပေးရန်",
+        hostUserCardTitle: "Gmail ဖြင့် VIP / Coin / Role ပေးရန်",
         lblTargetGmail: "အသုံးပြုသူ Gmail",
         lblVipMonths: "VIP သက်တမ်း ရွေးချယ်ရန် (၁ လ မှ ၂ နှစ်အထိ)",
         btnGiveVip: "VIP ပေးမည်",
@@ -1184,6 +1200,11 @@
         phCoinAmount: "ဥပမာ - 100",
         btnAddCoin: "Coin ထည့်မည် (+)",
         btnSubCoin: "Coin နှုတ်မည် (-)",
+        lblModAssign: "Moderator ခန့်အပ်ရန် (Manhwa တင်ရန်သာ / Coin သတ်မှတ်ခွင့်မရှိ)",
+        btnMakeMod: "Moderator ခန့်မည်",
+        btnRemoveMod: "Moderator ဖြုတ်မည်",
+        btnMakeModSm: "Mod ခန့်",
+        btnRemoveModSm: "Mod ဖြုတ်",
         lblAdminAssign: "Admin ခန့်အပ်ရန် (ရက်အကန့်အသတ်မရှိ)",
         btnMakeAdmin: "Admin ခန့်မည်",
         btnRemoveAdmin: "Admin ဖြုတ်မည်",
@@ -1205,7 +1226,7 @@
         modalEditBook: "Manhwa ပြင်ဆင်မည်",
         lblBookTitle: "Manhwa နာမည်",
         lblBookCover: "Cover ပုံ (Gallery မှ ရွေးပါ)",
-        lblBookRating: "Rating (0.0 - 10.0) - Host/Admin သာ ပေးနိုင်သည်",
+        lblBookRating: "Rating (0.0 - 10.0) - Staff သာ ပေးနိုင်သည်",
         lblBookCoinPrice: "Chapter ၁ ပိုင်း Coin နှုန်းထား",
         lblBookGenre: "အမျိုးအစား (Genre)",
         lblBookStatus: "အခြေအနေ",
@@ -1239,11 +1260,14 @@
         toastInvalidCoins: "Coin အရေအတွက် မှန်ကန်စွာ ထည့်ပါ",
         toastGmailSelected: "Gmail ရွေးချယ်ပြီးပါပြီ",
         toastCannotChangeHost: "Main Host ကို ပြောင်းလဲ၍မရပါ",
+        toastCannotChangeAdmin: "Admin ကို Moderator ပြောင်း၍မရပါ",
         toastVipGiven: (e, m) => `${e} ကို VIP ${m} လ ပေးပြီးပါပြီ`,
         toastVipRemoved: (e) => `${e} ၏ VIP ကို ဖြုတ်ပြီးပါပြီ`,
         toastVipRemovedSimple: "VIP ဖြုတ်ပြီးပါပြီ",
         toastAdminAdded: (e) => `${e} ကို Admin ခန့်ပြီးပါပြီ`,
         toastAdminRemoved: (e) => `${e} ၏ Admin ကို ဖြုတ်ပြီးပါပြီ`,
+        toastModAdded: (e) => `${e} ကို Moderator ခန့်ပြီးပါပြီ`,
+        toastModRemoved: (e) => `${e} ၏ Moderator ကို ဖြုတ်ပြီးပါပြီ`,
         toastCoinsAdded: (e, a, n) => `${e} ထံ Coin ${a} ထည့်ပြီးပါပြီ (စုစုပေါင်း: ${n})`,
         toastCoinsSubbed: (e, a, n) => `${e} ထံမှ Coin ${a} နှုတ်ပြီးပါပြီ (ကျန်: ${n})`,
         confirmDeleteBook: "ဤ Manhwa ကို ဖျက်မှာသေချာပါသလား?",
@@ -1314,7 +1338,7 @@
         btnAddChapShort: "Chapter",
         btnEdit: "Edit",
         btnDelete: "Delete",
-        hostUserCardTitle: "Manage VIP, Coins & Admin by Gmail",
+        hostUserCardTitle: "Manage VIP, Coins & Roles by Gmail",
         lblTargetGmail: "User Gmail",
         lblVipMonths: "VIP Duration (1 Month to 2 Years)",
         btnGiveVip: "Give VIP",
@@ -1325,6 +1349,11 @@
         phCoinAmount: "e.g. 100",
         btnAddCoin: "Add Coins (+)",
         btnSubCoin: "Deduct Coins (-)",
+        lblModAssign: "Assign Moderator (Upload Manhwa only / Cannot set Coins)",
+        btnMakeMod: "Make Moderator",
+        btnRemoveMod: "Remove Moderator",
+        btnMakeModSm: "Make Mod",
+        btnRemoveModSm: "Remove Mod",
         lblAdminAssign: "Assign Admin (Permanent)",
         btnMakeAdmin: "Make Admin",
         btnRemoveAdmin: "Remove Admin",
@@ -1346,7 +1375,7 @@
         modalEditBook: "Edit Manhwa",
         lblBookTitle: "Manhwa Title",
         lblBookCover: "Cover Image (Choose from Gallery)",
-        lblBookRating: "Rating (0.0 - 10.0) - Host/Admin only",
+        lblBookRating: "Rating (0.0 - 10.0) - Staff only",
         lblBookCoinPrice: "Coin Price per Chapter",
         lblBookGenre: "Genre",
         lblBookStatus: "Status",
@@ -1380,11 +1409,14 @@
         toastInvalidCoins: "Please enter a valid Coin amount",
         toastGmailSelected: "Gmail selected",
         toastCannotChangeHost: "Cannot modify Main Host",
+        toastCannotChangeAdmin: "Cannot change Admin to Moderator",
         toastVipGiven: (e, m) => `Granted ${m} month(s) VIP to ${e}`,
         toastVipRemoved: (e) => `Removed VIP from ${e}`,
         toastVipRemovedSimple: "VIP removed",
         toastAdminAdded: (e) => `${e} is now an Admin`,
         toastAdminRemoved: (e) => `Removed Admin from ${e}`,
+        toastModAdded: (e) => `${e} is now a Moderator`,
+        toastModRemoved: (e) => `Removed Moderator from ${e}`,
         toastCoinsAdded: (e, a, n) => `Added ${a} Coins to ${e} (Total: ${n})`,
         toastCoinsSubbed: (e, a, n) => `Deducted ${a} Coins from ${e} (Remaining: ${n})`,
         confirmDeleteBook: "Are you sure you want to delete this Manhwa?",
@@ -1440,6 +1472,9 @@
       document.getElementById("targetCoinAmount").placeholder = t("phCoinAmount");
       document.getElementById("btnAddCoin").innerHTML = `${icon("coins", "ic-sm")} <span>${t("btnAddCoin")}</span>`;
       document.getElementById("btnSubCoin").textContent = t("btnSubCoin");
+      document.getElementById("lblModAssign").textContent = t("lblModAssign");
+      document.getElementById("btnMakeMod").innerHTML = `${icon("user-check", "ic-sm")} <span>${t("btnMakeMod")}</span>`;
+      document.getElementById("btnRemoveMod").textContent = t("btnRemoveMod");
       document.getElementById("lblAdminAssign").textContent = t("lblAdminAssign");
       document.getElementById("btnMakeAdmin").innerHTML = `${icon("shield", "ic-sm")} <span>${t("btnMakeAdmin")}</span>`;
       document.getElementById("btnRemoveAdmin").textContent = t("btnRemoveAdmin");
@@ -1479,7 +1514,7 @@
       }
       if (uiStack.includes("hostView")) {
         renderHostBooksList();
-        loadHostUsers();
+        if (isAdminOrHost()) loadHostUsers();
       }
       refreshIcons();
     }
@@ -1947,13 +1982,20 @@
       }
     }
 
-    function isStaff() {
-      if ((currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL) return true;
-      return currentProfile && (currentProfile.role === "host" || currentProfile.role === "admin");
-    }
-
     function isMainHostUser() {
       return (currentUser?.email || "").toLowerCase() === MAIN_HOST_EMAIL || currentProfile?.role === "host";
+    }
+
+    function isAdminOrHost() {
+      return isMainHostUser() || currentProfile?.role === "admin";
+    }
+
+    function isModerator() {
+      return currentProfile?.role === "moderator";
+    }
+
+    function isStaff() {
+      return isAdminOrHost() || isModerator();
     }
 
     function isVipActive() {
@@ -1983,9 +2025,10 @@
         </div>
       `;
       if (isStaff()) {
+        const panelLabel = isModerator() ? "Moderator Panel" : "Host Panel";
         html += `
           <button type="button" class="drawer-item" onclick="openHostFromDrawer()" style="background:rgba(245,158,11,0.14); color:var(--gold); margin-bottom:6px;">
-            <span class="ic-row">${icon("crown", "ic")} <span>Host Panel</span></span>
+            <span class="ic-row">${icon(isModerator() ? "user-check" : "crown", "ic")} <span>${panelLabel}</span></span>
           </button>
         `;
       }
@@ -2497,18 +2540,31 @@
       if (!isStaff()) return toast(t("toastNoPerm"));
       document.getElementById("hostRoleBadge").innerHTML = isMainHostUser()
         ? `<span class="badge badge-host">${icon("crown", "ic-xs")} Main Host</span>`
-        : `<span class="badge badge-admin">${icon("shield", "ic-xs")} Admin</span>`;
+        : isAdminOrHost()
+          ? `<span class="badge badge-admin">${icon("shield", "ic-xs")} Admin</span>`
+          : `<span class="badge badge-mod">${icon("user-check", "ic-xs")} Moderator</span>`;
+
+      const canManageAll = isAdminOrHost();
+      document.getElementById("tabBtnUsers").classList.toggle("hidden", !canManageAll);
+      document.getElementById("tabBtnSettings").classList.toggle("hidden", !canManageAll);
       document.getElementById("adminAssignSection").classList.toggle("hidden", !isMainHostUser());
+
+      switchTab("books", document.getElementById("tabBtnBooks"));
       pushUi("hostView");
       loadHostBooks();
-      loadHostUsers();
-      fillSettingsForm();
+      if (canManageAll) {
+        loadHostUsers();
+        fillSettingsForm();
+      }
       refreshIcons();
     }
 
     function switchTab(name, btn) {
+      if ((name === "users" || name === "settings") && !isAdminOrHost()) {
+        return toast(t("toastNoPerm"));
+      }
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       ["books", "users", "settings"].forEach(tName => {
         document.getElementById("tab-" + tName).classList.toggle("hidden", tName !== name);
       });
@@ -2520,18 +2576,22 @@
         wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">${t("hostNoBooks")}</div>`;
         return;
       }
+      const canManageAll = isAdminOrHost();
       wrap.innerHTML = allBooks.map(b => `
         <div class="list-item">
           <div class="row">
             <div>
               <strong>${b.title}</strong>
-              <div class="ic-row" style="font-size:12px; color:var(--gold); margin-top:2px; gap:4px;">${icon("star", "ic-xs")} ${Number(b.rating ?? 5).toFixed(1)} • ${b.status} • ${icon("coins", "ic-xs")} ${getBookCoinCost(b.id)}</div>
+              <div class="ic-row" style="font-size:12px; color:var(--gold); margin-top:2px; gap:4px;">
+                ${icon("star", "ic-xs")} ${Number(b.rating ?? 5).toFixed(1)} • ${b.status}
+                ${canManageAll ? `• ${icon("coins", "ic-xs")} ${getBookCoinCost(b.id)}` : ''}
+              </div>
             </div>
             <div class="actions">
               <button class="btn-gold btn-sm" onclick="openManageChapters(${b.id})">${icon("list", "ic-xs")} ${t("btnChapters")}</button>
               <button class="btn-success btn-sm" onclick="openChapterModal(${b.id})">${icon("plus", "ic-xs")} ${t("btnAddChapShort")}</button>
               <button class="btn-outline btn-sm" onclick="openBookModal(${b.id})">${icon("pencil", "ic-xs")} ${t("btnEdit")}</button>
-              <button class="btn-danger btn-sm" onclick="deleteBook(${b.id})">${icon("trash-2", "ic-xs")} ${t("btnDelete")}</button>
+              ${canManageAll ? `<button class="btn-danger btn-sm" onclick="deleteBook(${b.id})">${icon("trash-2", "ic-xs")} ${t("btnDelete")}</button>` : ''}
             </div>
           </div>
         </div>
@@ -2615,6 +2675,7 @@
       }
       document.getElementById("bookRating").value = b ? (b.rating ?? 5.0) : 5.0;
       document.getElementById("bookCoinPrice").value = b ? (b.coin_price ?? CHAPTER_COIN_COST) : CHAPTER_COIN_COST;
+      document.getElementById("bookCoinPriceGroup").classList.toggle("hidden", !isAdminOrHost());
       document.getElementById("bookGenre").value = b ? (b.genre || "") : "";
       document.getElementById("bookStatus").value = b ? (b.status || "Ongoing") : "Ongoing";
       document.getElementById("bookDesc").value = b ? (b.description || "") : "";
@@ -2638,16 +2699,21 @@
           cover_url = await uploadImageFile(file, "covers");
         }
 
-        const parsedCoin = parseInt(document.getElementById("bookCoinPrice").value, 10);
         const payload = {
           title,
           cover_url,
           rating: parseFloat(document.getElementById("bookRating").value) || 5.0,
-          coin_price: isNaN(parsedCoin) ? CHAPTER_COIN_COST : Math.max(0, parsedCoin),
           genre: document.getElementById("bookGenre").value.trim(),
           status: document.getElementById("bookStatus").value,
           description: document.getElementById("bookDesc").value.trim()
         };
+
+        if (isAdminOrHost()) {
+          const parsedCoin = parseInt(document.getElementById("bookCoinPrice").value, 10);
+          payload.coin_price = isNaN(parsedCoin) ? CHAPTER_COIN_COST : Math.max(0, parsedCoin);
+        } else if (!id) {
+          payload.coin_price = CHAPTER_COIN_COST;
+        }
 
         const { error } = id
           ? await sb.from("manhwa_list").update(payload).eq("id", id)
@@ -2666,6 +2732,7 @@
     }
 
     async function deleteBook(id) {
+      if (!isAdminOrHost()) return toast(t("toastNoPerm"));
       if (!confirm(t("confirmDeleteBook"))) return;
       const { error } = await sb.from("manhwa_list").delete().eq("id", id);
       if (error) return toast("Error: " + error.message);
@@ -2718,7 +2785,7 @@
       }
     }
 
-    /* GMAIL DIRECT VIP, COIN & ADMIN FUNCTIONS */
+    /* GMAIL DIRECT VIP, COIN, MODERATOR & ADMIN FUNCTIONS */
     async function findUserByGmail() {
       const email = document.getElementById("targetGmail").value.trim().toLowerCase();
       if (!email) {
@@ -2734,7 +2801,7 @@
     }
 
     async function handleVipByGmail(isGive) {
-      if (!isStaff()) return toast(t("toastNoPerm"));
+      if (!isAdminOrHost()) return toast(t("toastNoPerm"));
       const user = await findUserByGmail();
       if (!user) return;
       if (isGive) {
@@ -2753,6 +2820,7 @@
     }
 
     async function quickRemoveVip(userId) {
+      if (!isAdminOrHost()) return toast(t("toastNoPerm"));
       const { error } = await sb.from("app_users").update({ vip_until: null }).eq("id", userId);
       if (error) return toast("Error: " + error.message);
       toast(t("toastVipRemovedSimple"));
@@ -2760,7 +2828,7 @@
     }
 
     async function handleCoinsByGmail(mode) {
-      if (!isStaff()) return toast(t("toastNoPerm"));
+      if (!isAdminOrHost()) return toast(t("toastNoPerm"));
       const user = await findUserByGmail();
       if (!user) return;
       const amount = parseInt(document.getElementById("targetCoinAmount").value, 10);
@@ -2786,6 +2854,23 @@
       loadHostUsers();
     }
 
+    async function handleModByGmail(isGive) {
+      if (!isAdminOrHost()) return toast(t("toastNoPerm"));
+      const user = await findUserByGmail();
+      if (!user) return;
+      if (user.role === "host" || user.email.toLowerCase() === MAIN_HOST_EMAIL) {
+        return toast(t("toastCannotChangeHost"));
+      }
+      if (user.role === "admin") {
+        return toast(t("toastCannotChangeAdmin"));
+      }
+      const newRole = isGive ? "moderator" : "user";
+      const { error } = await sb.from("app_users").update({ role: newRole }).eq("id", user.id);
+      if (error) return toast("Error: " + error.message);
+      toast(isGive ? t("toastModAdded")(user.email) : t("toastModRemoved")(user.email));
+      loadHostUsers();
+    }
+
     async function handleAdminByGmail(isGive) {
       if (!isMainHostUser()) return toast(t("toastMainHostOnly"));
       const user = await findUserByGmail();
@@ -2807,6 +2892,7 @@
     }
 
     async function loadHostUsers() {
+      if (!isAdminOrHost()) return;
       const { data: users } = await sb.from("app_users").select("*").order("created_at", { ascending: false });
       const wrap = document.getElementById("hostUserList");
       if (!users?.length) {
@@ -2823,7 +2909,9 @@
           ? `<span class="badge badge-host">${icon("crown", "ic-xs")} Host</span>`
           : u.role === "admin"
             ? `<span class="badge badge-admin">${icon("shield", "ic-xs")} Admin</span>`
-            : `<span class="badge" style="background:var(--soft-btn-bg); color:var(--muted);">User</span>`;
+            : u.role === "moderator"
+              ? `<span class="badge badge-mod">${icon("user-check", "ic-xs")} Moderator</span>`
+              : `<span class="badge" style="background:var(--soft-btn-bg); color:var(--muted);">User</span>`;
 
         const isHostRow = u.role === "host" || u.email.toLowerCase() === MAIN_HOST_EMAIL;
 
@@ -2838,8 +2926,10 @@
             <div class="actions">
               <button class="btn-outline btn-sm" onclick="selectGmail('${u.email}')">${t("btnSelectGmail")}</button>
               ${!isHostRow && isVip ? `<button class="btn-danger btn-sm" onclick="quickRemoveVip('${u.id}')">${t("btnRemoveVipSm")}</button>` : ''}
-              ${!isHostRow && isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user', '${u.email}')">${t("btnRemoveAdminSm")}</button>` : ''}
-              ${!isHostRow && isMainHostUser() && u.role === 'user' ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin', '${u.email}')">${t("btnMakeAdminSm")}</button>` : ''}
+              ${!isHostRow && u.role === 'moderator' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user', '${u.email}', 'mod')">${t("btnRemoveModSm")}</button>` : ''}
+              ${!isHostRow && u.role === 'user' ? `<button class="btn-mod btn-sm" onclick="setRole('${u.id}', 'moderator', '${u.email}', 'mod')">${t("btnMakeModSm")}</button>` : ''}
+              ${!isHostRow && isMainHostUser() && u.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="setRole('${u.id}', 'user', '${u.email}', 'admin')">${t("btnRemoveAdminSm")}</button>` : ''}
+              ${!isHostRow && isMainHostUser() && (u.role === 'user' || u.role === 'moderator') ? `<button class="btn-gold btn-sm" onclick="setRole('${u.id}', 'admin', '${u.email}', 'admin')">${t("btnMakeAdminSm")}</button>` : ''}
             </div>
           </div>
         `;
@@ -2847,10 +2937,16 @@
       refreshIcons();
     }
 
-    async function setRole(userId, role, email) {
+    async function setRole(userId, role, email, type = "admin") {
+      if (type === "admin" && !isMainHostUser()) return toast(t("toastMainHostOnly"));
+      if (type === "mod" && !isAdminOrHost()) return toast(t("toastNoPerm"));
       const { error } = await sb.from("app_users").update({ role }).eq("id", userId);
       if (error) return toast("Error: " + error.message);
-      toast(role === "admin" ? t("toastAdminAdded")(email) : t("toastAdminRemoved")(email));
+      if (type === "mod") {
+        toast(role === "moderator" ? t("toastModAdded")(email) : t("toastModRemoved")(email));
+      } else {
+        toast(role === "admin" ? t("toastAdminAdded")(email) : t("toastAdminRemoved")(email));
+      }
       loadHostUsers();
     }
 
@@ -2868,6 +2964,7 @@
     }
 
     async function saveSettings() {
+      if (!isAdminOrHost()) return toast(t("toastNoPerm"));
       const btn = document.getElementById("saveSettingsBtn");
       btn.disabled = true;
       btn.textContent = t("saving");
