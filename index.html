@@ -348,6 +348,18 @@
       padding: 14px 15px; margin-bottom: 9px; cursor: pointer; transition: 0.15s;
     }
     .chapter-card:hover { border-color: var(--accent); background: var(--hover-card); }
+    .chapter-card.last-read {
+      border-color: var(--accent);
+      background: rgba(225, 29, 72, 0.08);
+      box-shadow: 0 0 0 1px rgba(225, 29, 72, 0.25);
+    }
+    .badge-last-read {
+      background: rgba(225, 29, 72, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(225, 29, 72, 0.38);
+      margin-left: 6px;
+    }
+    body.dark-mode .badge-last-read { color: #fda4af; }
 
     /* SEARCH & FILTER */
     .search-wrap { position: relative; margin-bottom: 12px; }
@@ -1014,6 +1026,29 @@
       } catch {}
     }
 
+    /* LAST READ CHAPTER STORAGE */
+    function getLastReadMap() {
+      try {
+        return JSON.parse(localStorage.getItem("copy_arts_last_read") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function getLastRead(bookId) {
+      return getLastReadMap()[String(bookId)] || null;
+    }
+
+    function saveLastRead(bookId, chap) {
+      if (!bookId || !chap) return;
+      const map = getLastReadMap();
+      map[String(bookId)] = {
+        chapterId: Number(chap.id),
+        chapterNumber: chap.chapter_number
+      };
+      localStorage.setItem("copy_arts_last_read", JSON.stringify(map));
+    }
+
     /* THEME (LIGHT DEFAULT / DARK MODE) */
     function applyTheme() {
       const isDark = currentTheme === "dark";
@@ -1078,6 +1113,8 @@
         backToSite: "Website သို့ပြန်မည်",
         readNow: "အခုဖတ်မည်",
         readFirst: "ဖတ်မည်",
+        continueRead: "ဆက်ဖတ်မည်",
+        lastReadBadge: "နောက်ဆုံးဖတ်ထား",
         noChapsShort: "အခန်းမရှိသေးပါ",
         bookmarkAdd: "Bookmark သိမ်းမည်",
         bookmarkSaved: "Bookmark သိမ်းပြီး",
@@ -1216,6 +1253,8 @@
         backToSite: "Back to Website",
         readNow: "Read Now",
         readFirst: "Read",
+        continueRead: "Continue",
+        lastReadBadge: "Last Read",
         noChapsShort: "No Chapters",
         bookmarkAdd: "Bookmark",
         bookmarkSaved: "Bookmarked",
@@ -2260,9 +2299,20 @@
         return;
       }
 
+      const lastRead = getLastRead(activeDetailBookId);
+      const lastReadIdx = lastRead
+        ? currentBookChapters.findIndex(c => Number(c.id) === Number(lastRead.chapterId))
+        : -1;
+
       readBtn.disabled = false;
-      readBtn.innerHTML = `${icon("play", "ic-sm")} <span>${t("readFirst")} (Ch. ${currentBookChapters[0].chapter_number})</span>`;
+      if (lastReadIdx >= 0) {
+        readBtn.innerHTML = `${icon("play", "ic-sm")} <span>${t("continueRead")} (Ch. ${currentBookChapters[lastReadIdx].chapter_number})</span>`;
+      } else {
+        readBtn.innerHTML = `${icon("play", "ic-sm")} <span>${t("readFirst")} (Ch. ${currentBookChapters[0].chapter_number})</span>`;
+      }
+
       list.innerHTML = currentBookChapters.map((c, idx) => {
+        const isLastRead = idx === lastReadIdx;
         let badgeHtml = `<span style="font-size:12px; font-weight:700; color:#16a34a;">Free</span>`;
         if (c.is_vip) {
           if (isVipActive() || unlockedChapterIds.has(Number(c.id))) {
@@ -2272,9 +2322,10 @@
           }
         }
         return `
-          <div class="chapter-card" onclick="openChapterByIndex(${idx})">
+          <div class="chapter-card ${isLastRead ? 'last-read' : ''}" onclick="openChapterByIndex(${idx})">
             <div>
               <strong style="font-size:14.5px;">Chapter ${c.chapter_number}</strong>
+              ${isLastRead ? `<span class="badge badge-last-read">${icon("bookmark-check", "ic-xs")} ${t("lastReadBadge")}</span>` : ''}
               ${c.title ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.title}</div>` : ''}
             </div>
             ${badgeHtml}
@@ -2329,9 +2380,12 @@
     }
 
     function readFirstChapter() {
-      if (currentBookChapters.length > 0) {
-        openChapterByIndex(0);
-      }
+      if (!currentBookChapters.length) return;
+      const lastRead = getLastRead(activeDetailBookId);
+      const lastReadIdx = lastRead
+        ? currentBookChapters.findIndex(c => Number(c.id) === Number(lastRead.chapterId))
+        : -1;
+      openChapterByIndex(lastReadIdx >= 0 ? lastReadIdx : 0);
     }
 
     function openChapterByIndex(idx, isSwitch = false) {
@@ -2342,7 +2396,11 @@
         return;
       }
 
-      if (activeDetailBookId) recordManhwaView(activeDetailBookId);
+      if (activeDetailBookId) {
+        recordManhwaView(activeDetailBookId);
+        saveLastRead(activeDetailBookId, chap);
+        renderDetailChaptersList();
+      }
 
       document.getElementById("readerTitle").textContent = `Chapter ${chap.chapter_number}`;
       document.getElementById("readerBar").classList.remove("hide-bar");
