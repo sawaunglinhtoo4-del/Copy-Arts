@@ -888,6 +888,10 @@
         <input id="bookRating" type="number" step="0.1" min="0" max="10" value="5.0" />
       </div>
       <div class="form-group">
+        <label id="lblBookCoinPrice"></label>
+        <input id="bookCoinPrice" type="number" min="0" value="20" />
+      </div>
+      <div class="form-group">
         <label id="lblBookGenre"></label>
         <input id="bookGenre" type="text" placeholder="Action, Fantasy" />
       </div>
@@ -1005,6 +1009,13 @@
     }
     function refreshIcons() {
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    /* HELPER: GET COIN COST PER MANHWA */
+    function getBookCoinCost(bookId) {
+      const b = allBooks.find(x => Number(x.id) === Number(bookId));
+      const val = Number(b?.coin_price);
+      return Number.isFinite(val) && val >= 0 ? val : CHAPTER_COIN_COST;
     }
 
     /* LOCAL BACKUP FOR VIEWS */
@@ -1142,16 +1153,16 @@
         popEmptyWeek: "ယခုအပတ်အတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         popEmptyMonth: "ယခုလအတွင်း ဖတ်ရှုထားသော မှတ်တမ်း မရှိသေးပါ။",
         lockedTitle: "Coin အခန်းဖြစ်ပါသည်",
-        lockedDesc: `ဤအခန်းကို ဖတ်ရှုရန် Coin ${CHAPTER_COIN_COST} ဖြင့် ဖွင့်ဖတ်နိုင်ပါသည်။ Coin ဝယ်ယူရန် အောက်ပါ Telegram သို့ ဆက်သွယ်ပါ။`,
+        lockedDesc: (c) => `ဤအခန်းကို ဖတ်ရှုရန် Coin ${c} ဖြင့် ဖွင့်ဖတ်နိုင်ပါသည်။ Coin ဝယ်ယူရန် အောက်ပါ Telegram သို့ ဆက်သွယ်ပါ။`,
         buyCoinTitle: "Coin ဝယ်ယူရန်",
         buyCoinDesc: "Coin ဝယ်ယူရန် အောက်ပါ Telegram အကောင့်သို့ တိုက်ရိုက်ဆက်သွယ်ပါ။",
         tgContact: (u) => `Telegram (@${u}) သို့ ဆက်သွယ်မည်`,
         tgNone: "Telegram အကောင့် မထည့်ရသေးပါ",
         yourCoins: (c) => `သင်၏လက်ရှိ Coin: ${c}`,
-        unlockWithCoinBtn: `Coin ${CHAPTER_COIN_COST} ဖြင့် ဖွင့်ဖတ်မည်`,
+        unlockWithCoinBtn: (c) => `Coin ${c} ဖြင့် ဖွင့်ဖတ်မည်`,
         loginToUseCoin: "Gmail ဖြင့်ဝင်ပြီး Coin ဖြင့်ဖတ်မည်",
-        notEnoughCoins: `Coin မလောက်ပါ (Coin ${CHAPTER_COIN_COST} လိုအပ်ပါသည်)။ Telegram တွင် Coin ဝယ်ယူနိုင်ပါသည်။`,
-        unlockedSuccess: `Coin ${CHAPTER_COIN_COST} ဖြင့် အခန်းဖွင့်ပြီးပါပြီ`,
+        notEnoughCoins: (c) => `Coin မလောက်ပါ (Coin ${c} လိုအပ်ပါသည်)။ Telegram တွင် Coin ဝယ်ယူနိုင်ပါသည်။`,
+        unlockedSuccess: (c) => `Coin ${c} ဖြင့် အခန်းဖွင့်ပြီးပါပြီ`,
         /* HOST PANEL */
         tabBooks: "စာအုပ်များ",
         tabUsers: "အသုံးပြုသူများ",
@@ -1195,6 +1206,7 @@
         lblBookTitle: "Manhwa နာမည်",
         lblBookCover: "Cover ပုံ (Gallery မှ ရွေးပါ)",
         lblBookRating: "Rating (0.0 - 10.0) - Host/Admin သာ ပေးနိုင်သည်",
+        lblBookCoinPrice: "Chapter ၁ ပိုင်း Coin နှုန်းထား",
         lblBookGenre: "အမျိုးအစား (Genre)",
         lblBookStatus: "အခြေအနေ",
         lblBookDesc: "အကျဉ်းချုပ်",
@@ -1204,7 +1216,7 @@
         chapModalHeading: "အခန်းအသစ်ထည့်မည်",
         lblChapNum: "အခန်းနံပါတ် (Chapter Number)",
         lblChapTitle: "အခန်းခေါင်းစဉ် (မထည့်လည်းရ)",
-        lblChapLock: `Lock ချမည် (Coin ${CHAPTER_COIN_COST} ဖြင့် ဖွင့်ဖတ်ရမည်)`,
+        lblChapLock: (c) => `Lock ချမည် (Coin ${c} ဖြင့် ဖွင့်ဖတ်ရမည်)`,
         lblChapPages: "အခန်းပုံများ (Gallery မှ ပုံအများကြီး တစ်ခါတည်း ရွေးနိုင်သည်)",
         saveChapBtn: "အခန်းသိမ်းမည်",
         btnUnlockChap: "Locked (ဖြုတ်မည်)",
@@ -1282,16 +1294,16 @@
         popEmptyWeek: "No reading records for this week yet.",
         popEmptyMonth: "No reading records for this month yet.",
         lockedTitle: "Locked Chapter",
-        lockedDesc: `Unlock this chapter with ${CHAPTER_COIN_COST} Coins. Contact our Telegram below to buy Coins.`,
+        lockedDesc: (c) => `Unlock this chapter with ${c} Coins. Contact our Telegram below to buy Coins.`,
         buyCoinTitle: "Buy Coins",
         buyCoinDesc: "Contact our Telegram below to purchase Coins.",
         tgContact: (u) => `Contact Telegram (@${u})`,
         tgNone: "Telegram account not set yet",
         yourCoins: (c) => `Your Balance: ${c} Coins`,
-        unlockWithCoinBtn: `Unlock with ${CHAPTER_COIN_COST} Coins`,
+        unlockWithCoinBtn: (c) => `Unlock with ${c} Coins`,
         loginToUseCoin: "Sign in with Gmail to use Coins",
-        notEnoughCoins: `Not enough Coins (${CHAPTER_COIN_COST} Coins required). Contact Telegram to top up.`,
-        unlockedSuccess: `Unlocked chapter with ${CHAPTER_COIN_COST} Coins!`,
+        notEnoughCoins: (c) => `Not enough Coins (${c} Coins required). Contact Telegram to top up.`,
+        unlockedSuccess: (c) => `Unlocked chapter with ${c} Coins!`,
         /* HOST PANEL */
         tabBooks: "Books",
         tabUsers: "Users",
@@ -1335,6 +1347,7 @@
         lblBookTitle: "Manhwa Title",
         lblBookCover: "Cover Image (Choose from Gallery)",
         lblBookRating: "Rating (0.0 - 10.0) - Host/Admin only",
+        lblBookCoinPrice: "Coin Price per Chapter",
         lblBookGenre: "Genre",
         lblBookStatus: "Status",
         lblBookDesc: "Synopsis",
@@ -1344,7 +1357,7 @@
         chapModalHeading: "Add New Chapter",
         lblChapNum: "Chapter Number",
         lblChapTitle: "Chapter Title (Optional)",
-        lblChapLock: `Lock Chapter (Unlock with ${CHAPTER_COIN_COST} Coins)`,
+        lblChapLock: (c) => `Lock Chapter (Unlock with ${c} Coins)`,
         lblChapPages: "Chapter Pages (Select multiple images from Gallery)",
         saveChapBtn: "Save Chapter",
         btnUnlockChap: "Locked (Unlock)",
@@ -1440,6 +1453,7 @@
       document.getElementById("lblBookTitle").textContent = t("lblBookTitle");
       document.getElementById("lblBookCover").textContent = t("lblBookCover");
       document.getElementById("lblBookRating").innerHTML = `${icon("star", "ic-sm")} <span>${t("lblBookRating")}</span>`;
+      document.getElementById("lblBookCoinPrice").innerHTML = `${icon("coins", "ic-sm")} <span>${t("lblBookCoinPrice")}</span>`;
       document.getElementById("lblBookGenre").textContent = t("lblBookGenre");
       document.getElementById("lblBookStatus").textContent = t("lblBookStatus");
       document.getElementById("lblBookDesc").textContent = t("lblBookDesc");
@@ -1448,7 +1462,8 @@
       document.getElementById("chapModalHeading").textContent = t("chapModalHeading");
       document.getElementById("lblChapNum").textContent = t("lblChapNum");
       document.getElementById("lblChapTitle").textContent = t("lblChapTitle");
-      document.getElementById("lblChapLock").textContent = t("lblChapLock");
+      const chapBookId = document.getElementById("chapManhwaId").value;
+      document.getElementById("lblChapLock").textContent = t("lblChapLock")(chapBookId ? getBookCoinCost(chapBookId) : CHAPTER_COIN_COST);
       document.getElementById("lblChapPages").textContent = t("lblChapPages");
       document.getElementById("saveChapBtn").textContent = t("saveChapBtn");
 
@@ -1709,12 +1724,13 @@
       const descEl = document.getElementById("vipModalDesc");
       const btn = document.getElementById("vipTelegramBtn");
       const coinBox = document.getElementById("coinUnlockBox");
+      const cost = getBookCoinCost(activeDetailBookId);
 
       pendingUnlockChapterIdx = chapIdx;
 
       if (isLockedChapter && chapIdx !== null) {
         titleEl.innerHTML = `${icon("lock", "ic")} <span>${t("lockedTitle")}</span>`;
-        descEl.textContent = t("lockedDesc");
+        descEl.textContent = t("lockedDesc")(cost);
         coinBox.classList.remove("hidden");
 
         if (!currentUser) {
@@ -1725,18 +1741,18 @@
           `;
         } else {
           const bal = Number(currentProfile?.coins || 0);
-          const canAfford = bal >= CHAPTER_COIN_COST;
+          const canAfford = bal >= cost;
           coinBox.innerHTML = `
             <div class="ic-center" style="font-size:13.5px; font-weight:700; margin-bottom:10px; color:var(--gold);">
               ${icon("coins", "ic-sm")} <span>${t("yourCoins")(bal)}</span>
             </div>
             ${canAfford ? `
               <button id="unlockCoinBtn" type="button" class="btn-coin" style="width:100%;" onclick="unlockPendingChapterWithCoins()">
-                ${icon("unlock", "ic-sm")} <span>${t("unlockWithCoinBtn")}</span>
+                ${icon("unlock", "ic-sm")} <span>${t("unlockWithCoinBtn")(cost)}</span>
               </button>
             ` : `
               <div style="font-size:13px; font-weight:600; color:#ef4444; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:10px; padding:10px;">
-                ${t("notEnoughCoins")}
+                ${t("notEnoughCoins")(cost)}
               </div>
             `}
           `;
@@ -1759,9 +1775,10 @@
       const chap = currentBookChapters[pendingUnlockChapterIdx];
       if (!chap) return;
 
+      const cost = getBookCoinCost(activeDetailBookId);
       const bal = Number(currentProfile?.coins || 0);
-      if (bal < CHAPTER_COIN_COST) {
-        return toast(t("notEnoughCoins"));
+      if (bal < cost) {
+        return toast(t("notEnoughCoins")(cost));
       }
 
       const btn = document.getElementById("unlockCoinBtn");
@@ -1775,18 +1792,18 @@
         if (error) throw error;
         if (!data?.success) {
           if (data?.error === "insufficient_coins") {
-            toast(t("notEnoughCoins"));
+            toast(t("notEnoughCoins")(cost));
           } else {
             toast("Error: " + (data?.error || "Failed"));
           }
           return;
         }
 
-        if (currentProfile) currentProfile.coins = Number(data.coins ?? (bal - CHAPTER_COIN_COST));
+        if (currentProfile) currentProfile.coins = Number(data.coins ?? (bal - cost));
         unlockedChapterIds.add(Number(chap.id));
         renderDrawerAuth();
         renderDetailChaptersList();
-        toast(t("unlockedSuccess"));
+        toast(t("unlockedSuccess")(cost));
 
         const targetIdx = pendingUnlockChapterIdx;
         closeTopUi();
@@ -1796,7 +1813,7 @@
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = `${icon("unlock", "ic-sm")} <span>${t("unlockWithCoinBtn")}</span>`;
+          btn.innerHTML = `${icon("unlock", "ic-sm")} <span>${t("unlockWithCoinBtn")(cost)}</span>`;
           refreshIcons();
         }
       }
@@ -2327,6 +2344,7 @@
         return;
       }
 
+      const cost = getBookCoinCost(activeDetailBookId);
       const lastRead = getLastRead(activeDetailBookId);
       const lastReadIdx = lastRead
         ? currentBookChapters.findIndex(c => Number(c.id) === Number(lastRead.chapterId))
@@ -2346,7 +2364,7 @@
           if (isVipActive() || unlockedChapterIds.has(Number(c.id))) {
             badgeHtml = `<span class="badge badge-unlocked">${icon("unlock", "ic-xs")} Unlocked</span>`;
           } else {
-            badgeHtml = `<span class="badge badge-vip">${icon("lock", "ic-xs")} ${CHAPTER_COIN_COST}</span>`;
+            badgeHtml = `<span class="badge badge-vip">${icon("lock", "ic-xs")} ${cost}</span>`;
           }
         }
         return `
@@ -2507,7 +2525,7 @@
           <div class="row">
             <div>
               <strong>${b.title}</strong>
-              <div class="ic-row" style="font-size:12px; color:var(--gold); margin-top:2px; gap:4px;">${icon("star", "ic-xs")} ${Number(b.rating ?? 5).toFixed(1)} • ${b.status}</div>
+              <div class="ic-row" style="font-size:12px; color:var(--gold); margin-top:2px; gap:4px;">${icon("star", "ic-xs")} ${Number(b.rating ?? 5).toFixed(1)} • ${b.status} • ${icon("coins", "ic-xs")} ${getBookCoinCost(b.id)}</div>
             </div>
             <div class="actions">
               <button class="btn-gold btn-sm" onclick="openManageChapters(${b.id})">${icon("list", "ic-xs")} ${t("btnChapters")}</button>
@@ -2596,6 +2614,7 @@
         preview.classList.add("hidden");
       }
       document.getElementById("bookRating").value = b ? (b.rating ?? 5.0) : 5.0;
+      document.getElementById("bookCoinPrice").value = b ? (b.coin_price ?? CHAPTER_COIN_COST) : CHAPTER_COIN_COST;
       document.getElementById("bookGenre").value = b ? (b.genre || "") : "";
       document.getElementById("bookStatus").value = b ? (b.status || "Ongoing") : "Ongoing";
       document.getElementById("bookDesc").value = b ? (b.description || "") : "";
@@ -2619,10 +2638,12 @@
           cover_url = await uploadImageFile(file, "covers");
         }
 
+        const parsedCoin = parseInt(document.getElementById("bookCoinPrice").value, 10);
         const payload = {
           title,
           cover_url,
           rating: parseFloat(document.getElementById("bookRating").value) || 5.0,
+          coin_price: isNaN(parsedCoin) ? CHAPTER_COIN_COST : Math.max(0, parsedCoin),
           genre: document.getElementById("bookGenre").value.trim(),
           status: document.getElementById("bookStatus").value,
           description: document.getElementById("bookDesc").value.trim()
@@ -2657,6 +2678,7 @@
       document.getElementById("chapNum").value = "";
       document.getElementById("chapTitle").value = "";
       document.getElementById("chapVip").checked = false;
+      document.getElementById("lblChapLock").textContent = t("lblChapLock")(getBookCoinCost(manhwaId));
       document.getElementById("chapPagesFiles").value = "";
       document.getElementById("chapFileCount").textContent = "";
       pushUi("chapterModal");
