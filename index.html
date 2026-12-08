@@ -1606,7 +1606,9 @@
     function goHome() {
       const steps = uiStack.length;
       uiStack.length = 0;
+      currentPage = 1;
       applyUiVisibility();
+      renderFilteredBooks();
       if (steps > 0) {
         history.go(-steps);
       }
@@ -1614,7 +1616,14 @@
 
     window.addEventListener("popstate", () => {
       if (uiStack.length > 0) {
-        uiStack.pop();
+        const popped = uiStack.pop();
+        if (String(popped).startsWith("page:")) {
+          const lastPageEntry = [...uiStack].reverse().find(id => String(id).startsWith("page:"));
+          currentPage = lastPageEntry ? parseInt(lastPageEntry.split(":")[1], 10) : 1;
+          renderFilteredBooks();
+          const head = document.getElementById("listSectionHead");
+          if (head) head.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
         applyUiVisibility();
       }
     });
@@ -2195,7 +2204,26 @@
     }
 
     function goToPage(page) {
+      if (page === currentPage) return;
+      if (page === 1) {
+        let pageSteps = 0;
+        while (uiStack.length > 0 && String(uiStack[uiStack.length - 1]).startsWith("page:")) {
+          uiStack.pop();
+          pageSteps++;
+        }
+        currentPage = 1;
+        renderFilteredBooks();
+        const head = document.getElementById("listSectionHead");
+        if (head) head.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (pageSteps > 0) history.go(-pageSteps);
+        return;
+      }
       currentPage = page;
+      const pageId = "page:" + page;
+      if (uiStack[uiStack.length - 1] !== pageId) {
+        uiStack.push(pageId);
+        history.pushState({ uiId: pageId }, "");
+      }
       renderFilteredBooks();
       const head = document.getElementById("listSectionHead");
       if (head) head.scrollIntoView({ behavior: "smooth", block: "start" });
