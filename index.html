@@ -531,7 +531,7 @@
     /* Modal */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
@@ -1682,10 +1682,15 @@
             <div class="ic-center" style="font-size:13.5px; font-weight:700; margin-bottom:10px; color:var(--gold);">
               ${icon("coins", "ic-sm")} <span>${t("yourCoins")(bal)}</span>
             </div>
-            <button id="unlockCoinBtn" type="button" class="btn-coin" style="width:100%;" onclick="unlockPendingChapterWithCoins()">
-              ${icon("unlock", "ic-sm")} <span>${t("unlockWithCoinBtn")}</span>
-            </button>
-            ${!canAfford ? `<div style="font-size:12px; color:var(--muted); margin-top:8px;">${t("notEnoughCoins")}</div>` : ''}
+            ${canAfford ? `
+              <button id="unlockCoinBtn" type="button" class="btn-coin" style="width:100%;" onclick="unlockPendingChapterWithCoins()">
+                ${icon("unlock", "ic-sm")} <span>${t("unlockWithCoinBtn")}</span>
+              </button>
+            ` : `
+              <div style="font-size:13px; font-weight:600; color:#ef4444; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:10px; padding:10px;">
+                ${t("notEnoughCoins")}
+              </div>
+            `}
           `;
         }
       } else {
