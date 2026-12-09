@@ -58,6 +58,24 @@
       color: var(--text); min-height: 100vh; padding-bottom: 60px;
       transition: background 0.25s, color 0.25s;
     }
+
+    /* SCREENSHOT PROTECTION (NON-STAFF) */
+    body.no-screenshot {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.no-screenshot img {
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    body.no-screenshot.privacy-blur > *:not(#toast) {
+      filter: blur(22px) brightness(0.2);
+    }
+    @media print {
+      body.no-screenshot { display: none !important; }
+    }
+
     a { color: inherit; text-decoration: none; }
     button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: 0.2s; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -235,13 +253,13 @@
 
     .drawer-control-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; border-radius: 12px;
+      padding: 11px 14px; border-radius: 12px;
       background: var(--soft-btn-bg); border: 1px solid var(--border);
-      font-size: 13.5px; font-weight: 600;
+      font-size: 13.5px; font-weight: 600; margin-bottom: 10px;
     }
     .pill-switch {
       display: inline-flex; background: var(--input); border: 1px solid var(--border);
-      border-radius: 8px; padding: 2px; gap: 2px;
+      border-radius: 8px; padding: 2px; gap: 2px; flex-shrink: 0;
     }
     .pill-switch-btn {
       padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
@@ -740,6 +758,23 @@
         <span id="drawerBookmarkCount" class="badge" style="background:rgba(225,29,72,0.16); color:var(--accent);">0</span>
       </button>
       <button id="menuSnowBtn" class="drawer-item" onclick="toggleSnow()"></button>
+      <button id="menuSettingBtn" class="drawer-item" onclick="openSettingsModal()">
+        <span class="ic-row"><i data-lucide="settings" class="ic"></i> <span id="menuSettingText">Setting</span></span>
+      </button>
+
+      <div class="drawer-divider"></div>
+
+      <div id="drawerAuthArea"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS (DARK MODE, LANGUAGE, HOST SCREENSHOT TOGGLE) -->
+  <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target === this) closeTopUi()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle"><i data-lucide="settings" class="ic"></i> <span>Setting</span></h3>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()"><i data-lucide="x" class="ic-sm"></i></button>
+      </div>
 
       <!-- DARK MODE SWITCHER -->
       <div class="drawer-control-row">
@@ -759,9 +794,17 @@
         </div>
       </div>
 
-      <div class="drawer-divider"></div>
-
-      <div id="drawerAuthArea"></div>
+      <!-- HOST ONLY: SCREENSHOT TOGGLE -->
+      <div id="hostScreenshotRow" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <div class="drawer-control-row" style="margin-bottom:6px;">
+          <span class="ic-row"><i data-lucide="camera-off" class="ic"></i> <span id="lblScreenshotToggle">Screenshot</span></span>
+          <div class="pill-switch">
+            <button id="ssBtnOff" type="button" class="pill-switch-btn" onclick="setScreenshotAllowed(false)">OFF</button>
+            <button id="ssBtnOn" type="button" class="pill-switch-btn active" onclick="setScreenshotAllowed(true)">ON</button>
+          </div>
+        </div>
+        <div id="screenshotHint" style="font-size:11.5px; color:var(--muted); padding:0 4px;"></div>
+      </div>
     </div>
   </div>
 
@@ -1000,7 +1043,7 @@
     let currentProfile = null;
     let unlockedChapterIds = new Set();
     let pendingUnlockChapterIdx = null;
-    let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "" };
+    let siteSettings = { site_name: "Copy-Arts", telegram_username: "", logo_url: "", block_screenshot: false };
     let allBooks = [];
     let recentViews = [];
     let heroSlides = [];
@@ -1033,6 +1076,88 @@
       const val = Number(b?.coin_price);
       return Number.isFinite(val) && val >= 0 ? val : CHAPTER_COIN_COST;
     }
+
+    /* SCREENSHOT PROTECTION (ACTIVE FOR NON-STAFF WHEN HOST TURNS IT OFF) */
+    function isScreenshotBlockedForCurrentUser() {
+      return Boolean(siteSettings.block_screenshot) && !isStaff();
+    }
+
+    function applyScreenshotProtection() {
+      const blocked = isScreenshotBlockedForCurrentUser();
+      document.body.classList.toggle("no-screenshot", blocked);
+      if (!blocked) document.body.classList.remove("privacy-blur");
+      updateScreenshotToggleUI();
+    }
+
+    function updateScreenshotToggleUI() {
+      const row = document.getElementById("hostScreenshotRow");
+      if (!row) return;
+      row.classList.toggle("hidden", !isMainHostUser());
+      const isBlocked = Boolean(siteSettings.block_screenshot);
+      document.getElementById("ssBtnOff").classList.toggle("active", isBlocked);
+      document.getElementById("ssBtnOn").classList.toggle("active", !isBlocked);
+    }
+
+    async function setScreenshotAllowed(allowed) {
+      if (!isMainHostUser()) return toast(t("toastMainHostOnly"));
+      const block = !allowed;
+      const { error } = await sb.from("site_settings").update({
+        block_screenshot: block,
+        updated_at: new Date().toISOString()
+      }).eq("id", 1);
+      if (error) return toast("Error: " + error.message);
+      siteSettings.block_screenshot = block;
+      applyScreenshotProtection();
+      toast(block ? t("toastSsBlocked") : t("toastSsAllowed"));
+    }
+
+    function openSettingsModal() {
+      applyTheme();
+      updateScreenshotToggleUI();
+      if (uiStack[uiStack.length - 1] === "sideDrawer") {
+        uiStack[uiStack.length - 1] = "settingsModal";
+        history.replaceState({ uiId: "settingsModal" }, "");
+        applyUiVisibility();
+      } else {
+        pushUi("settingsModal");
+      }
+      refreshIcons();
+    }
+
+    /* GLOBAL SCREENSHOT / COPY / SAVE DETERRENTS */
+    document.addEventListener("contextmenu", (e) => {
+      if (isScreenshotBlockedForCurrentUser()) {
+        e.preventDefault();
+        toast(t("toastSsDenied"));
+      }
+    });
+
+    document.addEventListener("dragstart", (e) => {
+      if (isScreenshotBlockedForCurrentUser()) e.preventDefault();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!isScreenshotBlockedForCurrentUser()) return;
+      const key = (e.key || "").toLowerCase();
+      if (
+        key === "printscreen" ||
+        ((e.ctrlKey || e.metaKey) && (key === "p" || key === "s" || (e.shiftKey && (key === "s" || key === "i" || key === "3" || key === "4" || key === "5"))))
+      ) {
+        e.preventDefault();
+        document.body.classList.add("privacy-blur");
+        toast(t("toastSsDenied"));
+        setTimeout(() => document.body.classList.remove("privacy-blur"), 1800);
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!isScreenshotBlockedForCurrentUser()) return;
+      if (document.hidden) {
+        document.body.classList.add("privacy-blur");
+      } else {
+        setTimeout(() => document.body.classList.remove("privacy-blur"), 250);
+      }
+    });
 
     /* LOCAL BACKUP FOR VIEWS */
     function getLocalViews() {
@@ -1161,6 +1286,12 @@
         snowOn: "နှင်းကျတာ ဖွင့်မည်",
         snowOnToast: "❄️ နှင်းကျတာ ဖွင့်ပြီးပါပြီ",
         snowOffToast: "နှင်းကျတာ ပိတ်ပြီးပါပြီ",
+        menuSetting: "Setting",
+        lblScreenshotToggle: "Screenshot ခွင့်ပြုချက် (Host)",
+        screenshotHint: "OFF ထားရင် Host, Admin, Moderator ကလွဲပြီး ကျန်သူများ Screenshot/Save ပုံလုပ်ခြင်းကို တားမြစ်ထားပါမည်။",
+        toastSsBlocked: "Screenshot ကာကွယ်မှု ဖွင့်ပြီးပါပြီ (OFF)",
+        toastSsAllowed: "Screenshot ခွင့်ပြုပြီးပါပြီ (ON)",
+        toastSsDenied: "Screenshot ရိုက်ခွင့် / ပုံသိမ်းခွင့် ပိတ်ထားပါသည်",
         gmailLogin: "Gmail ဖြင့်ဝင်ရန်",
         logout: "အကောင့်မှ ထွက်မည်",
         bookUnit: "အုပ်",
@@ -1310,6 +1441,12 @@
         snowOn: "Turn On Snow",
         snowOnToast: "❄️ Snowfall enabled",
         snowOffToast: "Snowfall disabled",
+        menuSetting: "Setting",
+        lblScreenshotToggle: "Screenshot (Host Only)",
+        screenshotHint: "When OFF, screenshots and saving images are restricted for everyone except Host, Admin, and Moderator.",
+        toastSsBlocked: "Screenshot protection enabled (OFF)",
+        toastSsAllowed: "Screenshots allowed (ON)",
+        toastSsDenied: "Screenshots & saving images are disabled",
         gmailLogin: "Sign in with Gmail",
         logout: "Sign Out",
         bookUnit: "titles",
@@ -1455,6 +1592,10 @@
       document.getElementById("readerBackBtn").innerHTML = `${icon("arrow-left", "ic-sm")} <span>${t("back")}</span>`;
       document.getElementById("detailDescHeading").innerHTML = `${icon("book-open", "ic-sm")} <span>${t("synopsis")}</span>`;
       document.getElementById("detailChapHeading").innerHTML = `${icon("list", "ic")} <span>${t("chapterList")}</span>`;
+      document.getElementById("menuSettingText").textContent = t("menuSetting");
+      document.getElementById("settingsModalTitle").innerHTML = `${icon("settings", "ic")} <span>${t("menuSetting")}</span>`;
+      document.getElementById("lblScreenshotToggle").textContent = t("lblScreenshotToggle");
+      document.getElementById("screenshotHint").textContent = t("screenshotHint");
 
       /* HOST PANEL UI */
       document.getElementById("hostBackBtn").innerHTML = `${icon("arrow-left", "ic-sm")} <span>${t("backToSite")}</span>`;
@@ -1700,7 +1841,7 @@
       document.getElementById("publicView").classList.toggle("hidden", hasHost || hasDetail);
 
       const overlayIds = [
-        "sideDrawer", "readerView", "vipModal",
+        "sideDrawer", "settingsModal", "readerView", "vipModal",
         "bookModal", "manageChaptersModal", "chapterModal"
       ];
       overlayIds.forEach(id => {
@@ -1925,11 +2066,13 @@
           currentUser = session.user;
           await loadProfile();
           renderDrawerAuth();
+          applyScreenshotProtection();
         } else {
           currentUser = null;
           currentProfile = null;
           unlockedChapterIds = new Set();
           renderDrawerAuth();
+          applyScreenshotProtection();
         }
       });
 
@@ -1939,6 +2082,7 @@
         await loadProfile();
       }
       renderDrawerAuth();
+      applyScreenshotProtection();
       refreshIcons();
     }
 
@@ -1951,6 +2095,7 @@
         document.getElementById("siteNameDisplay").textContent = name;
         document.getElementById("drawerSiteName").innerHTML = `<span>🎄</span> <span>${name}</span>`;
         renderBrandLogo();
+        applyScreenshotProtection();
         refreshIcons();
       }
     }
@@ -2984,6 +3129,7 @@
           site_name: document.getElementById("setSiteName").value.trim() || "Copy-Arts",
           telegram_username,
           logo_url,
+          block_screenshot: Boolean(siteSettings.block_screenshot),
           updated_at: new Date().toISOString()
         };
         const { error } = await sb.from("site_settings").upsert(payload);
