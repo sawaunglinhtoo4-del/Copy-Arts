@@ -59,7 +59,7 @@
       transition: background 0.25s, color 0.25s;
     }
 
-    /* SCREENSHOT PROTECTION (NON-STAFF) */
+    /* SCREENSHOT & SAVE PROTECTION (ACTIVE FOR NON-STAFF WHEN ON) */
     body.no-screenshot {
       -webkit-user-select: none;
       user-select: none;
@@ -70,7 +70,24 @@
       pointer-events: none;
     }
     body.no-screenshot.privacy-blur > *:not(#toast) {
-      filter: blur(22px) brightness(0.2);
+      filter: blur(24px) brightness(0.18);
+    }
+    #readerWatermark {
+      position: fixed; inset: 0; pointer-events: none; z-index: 85;
+      overflow: hidden; display: none;
+    }
+    body.no-screenshot #readerWatermark {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-content: space-around;
+      justify-items: center;
+    }
+    .wm-item {
+      color: rgba(255, 255, 255, 0.08);
+      font-size: 12px; font-weight: 700;
+      transform: rotate(-28deg);
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
     @media print {
       body.no-screenshot { display: none !important; }
@@ -798,13 +815,13 @@
         </div>
       </div>
 
-      <!-- HOST ONLY: SCREENSHOT TOGGLE -->
+      <!-- HOST ONLY: BLOCK SCREENSHOT TOGGLE (ON = BLOCKED, OFF = ALLOWED) -->
       <div id="hostScreenshotRow" class="hidden" style="margin-top:6px; padding-top:12px; border-top:1px solid var(--border);">
         <div class="drawer-control-row" style="margin-bottom:6px; gap:8px;">
-          <span class="ic-row" style="font-size:12.5px;"><i data-lucide="camera-off" class="ic"></i> <span id="lblScreenshotToggle">Screenshot</span></span>
+          <span class="ic-row" style="font-size:12.5px;"><i data-lucide="camera-off" class="ic"></i> <span id="lblScreenshotToggle">Screenshot ပိတ်ခြင်း</span></span>
           <div class="pill-switch">
-            <button id="ssBtnOff" type="button" class="pill-switch-btn" onclick="setScreenshotAllowed(false)">OFF</button>
-            <button id="ssBtnOn" type="button" class="pill-switch-btn active" onclick="setScreenshotAllowed(true)">ON</button>
+            <button id="ssBtnOff" type="button" class="pill-switch-btn active" onclick="setScreenshotBlocked(false)">OFF</button>
+            <button id="ssBtnOn" type="button" class="pill-switch-btn" onclick="setScreenshotBlocked(true)">ON</button>
           </div>
         </div>
         <div id="screenshotHint" style="font-size:11.5px; color:var(--muted); padding:0 4px; line-height:1.45;"></div>
@@ -924,6 +941,7 @@
       <strong id="readerTitle" style="font-size:14px;">Chapter</strong>
       <div style="width:70px;"></div>
     </div>
+    <div id="readerWatermark" aria-hidden="true"></div>
     <div id="readerPages" class="reader-pages" onclick="toggleReaderBar()"></div>
     <div id="readerFooter" class="reader-footer"></div>
   </div>
@@ -1062,6 +1080,7 @@
     let activeDetailBookId = null;
     let activeManageBookId = null;
     let lastReaderScroll = 0;
+    let blurTimer = null;
     let snowEnabled = localStorage.getItem("copy_arts_snow") !== "off";
     let currentLang = localStorage.getItem("copy_arts_lang") || "my";
     let currentTheme = localStorage.getItem("copy_arts_theme") || "light";
@@ -1081,15 +1100,27 @@
       return Number.isFinite(val) && val >= 0 ? val : CHAPTER_COIN_COST;
     }
 
-    /* SCREENSHOT PROTECTION (ACTIVE FOR NON-STAFF WHEN HOST TURNS IT OFF) */
+    /* SCREENSHOT PROTECTION (ON = BLOCKED FOR NON-STAFF, OFF = ALLOWED FOR ALL) */
     function isScreenshotBlockedForCurrentUser() {
       return Boolean(siteSettings.block_screenshot) && !isStaff();
+    }
+
+    function updateReaderWatermark() {
+      const wm = document.getElementById("readerWatermark");
+      if (!wm) return;
+      const label = currentUser?.email || (siteSettings.site_name || "Copy-Arts");
+      let html = "";
+      for (let i = 0; i < 12; i++) {
+        html += `<span class="wm-item">${label}</span>`;
+      }
+      wm.innerHTML = html;
     }
 
     function applyScreenshotProtection() {
       const blocked = isScreenshotBlockedForCurrentUser();
       document.body.classList.toggle("no-screenshot", blocked);
       if (!blocked) document.body.classList.remove("privacy-blur");
+      updateReaderWatermark();
       updateScreenshotToggleUI();
     }
 
@@ -1098,21 +1129,37 @@
       if (!row) return;
       row.classList.toggle("hidden", !isMainHostUser());
       const isBlocked = Boolean(siteSettings.block_screenshot);
-      document.getElementById("ssBtnOff").classList.toggle("active", isBlocked);
-      document.getElementById("ssBtnOn").classList.toggle("active", !isBlocked);
+      document.getElementById("ssBtnOn").classList.toggle("active", isBlocked);
+      document.getElementById("ssBtnOff").classList.toggle("active", !isBlocked);
     }
 
-    async function setScreenshotAllowed(allowed) {
+    async function setScreenshotBlocked(block) {
       if (!isMainHostUser()) return toast(t("toastMainHostOnly"));
-      const block = !allowed;
-      const { error } = await sb.from("site_settings").update({
-        block_screenshot: block,
+      const shouldBlock = Boolean(block);
+      const prevState = Boolean(siteSettings.block_screenshot);
+
+      siteSettings.block_screenshot = shouldBlock;
+      updateScreenshotToggleUI();
+
+      const payload = {
+        id: 1,
+        site_name: siteSettings.site_name || "Copy-Arts",
+        telegram_username: siteSettings.telegram_username || "",
+        logo_url: siteSettings.logo_url || "",
+        block_screenshot: shouldBlock,
         updated_at: new Date().toISOString()
-      }).eq("id", 1);
-      if (error) return toast("Error: " + error.message);
-      siteSettings.block_screenshot = block;
+      };
+
+      const { error } = await sb.from("site_settings").upsert(payload);
+      if (error) {
+        siteSettings.block_screenshot = prevState;
+        updateScreenshotToggleUI();
+        return toast("Error: " + error.message);
+      }
+
+      siteSettings = payload;
       applyScreenshotProtection();
-      toast(block ? t("toastSsBlocked") : t("toastSsAllowed"));
+      toast(shouldBlock ? t("toastSsBlocked") : t("toastSsAllowed"));
     }
 
     function openSettingsModal() {
@@ -1120,6 +1167,15 @@
       updateScreenshotToggleUI();
       pushUi("settingsModal");
       refreshIcons();
+    }
+
+    function triggerTempPrivacyBlur(ms = 1600) {
+      if (!isScreenshotBlockedForCurrentUser()) return;
+      document.body.classList.add("privacy-blur");
+      if (blurTimer) clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => {
+        if (!document.hidden) document.body.classList.remove("privacy-blur");
+      }, ms);
     }
 
     /* GLOBAL SCREENSHOT / COPY / SAVE DETERRENTS */
@@ -1134,18 +1190,32 @@
       if (isScreenshotBlockedForCurrentUser()) e.preventDefault();
     });
 
+    document.addEventListener("copy", (e) => {
+      if (isScreenshotBlockedForCurrentUser()) {
+        e.preventDefault();
+        toast(t("toastSsDenied"));
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (!isScreenshotBlockedForCurrentUser()) return;
       const key = (e.key || "").toLowerCase();
       if (
         key === "printscreen" ||
-        ((e.ctrlKey || e.metaKey) && (key === "p" || key === "s" || (e.shiftKey && (key === "s" || key === "i" || key === "3" || key === "4" || key === "5"))))
+        ((e.ctrlKey || e.metaKey) && (key === "p" || key === "s" || key === "u" || key === "c" || (e.shiftKey && (key === "s" || key === "i" || key === "3" || key === "4" || key === "5"))))
       ) {
         e.preventDefault();
-        document.body.classList.add("privacy-blur");
+        triggerTempPrivacyBlur(1800);
         toast(t("toastSsDenied"));
-        setTimeout(() => document.body.classList.remove("privacy-blur"), 1800);
       }
+    });
+
+    window.addEventListener("blur", () => {
+      triggerTempPrivacyBlur(1500);
+    });
+
+    window.addEventListener("focus", () => {
+      setTimeout(() => document.body.classList.remove("privacy-blur"), 200);
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -1285,10 +1355,10 @@
         snowOnToast: "❄️ နှင်းကျတာ ဖွင့်ပြီးပါပြီ",
         snowOffToast: "နှင်းကျတာ ပိတ်ပြီးပါပြီ",
         menuSetting: "Setting",
-        lblScreenshotToggle: "Screenshot ခွင့်ပြုချက် (Host)",
-        screenshotHint: "OFF ထားရင် Host, Admin, Moderator ကလွဲပြီး ကျန်သူများ Screenshot/Save ပုံလုပ်ခြင်းကို တားမြစ်ထားပါမည်။",
-        toastSsBlocked: "Screenshot ကာကွယ်မှု ဖွင့်ပြီးပါပြီ (OFF)",
-        toastSsAllowed: "Screenshot ခွင့်ပြုပြီးပါပြီ (ON)",
+        lblScreenshotToggle: "Screenshot ပိတ်ခြင်း",
+        screenshotHint: "ON ထားရင် Host, Admin, Moderator ကလွဲပြီး ကျန်သူများ Screenshot/ပုံသိမ်းခြင်းကို ပိတ်ထားပါမည်။ OFF ထားရင် ပုံမှန်အတိုင်း ပြန်ဖွင့်ပေးပါမည်။",
+        toastSsBlocked: "Screenshot ပိတ်ခြင်း ON လုပ်ပြီးပါပြီ",
+        toastSsAllowed: "Screenshot ပိတ်ခြင်း OFF လုပ်ပြီးပါပြီ (ပြန်ဖွင့်ထားသည်)",
         toastSsDenied: "Screenshot ရိုက်ခွင့် / ပုံသိမ်းခွင့် ပိတ်ထားပါသည်",
         gmailLogin: "Gmail ဖြင့်ဝင်ရန်",
         logout: "အကောင့်မှ ထွက်မည်",
@@ -1440,10 +1510,10 @@
         snowOnToast: "❄️ Snowfall enabled",
         snowOffToast: "Snowfall disabled",
         menuSetting: "Setting",
-        lblScreenshotToggle: "Screenshot (Host Only)",
-        screenshotHint: "When OFF, screenshots and saving images are restricted for everyone except Host, Admin, and Moderator.",
-        toastSsBlocked: "Screenshot protection enabled (OFF)",
-        toastSsAllowed: "Screenshots allowed (ON)",
+        lblScreenshotToggle: "Block Screenshot",
+        screenshotHint: "When ON, saving/copying images is blocked and reader Gmail watermarks are added for everyone except Host, Admin, and Moderator. When OFF, screenshots are allowed.",
+        toastSsBlocked: "Block Screenshot is ON (Restricted)",
+        toastSsAllowed: "Block Screenshot is OFF (Allowed)",
         toastSsDenied: "Screenshots & saving images are disabled",
         gmailLogin: "Sign in with Gmail",
         logout: "Sign Out",
@@ -2089,9 +2159,9 @@
     }
 
     async function loadSettings() {
-      const { data } = await sb.from("site_settings").select("*").eq("id", 1).single();
+      const { data } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
       if (data) {
-        siteSettings = data;
+        siteSettings = { ...siteSettings, ...data };
         const name = data.site_name || "Copy-Arts";
         document.title = name;
         document.getElementById("siteNameDisplay").textContent = name;
@@ -2640,6 +2710,7 @@
 
       document.getElementById("readerTitle").textContent = `Chapter ${chap.chapter_number}`;
       document.getElementById("readerBar").classList.remove("hide-bar");
+      updateReaderWatermark();
       const pages = Array.isArray(chap.pages) ? chap.pages : [];
       document.getElementById("readerPages").innerHTML = pages.length
         ? pages.map(url => `<img src="${url}" loading="lazy" />`).join("")
