@@ -768,12 +768,16 @@
     </div>
   </div>
 
-  <!-- MODAL: SETTINGS (DARK MODE, LANGUAGE, HOST SCREENSHOT TOGGLE) -->
-  <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target === this) closeTopUi()">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="settingsModalTitle"><i data-lucide="settings" class="ic"></i> <span>Setting</span></h3>
-        <button class="btn-outline btn-sm" onclick="closeTopUi()"><i data-lucide="x" class="ic-sm"></i></button>
+  <!-- SIDE DRAWER: SETTINGS (DARK MODE, LANGUAGE, HOST SCREENSHOT TOGGLE) -->
+  <div id="settingsModal" class="drawer-bg hidden" onclick="if(event.target === this) closeTopUi()">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <strong id="settingsModalTitle" class="ic-row" style="font-size:16px;">
+          <i data-lucide="settings" class="ic"></i> <span>Setting</span>
+        </strong>
+        <button class="btn-outline btn-sm" onclick="closeTopUi()" aria-label="Close">
+          <i data-lucide="x" class="ic-sm"></i>
+        </button>
       </div>
 
       <!-- DARK MODE SWITCHER -->
@@ -795,15 +799,15 @@
       </div>
 
       <!-- HOST ONLY: SCREENSHOT TOGGLE -->
-      <div id="hostScreenshotRow" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-        <div class="drawer-control-row" style="margin-bottom:6px;">
-          <span class="ic-row"><i data-lucide="camera-off" class="ic"></i> <span id="lblScreenshotToggle">Screenshot</span></span>
+      <div id="hostScreenshotRow" class="hidden" style="margin-top:6px; padding-top:12px; border-top:1px solid var(--border);">
+        <div class="drawer-control-row" style="margin-bottom:6px; gap:8px;">
+          <span class="ic-row" style="font-size:12.5px;"><i data-lucide="camera-off" class="ic"></i> <span id="lblScreenshotToggle">Screenshot</span></span>
           <div class="pill-switch">
             <button id="ssBtnOff" type="button" class="pill-switch-btn" onclick="setScreenshotAllowed(false)">OFF</button>
             <button id="ssBtnOn" type="button" class="pill-switch-btn active" onclick="setScreenshotAllowed(true)">ON</button>
           </div>
         </div>
-        <div id="screenshotHint" style="font-size:11.5px; color:var(--muted); padding:0 4px;"></div>
+        <div id="screenshotHint" style="font-size:11.5px; color:var(--muted); padding:0 4px; line-height:1.45;"></div>
       </div>
     </div>
   </div>
