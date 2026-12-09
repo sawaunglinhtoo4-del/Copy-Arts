@@ -1118,13 +1118,7 @@
     function openSettingsModal() {
       applyTheme();
       updateScreenshotToggleUI();
-      if (uiStack[uiStack.length - 1] === "sideDrawer") {
-        uiStack[uiStack.length - 1] = "settingsModal";
-        history.replaceState({ uiId: "settingsModal" }, "");
-        applyUiVisibility();
-      } else {
-        pushUi("settingsModal");
-      }
+      pushUi("settingsModal");
       refreshIcons();
     }
 
@@ -1849,7 +1843,11 @@
         "bookModal", "manageChaptersModal", "chapterModal"
       ];
       overlayIds.forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", !uiStack.includes(id));
+        if (id === "sideDrawer" && uiStack.includes("settingsModal")) {
+          document.getElementById(id).classList.add("hidden");
+        } else {
+          document.getElementById(id).classList.toggle("hidden", !uiStack.includes(id));
+        }
       });
       document.body.style.overflow = uiStack.includes("readerView") ? "hidden" : "";
       updateSnowVisibility();
