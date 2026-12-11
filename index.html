@@ -77,6 +77,26 @@
     .ic-row { display: inline-flex; align-items: center; gap: 7px; }
     .ic-center { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 
+    /* NEW CHAPTER BADGES */
+    .new-pill {
+      position: absolute; bottom: 8px; left: 8px; z-index: 2;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff; padding: 3px 8px; border-radius: 7px;
+      font-size: 10px; font-weight: 900; letter-spacing: 0.6px;
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.55);
+      animation: newPulse 1.8s infinite ease-in-out;
+    }
+    .badge-new {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.5px; margin-left: 6px;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+    }
+    @keyframes newPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
     /* CHRISTMAS SNOWFALL LAYER */
     #snowContainer {
       position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden;
@@ -1011,6 +1031,7 @@
     const MAIN_HOST_EMAIL = "sawaunglinhtoo4@gmail.com";
     const ITEMS_PER_PAGE = 12;
     const CHAPTER_COIN_COST = 20;
+    const NEW_BADGE_MS = 48 * 60 * 60 * 1000; // 48 hours
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const uiStack = [];
@@ -1043,6 +1064,13 @@
     }
     function refreshIcons() {
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    /* HELPER: CHECK IF CHAPTER IS NEW (WITHIN 48 HOURS) */
+    function isNewTimestamp(ts) {
+      if (!ts) return false;
+      const ms = typeof ts === "number" ? ts : new Date(ts).getTime();
+      return Number.isFinite(ms) && (Date.now() - ms) <= NEW_BADGE_MS;
     }
 
     /* HELPER: GET COIN COST PER MANHWA */
@@ -2149,6 +2177,7 @@
         const b = item.book;
         const rank = idx + 1;
         const rankClass = rank <= 3 ? `rank-${rank}` : "";
+        const hasNewChap = isNewTimestamp(b.latest_chapter_at);
         return `
           <div class="pop-item" onclick="openDetail(${b.id})">
             <div class="pop-rank ${rankClass}">${rank}</div>
@@ -2157,6 +2186,7 @@
               <div class="pop-title">${b.title}</div>
               <div class="pop-meta">
                 <span class="ic-row" style="color:var(--gold); gap:3px;">${icon("star", "ic-xs")} ${Number(b.rating ?? 5).toFixed(1)}</span>
+                ${hasNewChap ? `<span class="badge badge-new" style="margin-left:4px; padding:1px 6px;">NEW</span>` : ''}
               </div>
             </div>
           </div>
@@ -2185,9 +2215,12 @@
         }
       });
 
-      allBooks = (books || []).sort((a, b) => {
-        const timeA = Math.max(new Date(a.created_at || 0).getTime(), latestChapTime[a.id] || 0);
-        const timeB = Math.max(new Date(b.created_at || 0).getTime(), latestChapTime[b.id] || 0);
+      allBooks = (books || []).map(b => ({
+        ...b,
+        latest_chapter_at: latestChapTime[b.id] || null
+      })).sort((a, b) => {
+        const timeA = Math.max(new Date(a.created_at || 0).getTime(), a.latest_chapter_at || 0);
+        const timeB = Math.max(new Date(b.created_at || 0).getTime(), b.latest_chapter_at || 0);
         return timeB - timeA;
       });
 
@@ -2387,6 +2420,7 @@
 
       grid.innerHTML = pageItems.map(b => {
         const isComp = (b.status || "Ongoing") === "Completed";
+        const hasNewChap = isNewTimestamp(b.latest_chapter_at);
         return `
           <div class="manhwa-card" onclick="openDetail(${b.id})">
             <div class="cover-wrap">
@@ -2394,6 +2428,7 @@
               <div class="cover-shade"></div>
               <div class="rating-pill">${icon("star", "ic-xs")} ${Number(b.rating ?? 5).toFixed(1)}</div>
               <div class="status-pill ${isComp ? 'status-completed' : 'status-ongoing'}">${b.status || 'Ongoing'}</div>
+              ${hasNewChap ? `<div class="new-pill">NEW</div>` : ''}
             </div>
             <div class="card-body">
               <div class="card-title">${b.title}</div>
@@ -2434,6 +2469,7 @@
 
       list.innerHTML = currentBookChapters.map((c, idx) => {
         const isLastRead = idx === lastReadIdx;
+        const isNewChap = isNewTimestamp(c.created_at);
         let badgeHtml = `<span style="font-size:12px; font-weight:700; color:#16a34a;">Free</span>`;
         if (c.is_vip) {
           if (isVipActive() || unlockedChapterIds.has(Number(c.id))) {
@@ -2446,6 +2482,7 @@
           <div class="chapter-card ${isLastRead ? 'last-read' : ''}" onclick="openChapterByIndex(${idx})">
             <div>
               <strong style="font-size:14.5px;">Chapter ${c.chapter_number}</strong>
+              ${isNewChap ? `<span class="badge badge-new">NEW</span>` : ''}
               ${isLastRead ? `<span class="badge badge-last-read">${icon("bookmark-check", "ic-xs")} ${t("lastReadBadge")}</span>` : ''}
               ${c.title ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.title}</div>` : ''}
             </div>
